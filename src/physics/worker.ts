@@ -1,0 +1,125 @@
+/// <reference lib="webworker" />
+/**
+ * Physics worker: owns the SimCore, advances it in real time × speed with the fixed timestep,
+ * and posts body poses + piano events to the main thread ~60 times per second.
+ * Slow motion and pause only change how much simulated time is run per wall-clock second;
+ * the physics timestep never changes.
+ */
+import { SimCore } from './sim-core';
+import type { FromWorker, ToWorker, ReadyInfo } from './protocol';
+import type { PianoEvent } from './piano-action';
+import { WorkerCommands } from './worker-commands';
+
+const ctx = self as unknown as DedicatedWorkerGlobalScope;
+let core: SimCore | null = null;
+let speed = 1;
+let paused = false;
+let lastWall = 0;
+let simDebt = 0; // simulated seconds owed
+let lastPost = 0;
+let pendingEvents: PianoEvent[] = [];
+let stepMsAvg = 0;
+let realtimeAvg = 1;
+let commands: WorkerCommands | null = null;
+
+function post(msg: FromWorker, transfer: Transferable[] = []) { ctx.postMessage(msg, transfer); }
+
+async function fetchBytes(url: string): Promise<Uint8Array> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`fetch ${url}: ${r.status}`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+async function init(msg: Extract<ToWorker, { type: 'init' }>) {
+  post({ type: 'progress', msg: 'Loading model files…', frac: 0.1 });
+  const xml = await (await fetch(msg.scene.xmlUrl)).text();
+  const files: Record<string, Uint8Array> = {};
+  const entries = Object.entries(msg.scene.files);
+  let i = 0;
+  await Promise.all(entries.map(async ([path, url]) => {
+    files[path] = await fetchBytes(url);
+    i++;
+    if (i % 8 === 0) post({ type: 'progress', msg: `Loading meshes ${i}/${entries.length}…`, frac: 0.1 + 0.4 * (i / entries.length) });
+  }));
+  post({ type: 'progress', msg: 'Compiling MuJoCo model…', frac: 0.55 });
+  core = await SimCore.create({ xml, files, wasmUrl: msg.wasmUrl });
+  commands = new WorkerCommands(core);
+  core.settle(0.3);
+  commands.afterInit();
+  const bodies: string[] = [];
+  for (let b = 0; b < core.model.nbody; b++) bodies.push(core.mj.mj_id2name(core.model, core.mj.mjtObj.mjOBJ_BODY.value, b) ?? '');
+  const info: ReadyInfo = {
+    nbody: core.model.nbody,
+    bodies,
+    keys: core.piano.keys.map((k) => ({ midi: k.midi, key: core!.id('body', `key_${k.midi}`), hammer: core!.id('body', `hammer_${k.midi}`), damper: core!.id('body', `damper_${k.midi}`) })),
+    dt: core.dt,
+    extra: commands.readyExtra(),
+  };
+  post({ type: 'ready', info });
+  lastWall = performance.now();
+  tick();
+}
+
+function sendFrame() {
+  if (!core) return;
+  const nb = core.model.nbody;
+  const xpos = new Float32Array(3 * nb), xquat = new Float32Array(4 * nb);
+  const sp = core.data.xpos, sq = core.data.xquat;
+  for (let i = 0; i < 3 * nb; i++) xpos[i] = sp[i];
+  for (let i = 0; i < 4 * nb; i++) xquat[i] = sq[i];
+  const extra = commands?.frameExtra();
+  post({
+    type: 'frame', t: core.time, xpos, xquat, events: pendingEvents,
+    stats: { stepMs: stepMsAvg, realtime: realtimeAvg, speed, paused }, extra,
+  }, [xpos.buffer, xquat.buffer]);
+  pendingEvents = [];
+}
+
+function runSteps(n: number) {
+  if (!core || n <= 0) return;
+  const t0 = performance.now();
+  core.step(n);
+  const ms = (performance.now() - t0) / n;
+  stepMsAvg = stepMsAvg * 0.9 + ms * 0.1;
+  pendingEvents.push(...core.drainEvents());
+  commands?.recordEvents(pendingEvents);
+}
+
+function tick() {
+  if (!core) return;
+  const now = performance.now();
+  const wall = (now - lastWall) / 1000;
+  lastWall = now;
+  if (!paused) {
+    simDebt += wall * speed;
+    const dt = core.dt;
+    let n = Math.floor(simDebt / dt);
+    const maxSteps = Math.ceil(0.05 / dt); // never run more than 50 ms of sim per tick
+    if (n > maxSteps) { simDebt = 0; realtimeAvg = realtimeAvg * 0.9 + 0.1 * (maxSteps * dt) / (wall * speed); n = maxSteps; }
+    else { simDebt -= n * dt; realtimeAvg = realtimeAvg * 0.9 + 0.1; }
+    runSteps(n);
+  }
+  if (now - lastPost > 15 || pendingEvents.length) { sendFrame(); lastPost = now; }
+  setTimeout(tick, 2);
+}
+
+ctx.onmessage = async (e: MessageEvent<ToWorker>) => {
+  const m = e.data;
+  try {
+    switch (m.type) {
+      case 'init': await init(m); break;
+      case 'speed': speed = m.value; break;
+      case 'pause': paused = m.value; simDebt = 0; break;
+      case 'step': runSteps(m.n); sendFrame(); break;
+      case 'keyForce': { const k = core?.piano.byMidi.get(m.midi); if (k) k.appliedForce = m.force; break; }
+      case 'reset': core?.reset(); core?.settle(0.3); commands?.afterReset(); pendingEvents = []; sendFrame(); break;
+      case 'cmd': {
+        const data = await commands!.run(m.name, m.args, { runSteps, sendFrame });
+        post({ type: 'reply', id: m.id, data });
+        break;
+      }
+    }
+  } catch (err) {
+    post({ type: 'error', message: String((err as Error)?.stack ?? err) });
+  }
+};

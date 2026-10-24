@@ -1,0 +1,208 @@
+/**
+ * Application entry: renderer + physics worker + audio + UI + window.sim test API.
+ */
+import * as THREE from 'three';
+import { Renderer, Quality, CAMERA_PRESETS } from './render/renderer';
+import { createMaterials } from './render/materials';
+import { buildPianoVisual } from './render/piano-model';
+import { PianoAudio } from './audio/piano-audio';
+import { SimClient } from './sim-client';
+import { Panel } from './ui/panel';
+import type { FrameMsg } from './physics/protocol';
+import type { PianoEvent, StrikeEvent } from './physics/piano-action';
+import { noteName } from './shared/keyboard';
+
+const params = new URLSearchParams(location.search);
+const canvas = document.getElementById('view') as HTMLCanvasElement;
+const loadingMsg = document.getElementById('loading-msg')!;
+const loadingBar = document.getElementById('loading-bar')!;
+const setLoading = (msg: string, frac: number) => { loadingMsg.textContent = msg; loadingBar.style.width = `${Math.round(frac * 100)}%`; };
+
+const R = new Renderer(canvas);
+const mats = createMaterials();
+R.setFloorMaterial(mats.floor);
+const piano = buildPianoVisual(mats);
+R.mjRoot.add(piano.group);
+R.onCutaway = (on) => piano.group.traverse((o) => { if (o.userData.cutaway) o.visible = !on; });
+const audio = new PianoAudio();
+
+const sceneName = params.get('scene') ?? 'piano';
+const client = new SimClient({ xmlUrl: '/model/piano_only.xml', files: {} });
+client.onProgress = (m, f) => setLoading(m, 0.1 + 0.8 * f);
+client.onError = (m) => { console.error(m); setLoading(`Error: ${m.split('\n')[0]}`, 1); };
+
+/** body id → Object3D posed from MuJoCo every frame */
+const posed = new Map<number, THREE.Object3D>();
+const eventLog: PianoEvent[] = [];
+let lastStrike: StrikeEvent | null = null;
+let frameCount = 0;
+let totalFrames = 0;
+let fpsT0 = performance.now(), fps = 0;
+
+function applyFrame(f: FrameMsg) {
+  for (const [id, o] of posed) {
+    o.position.set(f.xpos[3 * id], f.xpos[3 * id + 1], f.xpos[3 * id + 2]);
+    o.quaternion.set(f.xquat[4 * id + 1], f.xquat[4 * id + 2], f.xquat[4 * id + 3], f.xquat[4 * id]);
+  }
+  piano.updateInstances();
+  for (const e of f.events) {
+    eventLog.push(e);
+    if (e.type === 'strike') { audio.noteOn(e.midi, e.hammerVel); lastStrike = e; }
+    else if (e.type === 'damp') audio.noteOff(e.midi);
+  }
+  if (eventLog.length > 4000) eventLog.splice(0, 1000);
+}
+
+// ------------------------------------------------------------------ UI
+const left = new Panel('Simulation', 'left');
+const sPlay = left.section('Playback');
+const speedBtns = sPlay.buttons([
+  { label: '1×', id: '1', onClick: () => client.send({ type: 'speed', value: 1 }) },
+  { label: '0.25×', id: '0.25', onClick: () => client.send({ type: 'speed', value: 0.25 }) },
+  { label: '0.1×', id: '0.1', onClick: () => client.send({ type: 'speed', value: 0.1 }) },
+], true);
+speedBtns.select('1');
+let paused = false;
+const pauseBtns = sPlay.buttons([
+  { label: '⏸ Pause', onClick: () => setPaused(!paused) },
+  { label: '⏭ Step 1 ms', onClick: () => { setPaused(true); client.send({ type: 'step', n: 1 }); } },
+  { label: '↺ Reset', onClick: () => client.send({ type: 'reset' }) },
+]);
+function setPaused(p: boolean) {
+  paused = p;
+  client.send({ type: 'pause', value: p });
+  pauseBtns.buttons[0].textContent = p ? '▶ Play' : '⏸ Pause';
+  pauseBtns.buttons[0].classList.toggle('on', p);
+}
+const sView = left.section('Camera');
+const camBtns = sView.buttons(Object.keys(CAMERA_PRESETS).map((k) => ({ label: k, id: k, onClick: () => R.applyPreset(k) })), true);
+camBtns.select('pianist');
+const sQ = left.section('Quality');
+const qBtns = sQ.buttons((['low', 'medium', 'high'] as Quality[]).map((q) => ({ label: q, id: q, onClick: () => R.setQuality(q) })), true);
+const sSound = left.section('Sound');
+const soundBtns = sSound.buttons([{ label: '🔊 Enable sound', onClick: () => enableSound() }]);
+const soundNote = sSound.note('Salamander Grand Piano V3 samples (A. Holm, CC-BY 3.0). Sound starts only when a simulated hammer hits its string.');
+async function enableSound() {
+  soundBtns.buttons[0].textContent = 'loading samples…';
+  audio.onProgress = (f) => { soundBtns.buttons[0].textContent = f < 1 ? `loading ${Math.round(f * 100)}%` : '🔊 Sound on'; };
+  await audio.enable();
+  soundBtns.buttons[0].classList.add('on');
+  soundBtns.buttons[0].textContent = '🔊 Sound on';
+  void soundNote;
+}
+const sPress = left.section('Press a key (virtual finger)');
+let pressForce = 6;
+let pressMode: 'hold' | 'tap' = 'hold';
+sPress.slider('force', 0.5, 40, 0.5, pressForce, (v) => (pressForce = v), (v) => `${v.toFixed(1)} N`);
+sPress.buttons([
+  { label: 'hold while mouse down', id: 'hold', onClick: () => (pressMode = 'hold') },
+  { label: 'tap 300 ms', id: 'tap', onClick: () => (pressMode = 'tap') },
+], true).select('hold');
+sPress.note('Click a key: a constant force (with fingertip damping) pushes it at the playing point. ≈0.49 N = 50 g (the down-weight). Shift-click = test mass in grams equal to force×102.');
+
+const right = new Panel('Readouts', 'right');
+const sStats = right.section('Simulation');
+const statsKV = sStats.kv();
+const sStrike = right.section('Last hammer strike');
+const strikeKV = sStrike.kv();
+const sKeys = right.section('Keys moving');
+const keysKV = sKeys.kv();
+
+function updateReadouts() {
+  const f = client.latest;
+  if (!f) return;
+  statsKV.set([
+    ['sim time', `${f.t.toFixed(3)} s`],
+    ['speed', f.stats.paused ? 'paused' : `${f.stats.speed}×`],
+    ['physics step', `${f.stats.stepMs.toFixed(3)} ms (dt ${(client.info?.dt ?? 0) * 1000} ms)`],
+    ['keeping up', `${Math.round(Math.min(1, f.stats.realtime) * 100)} %`],
+    ['render', `${fps.toFixed(0)} fps · ${R.quality}`],
+  ]);
+  if (lastStrike) strikeKV.set([
+    ['key', noteName(lastStrike.midi)],
+    ['hammer velocity', `${lastStrike.hammerVel.toFixed(2)} m/s`],
+    ['key velocity', `${lastStrike.keyVel.toFixed(3)} m/s`],
+    ['at', `${lastStrike.t.toFixed(3)} s`],
+  ]);
+  const dips = (f.extra?.dips ?? {}) as Record<string, number>;
+  const ent = Object.entries(dips).slice(0, 6).map(([m, d]) => [noteName(Number(m)), `${(d * 1000).toFixed(2)} mm`] as [string, string]);
+  keysKV.set(ent.length ? ent : [['—', '']]);
+}
+
+// ------------------------------------------------------------------ key pressing with the mouse
+const ray = new THREE.Raycaster();
+let heldKey: number | null = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera);
+  const hit = ray.intersectObjects(piano.keyPickMeshes, false)[0];
+  if (!hit) return;
+  const midi = hit.object.userData.midi as number;
+  R.controls.enabled = false;
+  const force = e.shiftKey ? (pressForce * 102 / 1000) * 9.81 : pressForce;
+  if (pressMode === 'tap') { client.cmd('press', midi, force, 300); }
+  else { heldKey = midi; client.send({ type: 'keyForce', midi, force }); }
+});
+window.addEventListener('pointerup', () => {
+  R.controls.enabled = true;
+  if (heldKey !== null) { client.send({ type: 'keyForce', midi: heldKey, force: 0 }); heldKey = null; }
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === ' ') { setPaused(!paused); e.preventDefault(); }
+  if (e.key === '1') { client.send({ type: 'speed', value: 1 }); speedBtns.select('1'); }
+  if (e.key === '2') { client.send({ type: 'speed', value: 0.25 }); speedBtns.select('0.25'); }
+  if (e.key === '3') { client.send({ type: 'speed', value: 0.1 }); speedBtns.select('0.1'); }
+});
+
+// ------------------------------------------------------------------ boot
+client.onFrame = applyFrame;
+client.ready.then(async (info) => {
+  info.keys.forEach((k) => {
+    const ko = piano.keys.get(k.midi); if (ko && k.key >= 0) posed.set(k.key, ko);
+    const ho = piano.hammers.get(k.midi); if (ho && k.hammer >= 0) posed.set(k.hammer, ho);
+    const dO = piano.dampers.get(k.midi); if (dO && k.damper >= 0) posed.set(k.damper, dO);
+  });
+  setLoading('Loading lighting…', 0.95);
+  await R.envLoaded;
+  const q = (params.get('quality') as Quality) ?? (navigator.hardwareConcurrency >= 8 ? 'medium' : 'low');
+  R.setQuality(q); qBtns.select(q);
+  const view = params.get('view') ?? 'pianist';
+  R.applyPreset(view, 0); camBtns.select(view);
+  if (params.get('paused') === '1') setPaused(true);
+  if (params.get('ui') === '0') document.getElementById('ui')!.style.display = 'none';
+  document.getElementById('loading')!.classList.add('hide');
+  (window as unknown as { __ready: boolean }).__ready = true;
+});
+
+function loop() {
+  requestAnimationFrame(loop);
+  R.render();
+  frameCount++;
+  totalFrames++;
+  const now = performance.now();
+  if (now - fpsT0 > 500) { fps = (frameCount * 1000) / (now - fpsT0); frameCount = 0; fpsT0 = now; updateReadouts(); }
+}
+loop();
+
+// ------------------------------------------------------------------ test API (used by scripts/shots.ts)
+const api = {
+  ready: () => (window as unknown as { __ready?: boolean }).__ready === true,
+  view: (name: string) => { R.applyPreset(name, 0); camBtns.select(name); },
+  quality: (q: Quality) => { R.setQuality(q); qBtns.select(q); },
+  pause: (p: boolean) => setPaused(p),
+  speed: (v: number) => client.send({ type: 'speed', value: v }),
+  press: (midi: number, force: number, ms: number) => client.cmd('press', midi, force, ms),
+  keyForce: (midi: number, force: number) => client.send({ type: 'keyForce', midi, force }),
+  seek: (t: number) => client.cmd('seek', t),
+  time: () => client.cmd<number>('time'),
+  keyState: (midis: number[]) => client.cmd('keyState', midis),
+  events: () => client.cmd('events'),
+  reset: () => client.send({ type: 'reset' }),
+  frames: () => totalFrames,
+  stats: () => client.latest?.stats,
+  cmd: (name: string, ...args: unknown[]) => client.cmd(name, ...args),
+  scene: sceneName,
+  three: { R, piano },
+};
+(window as unknown as { sim: typeof api }).sim = api;

@@ -1,0 +1,79 @@
+/**
+ * npm run shots [phaseN] — headless Chrome (SwiftShader WebGL) screenshots of fixed states.
+ * Each shot: URL params + a list of window.sim calls, then waits for rendered frames.
+ */
+import { chromium, Page } from 'playwright';
+import { createServer } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Shot { name: string; query?: string; steps?: (p: Page) => Promise<void>; size?: [number, number] }
+
+const sim = (p: Page, code: string) => p.evaluate(code);
+const waitFrames = async (p: Page, n: number) => {
+  const f0 = (await p.evaluate('window.sim.frames()')) as number;
+  await p.waitForFunction(`window.sim.frames() >= ${f0 + n}`, null, { timeout: 120000 });
+};
+
+const PHASES: Record<string, Shot[]> = {
+  phase1: [
+    { name: '01_pianist_view', query: 'view=pianist&ui=0' },
+    { name: '02_overview', query: 'view=overview&ui=0' },
+    { name: '03_side', query: 'view=side&ui=0' },
+    { name: '04_top', query: 'view=top&ui=0' },
+    { name: '05_under_keys', query: 'view=under&ui=0' },
+    { name: '06_keys_closeup', query: 'view=hand&ui=0' },
+    {
+      name: '07_keys_pressed', query: 'view=hand&ui=0', steps: async (p) => {
+        await sim(p, 'window.sim.pause(true)');
+        await sim(p, 'window.sim.keyForce(60, 6); window.sim.keyForce(64, 6); window.sim.keyForce(66, 6); window.sim.keyForce(67, 6)');
+        const t = (await p.evaluate('window.sim.time()')) as number;
+        await p.evaluate(`window.sim.seek(${t + 0.5})`);
+      },
+    },
+    { name: '08_front', query: 'view=front&ui=0' },
+    {
+      name: '10_under_pressed', query: 'view=under&ui=0', steps: async (p) => {
+        await p.evaluate('window.sim.pause(true)');
+        await p.evaluate('window.sim.keyForce(60, 6); window.sim.keyForce(62, 3); window.sim.keyForce(61, 6)');
+        const t = (await p.evaluate('window.sim.time()')) as number;
+        await p.evaluate(`window.sim.seek(${t + 0.5})`);
+      },
+    },
+    { name: '09_with_ui', query: 'view=pianist' },
+  ],
+};
+
+async function main() {
+  const phase = process.argv[2] ?? 'phase1';
+  const shots = PHASES[phase];
+  if (!shots) throw new Error(`unknown phase ${phase}`);
+  const outDir = path.resolve('shots', phase);
+  fs.mkdirSync(outDir, { recursive: true });
+  const server = await createServer({ server: { port: 5199, host: '127.0.0.1' }, logLevel: 'error' });
+  await server.listen();
+  const browser = await chromium.launch({
+    executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined,
+    args: ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'],
+  });
+  const only = process.argv[3];
+  for (const s of shots) {
+    if (only && !s.name.includes(only)) continue;
+    const page = await browser.newPage({ viewport: { width: s.size?.[0] ?? 1600, height: s.size?.[1] ?? 900 } });
+    page.on('pageerror', (e) => console.log(`  [pageerror] ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error') console.log(`  [console] ${m.text()}`); });
+    const t0 = Date.now();
+    await page.goto(`http://127.0.0.1:5199/?${s.query ?? ''}&quality=${process.env.Q ?? 'high'}`);
+    await page.waitForFunction('window.sim && window.sim.ready()', null, { timeout: 240000 });
+    await waitFrames(page, 3);
+    if (s.steps) await s.steps(page);
+    await page.waitForTimeout(500);
+    await waitFrames(page, 4);
+    await page.screenshot({ path: path.join(outDir, `${s.name}.png`) });
+    console.log(`  ${s.name}  (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    await page.close();
+  }
+  await browser.close();
+  await server.close();
+}
+main().catch((e) => { console.error(e); process.exit(1); });

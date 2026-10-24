@@ -103,7 +103,7 @@ export const SIM = {
     cheekBlockWidth: q(0.115, 'm', 'ESTIMATE: (case width − 52 white keys × 23.5 mm)/2 ≈ 13 cm minus rim thickness'),
     fallboardFrontY: q(0.152, 'm', 'ESTIMATE: fallboard face ≈ 2 mm behind the end of the visible white key'),
     keySlipHeight: q(0.045, 'm', 'ESTIMATE: key slip (front rail cover) height'),
-    lidPropAngle: q(0.38, 'rad', 'ESTIMATE: lid on the long prop stick ≈ 22°'),
+    lidPropAngle: q(0.52, 'rad', 'ESTIMATE: lid on the long prop stick ≈ 30°'),
   },
 };
 

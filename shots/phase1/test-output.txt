@@ -1,0 +1,47 @@
+wrote public/model/piano_only.xml
+  press force (N) → hammer velocity (m/s), key velocity (m/s):
+  0.8N→0/0  1N→0/0  1.5N→0.2918/0.1356  2N→0.6129/0.1723  3N→1.044/0.2307  4N→1.4/0.2808  6N→1.885/0.4217  8N→2.377/0.4762  12N→3.122/0.6247  16N→3.735/0.7459  24N→4.626/0.9177  32N→5.577/1.099  40N→6.17/1.201
+
+=== Phase 1 — Piano ===
+ PASS  every config value has a source                  72 values               expected all sourced
+ PASS  key count (white/black)                          88 (52/36)              expected 88 (52/36)
+ PASS  octave span C4→C5                                164.5 mm                expected [164.3, 164.7] mm
+ PASS  white key top width (C4 head)                    22.5 mm                 expected [22.3, 22.7] mm
+ PASS  white key visible length                         150 mm                  expected [149.8, 150.2] mm
+ PASS  black key base width (C#4)                       13.7 mm                 expected [13.5, 13.9] mm
+ PASS  black key top above white top                    12.5 mm                 expected [12.3, 12.7] mm
+ PASS  white key surface height above floor             725 mm                  expected [724, 726] mm
+ PASS  C4 down-weight DW                                49.89 g                 expected [48, 52] g
+ PASS  C4 up-weight UW                                  23.35 g                 expected [20, 27] g
+ PASS  C4 balance weight / friction                     36.62 g / 13.27 g       expected BW 37±1.5, F 13±1.5
+ PASS  C#4 down-weight DW                               49.79 g                 expected [48, 52] g
+ PASS  C#4 up-weight UW                                 23.13 g                 expected [20, 27] g
+ PASS  A0 down-weight DW                                49.82 g                 expected [48, 52] g
+ PASS  A0 up-weight UW                                  22.73 g                 expected [20, 27] g
+ PASS  C8 down-weight DW                                49.99 g                 expected [48, 52] g
+ PASS  C8 up-weight UW                                  24.11 g                 expected [20, 27] g
+ PASS  down-weight in the damper zone (dampers on)      59.1 g                  expected [57, 67] g
+ PASS  hammer blow distance at rest                     44.66 mm                expected [44.5, 45.6] mm
+ PASS  let-off: hammer distance from string             1.964 mm                expected [1.5, 2.5] mm
+ PASS  let-off: key dip                                 9.013 mm                expected [8.7, 9.3] mm
+ PASS  key dip at the bottom (5 N hold)                 10.02 mm                expected [9.5, 10.5] mm
+ PASS  aftertouch (bottom − let-off dip)                1.005 mm                expected [0.7, 1.4] mm
+ PASS  very slow press (10 mm/s): no sound              0                       expected 0 strikes
+ PASS  faster/harder press → faster hammer (monotonic)  true                    expected increasing once sounding
+ PASS  softest sounding hammer velocity                 0.2918 m/s              expected [0.05, 0.6] m/s
+ PASS  hammer velocity at 40 N                          6.17 m/s                expected [5, 8] m/s
+ PASS  one strike per press (none for the faintest)     0,0,1,1,1,1,1,1,1,1,1,1,1  expected ≤1 each, 1 for ≥1.5 N
+ PASS  key return time to < 0.2 mm                      124 ms                  expected [10, 250] ms
+ PASS  overshoot above rest on return                   0.09258 mm              expected [0, 0.3] mm
+ PASS  damper falls back → note off event               true                    expected damp event
+ PASS  jack reset after return                          true                    expected jack re-engaged
+ PASS  stress 10 s: no NaN                              true                    expected finite
+ PASS  stress: max dip beyond the front rail            1.096 mm                expected [-1, 1.2] mm
+ PASS  stress: max rise above rest                      0.1009 mm               expected [0, 0.6] mm
+ PASS  stress: notes sounded                            179                     expected > 50
+ PASS  determinism: identical event logs                18 events               expected identical
+ PASS  piano-only model cost (88 keys)                  0.4608 ms/step          expected informational
+--- 38/38 passed
+(phase1: 272.8 s)
+
+ALL SUITES PASSED
