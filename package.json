@@ -1,0 +1,28 @@
+{
+  "name": "piano-arm-sim",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "npm run build:model && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "build:model": "tsx tools/build-model.ts",
+    "test": "tsx tests/run-all.ts",
+    "shots": "tsx scripts/shots.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mujoco/mujoco": "3.17.0",
+    "three": "0.181.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/three": "0.181.0",
+    "@xmldom/xmldom": "0.9.12",
+    "playwright": "1.56.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  }
+}

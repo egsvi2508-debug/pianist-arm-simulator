@@ -1,0 +1,7 @@
+node_modules/
+dist/
+spike/
+test-results/
+*.log
+.vite/
+assets-src/
