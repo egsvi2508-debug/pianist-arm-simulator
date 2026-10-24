@@ -1,0 +1,110 @@
+/**
+ * SINGLE SOURCE OF TRUTH for every physical number in the simulation.
+ * SI units (m, kg, s, N, rad) unless the `unit` field says otherwise.
+ * The MuJoCo models are generated from this file by tools/build-model.ts.
+ *
+ * World frame: z up, x along the keyboard (bass → treble), +y from the player toward the
+ * fallboard, front edge of the white keys at y = 0, floor at z = 0.
+ */
+import { q } from './quantity';
+
+const STEINWAY_REG = 'Typical grand regulating spec (Steinway factory values as widely quoted in piano-technician literature, e.g. PTG guides; not checked against a primary Steinway document)';
+const STANWOOD = 'D. Stanwood, touchweight metrology articles, Piano Technicians Journal, 1990s (definitions: DW, UW, balance weight BW=(DW+UW)/2, friction F=(DW-UW)/2)';
+const ASKENFELT = 'A. Askenfelt & E. Jansson, "From touch to string vibrations I–III", J. Acoust. Soc. Am. 88(1), 1990 & 90(5), 1991';
+
+export const SIM = {
+  physics: {
+    timestep: q(0.001, 's', 'ESTIMATE: 1 ms resolves hammer–string contact (2–4 ms, Askenfelt & Jansson 1991) with ≥2 steps; MyoSuite uses 2 ms for the arm'),
+    integrator: q('implicitfast', '-', 'MuJoCo docs: implicitfast recommended for models with stiff damping/actuators'),
+    gravity: q(9.81, 'm/s^2', 'standard gravity'),
+  },
+
+  piano: {
+    // ---------------- keyboard geometry ----------------
+    whiteKeyPitch: q(0.0235, 'm', 'User brief; 7 × 23.5 = 164.5 mm per octave, within the 164–165 mm standard octave span (e.g. Steinway, Yamaha grand specs)'),
+    keyGap: q(0.0010, 'm', 'ESTIMATE: typical ~1 mm gap between adjacent key tops (measured on grand keyboards)'),
+    whiteVisibleLength: q(0.150, 'm', 'User brief; typical grand white key visible length 145–152 mm'),
+    whiteHeadFrontHeight: q(0.0125, 'm', 'ESTIMATE: visible height of the white key front face (keytop + stick front), typical 12–14 mm'),
+    blackBaseWidth: q(0.0137, 'm', 'ESTIMATE: typical black key width at its base ≈ 13–14 mm'),
+    blackTopWidth: q(0.0100, 'm', 'ESTIMATE: typical black key top width ≈ 9.5–10.5 mm (tapered sides)'),
+    blackVisibleLength: q(0.095, 'm', 'ESTIMATE: typical black key length ≈ 95 mm'),
+    blackHeightAboveWhite: q(0.0125, 'm', 'ESTIMATE: black key top ≈ 12–13 mm above the white key surface'),
+    blackFrontBevel: q(0.008, 'm', 'ESTIMATE: length of the sloped front of a black key'),
+    keyTopHeightAboveFloor: q(0.725, 'm', 'ESTIMATE: grand piano white-key surface height ≈ 72–74 cm (manufacturer specs vary)'),
+    keyStickHeight: q(0.023, 'm', 'ESTIMATE: grand key stick height ≈ 22–25 mm'),
+    keyTopThickness: q(0.0030, 'm', 'ESTIMATE: keytop (ivory/acrylic) thickness ≈ 2–3 mm'),
+    lowestMidi: q(21, 'MIDI note', 'Standard 88-key piano: A0 = MIDI 21'),
+    highestMidi: q(108, 'MIDI note', 'Standard 88-key piano: C8 = MIDI 108'),
+
+    // ---------------- key lever ----------------
+    keyFrontToBalanceRail: q(0.245, 'm', 'ESTIMATE: grand key front-to-balance-rail ≈ 230–260 mm'),
+    blackBalanceRailOffset: q(0.012, 'm', 'ESTIMATE: black-key balance pins sit ≈ 10–15 mm behind the white-key pins'),
+    balanceRailToCapstan: q(0.115, 'm', 'ESTIMATE: grand key ratio ≈ 2.1 : 1 (front lever : capstan lever)'),
+    balanceRailToKeyEnd: q(0.225, 'm', 'ESTIMATE: grand keys ≈ 450–500 mm long overall'),
+    woodDensity: q(415, 'kg/m^3', 'USDA Forest Products Laboratory, Wood Handbook (FPL-GTR-282, 2021), Table 5-3a: basswood specific gravity 0.37 at 12 % MC → ≈ 415 kg/m³'),
+    leadPositionFromFront: q(0.060, 'm', 'ESTIMATE: key leads sit in the front half of the key, typically 40–100 mm from the front'),
+    wippenEquivalentMass: q(0.012, 'kg', 'ESTIMATE: share of wippen weight borne by the capstan (wippen ≈ 25 g pivoted at its flange)'),
+    keyDip: q(0.0100, 'm', `${STEINWAY_REG}: key dip ≈ 0.39–0.40 in (≈ 10 mm); user brief`),
+    downWeight: q(0.050, 'kg', `${STANWOOD}; user brief "about 50 g"`),
+    upWeight: q(0.024, 'kg', `${STANWOOD}: typical regulated grand UW 20–27 g`),
+    playingPointFromFront: q(0.010, 'm', `${STANWOOD}: touchweight measured near the front edge of the key (≈ 10–13 mm back)`),
+    frictionAllowance: q(0.0018, 'kg at the playing point', 'CALIBRATED: the touchweight test measures (DW−UW)/2 ≈ 1.8 g above the bushing Coulomb friction (flange/repetition damping, finite test time); the bushing friction is reduced by this amount so the MEASURED friction matches the 13 g target'),
+    balanceAllowance: q(0.0012, 'kg at the playing point', 'CALIBRATED: measured balance weight is ≈ 1.2 g below the static design value (repetition-spring and hammer-angle effects); leads are sized for BW + this allowance'),
+    bushingFrictionStiffness: q([0.002, 1.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: regularisation of the key-bushing Coulomb friction; MuJoCo default (20 ms) lets a key creep several mm/s below its friction limit, 2 ms keeps creep < 0.1 mm/s (closer to real stiction)'),
+    keyJointDamping: q(0.0005, 'N·m·s/rad', 'ESTIMATE: small viscous loss in the balance-rail and front-rail bushings'),
+    frontRailFelt: q([0.002, 1.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: front-rail punching felt — firm, critically damped; tuned so a 30 N press compresses it < 0.5 mm and the key does not bounce'),
+    backRailFelt: q([0.006, 1.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: back-rail cloth — softer than the punching'),
+
+    // ---------------- hammer & action ----------------
+    blowDistance: q(0.045, 'm', `${STEINWAY_REG}: hammer blow distance ≈ 1¾ in (44.5 mm); user brief "about 45 mm"`),
+    letOffDistance: q(0.0020, 'm', `${STEINWAY_REG}: let-off ≈ 1/16–1/8 in (1.6–3 mm) from the string`),
+    aftertouch: q(0.0010, 'm', 'ESTIMATE: key travel remaining after let-off ≈ 0.5–1.5 mm (user brief "about 1 mm")'),
+    checkingDistance: q(0.016, 'm', `${STEINWAY_REG}: hammer checks ≈ 5/8 in (16 mm) from the string`),
+    hammerStrikeRadius: q(0.130, 'm', 'ESTIMATE: grand hammer flange centre to striking point ≈ 125–135 mm'),
+    hammerFlangeHeight: q(0.080, 'm', 'ESTIMATE: hammer flange centre above the white key surface (action stack height)'),
+    hammerHeadMassBass: q(0.0115, 'kg', 'ESTIMATE: grand hammer head mass ≈ 11–12 g at A0 (typical strike-weight curves, Stanwood)'),
+    hammerHeadMassTreble: q(0.0060, 'kg', 'ESTIMATE: grand hammer head mass ≈ 6 g at C8'),
+    hammerShankMass: q(0.0035, 'kg', 'ESTIMATE: hornbeam/maple shank + flange-side parts ≈ 3–4 g'),
+    hammerHeadHeight: q(0.032, 'm', 'ESTIMATE: hammer head (moulding + felt) height ≈ 30–35 mm'),
+    knuckleDrop: q(0.007, 'm', 'ESTIMATE: knuckle centre below the shank centre line'),
+    knuckleRadius: q(0.0055, 'm', 'ESTIMATE: grand knuckle radius ≈ 5–6 mm'),
+    hammerRestRailGap: q(0.0005, 'm', 'ESTIMATE: shank clears the hammer rest rail by ≈ 0.5 mm when resting on the jack'),
+    jackContact: q([0.003, 1.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: buckskin knuckle on jack — compliant, well damped'),
+    stringContact: q([0.002, 0.35] as [number, number], '[timeconst s, dampratio]', `ESTIMATE: hammer felt on string, tuned to give 2–4 ms contact and a partial rebound (${ASKENFELT})`),
+    backcheckContact: q([0.002, 3.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: leather/felt backcheck — overdamped so it absorbs the rebound instead of returning it (real backchecks hold the hammer tail by friction)'),
+    repetitionSpringStiffness: q(4.0, 'N·m/rad (about the hammer flange)', 'ESTIMATE: initial stiffness of the preloaded repetition spring — holds the hammer within ≈ 0.5 mm of its drop height'),
+    repetitionSpringMaxFactor: q(1.3, '× hammer weight torque', 'ESTIMATE: preloaded repetition spring saturates at ≈ 1.3× the hammer weight, so a checked hammer rises slowly when the key is partly released (regulating practice)'),
+    repetitionSpringDamping: q(0.004, 'N·m·s/rad', 'ESTIMATE: small damping of the repetition lever'),
+    repetitionLeverHeight: q(0.0008, 'm (at the hammer crown)', 'ESTIMATE: repetition lever regulated slightly above the jack top so the jack can slip back under the knuckle; expressed as hammer-crown height'),
+    repetitionDrop: q(0.0010, 'm', 'ESTIMATE: hammer drop after let-off before the repetition lever supports it ≈ 1–2 mm (regulating spec "drop")'),
+    backcheckFriction: q(0.03, 'N·m (about the hammer flange)', 'ESTIMATE: friction of the hammer tail wedged in the backcheck leather; ≈ 2× the hammer weight torque so the checked hammer is held'),
+    hammerFlangeDamping: q(0.00002, 'N·m·s/rad', 'ESTIMATE: small flange-centre friction modelled as viscous loss'),
+
+    // ---------------- dampers ----------------
+    damperLiftFraction: q(0.45, 'fraction of dip', `${STEINWAY_REG}: dampers begin lifting near half of the key stroke`),
+    damperEquivalentMass: q(0.012, 'kg at key front', 'ESTIMATE: damper pickup adds ≈ 10–15 g at the key front in the second half of the stroke'),
+    highestDampedMidi: q(89, 'MIDI note', 'ESTIMATE: grands have dampers up to about F6 (MIDI 89); keys above ring freely'),
+    damperTravelLimit: q(0.012, 'm', 'ESTIMATE: damper lift travel limit (damper stop rail)'),
+
+    // ---------------- strings ----------------
+    hammerVelocitySoft: q(0.5, 'm/s', `${ASKENFELT}: hammer velocity ≈ 0.5–1 m/s at pp`),
+    hammerVelocityLoud: q(6.0, 'm/s', `${ASKENFELT}: hammer velocity ≈ 4–6+ m/s at ff`),
+
+    // ---------------- virtual test finger (debug press tool, Phase 1 tests) ----------------
+    testFingerDamping: q(10, 'N·s/m', 'ESTIMATE: effective viscous damping of a fingertip pad + finger pressing a key (finger impedance studies report ~1–20 N·s/m depending on co-contraction); a pure force source cannot absorb the backcheck kick'),
+
+    // ---------------- which keys are physical in the arm model ----------------
+    armSimulatedLowMidi: q(53, 'MIDI note', 'ESTIMATE: F3 — lowest key a fixed-torso right arm reaches comfortably; keys below are simulated in the piano-only model'),
+    armSimulatedHighMidi: q(96, 'MIDI note', 'ESTIMATE: C7 — highest key the right arm reaches'),
+
+    // ---------------- case (visual + collision) ----------------
+    caseLength: q(2.11, 'm', 'Steinway Model B (211 cm) — a common 7-ft grand'),
+    caseWidth: q(1.48, 'm', 'Steinway Model B width ≈ 148 cm'),
+    cheekBlockWidth: q(0.115, 'm', 'ESTIMATE: (case width − 52 white keys × 23.5 mm)/2 ≈ 13 cm minus rim thickness'),
+    fallboardFrontY: q(0.152, 'm', 'ESTIMATE: fallboard face ≈ 2 mm behind the end of the visible white key'),
+    keySlipHeight: q(0.045, 'm', 'ESTIMATE: key slip (front rail cover) height'),
+    lidPropAngle: q(0.38, 'rad', 'ESTIMATE: lid on the long prop stick ≈ 22°'),
+  },
+};
+
+export type SimConfig = typeof SIM;

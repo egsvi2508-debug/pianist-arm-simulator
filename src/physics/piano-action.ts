@@ -1,0 +1,184 @@
+/**
+ * Per-key grand-action logic that MuJoCo's constraints can't express on their own:
+ *  - escapement: the jack trips when the key reaches the let-off depth (switch off the jack tendon limit)
+ *  - backcheck: engaged after let-off while the key is in its lower half, released on the way up
+ *  - jack reset: when the key has returned to (almost) rest and the hammer is back on the rail
+ *  - strike detection: the hammer reaching its string limit; velocity taken from the step before contact
+ *  - damper events: note off when a lifted damper falls back on the string
+ * Everything here depends only on simulated state → deterministic.
+ */
+import { DISABLED_LOWER, KeyAction, keyActions } from '../shared/piano-mjcf';
+import { actionGeometry } from '../shared/keyboard';
+import type { MJ } from './mujoco-loader';
+import { SIM } from '../../config/sim.config';
+
+export interface StrikeEvent {
+  type: 'strike';
+  midi: number;
+  t: number; // s, simulated time of first hammer–string contact
+  hammerVel: number; // m/s, crown speed just before contact
+  keyVel: number; // m/s, key front speed at that moment
+}
+export interface DampEvent { type: 'damp'; midi: number; t: number }
+export interface LetoffEvent { type: 'letoff'; midi: number; t: number; hammerGap: number; keyDip: number }
+export type PianoEvent = StrikeEvent | DampEvent | LetoffEvent;
+
+export interface KeyRuntime {
+  act: KeyAction;
+  midi: number;
+  qKey: number; dKey: number; // qpos / dof addresses
+  qHam: number; dHam: number;
+  qDamp: number; // -1 if undamped
+  tJack: number; tBack: number; // tendon ids
+  escaped: boolean;
+  backcheck: boolean;
+  armed: boolean;
+  sounding: boolean;
+  damperLifted: boolean;
+  prevHamVel: number;
+  prevKeyVel: number;
+  /** externally applied force at the playing point (N, + = down) */
+  appliedForce: number;
+}
+
+export class PianoAction {
+  keys: KeyRuntime[] = [];
+  byMidi = new Map<number, KeyRuntime>();
+  events: PianoEvent[] = [];
+  A = actionGeometry();
+
+  constructor(private mj: MJ, private model: MJ) {
+    const id = (type: number, name: string) => mj.mj_name2id(model, type, name);
+    const J = mj.mjtObj.mjOBJ_JOINT.value, T = mj.mjtObj.mjOBJ_TENDON.value;
+    for (const act of keyActions()) {
+      const m = act.key.midi;
+      const jk = id(J, `key_${m}`);
+      if (jk < 0) continue; // key not in this model
+      const jh = id(J, `hammer_${m}`);
+      const jd = id(J, `damper_${m}`);
+      const rt: KeyRuntime = {
+        act, midi: m,
+        qKey: model.jnt_qposadr[jk], dKey: model.jnt_dofadr[jk],
+        qHam: model.jnt_qposadr[jh], dHam: model.jnt_dofadr[jh],
+        qDamp: jd >= 0 ? model.jnt_qposadr[jd] : -1,
+        tJack: id(T, `jack_${m}`), tBack: id(T, `backcheck_${m}`),
+        escaped: false, backcheck: false, armed: true, sounding: false, damperLifted: false,
+        prevHamVel: 0, prevKeyVel: 0, appliedForce: 0,
+      };
+      this.keys.push(rt);
+      this.byMidi.set(m, rt);
+    }
+  }
+
+  /** Writes the applied key forces into qfrc_applied (call before mj_step). */
+  applyForces(data: MJ) {
+    const qpos = data.qpos, qfrc = data.qfrc_applied;
+    const R = SIM.piano;
+    const kS = R.repetitionSpringStiffness.v, cS = R.repetitionSpringDamping.v;
+    const qvel = data.qvel;
+    const c = SIM.piano.testFingerDamping.v;
+    for (const k of this.keys) {
+      const a = k.act;
+      let tauKey = 0, tauHam = 0;
+      if (k.appliedForce !== 0) {
+        const L = a.key.playingLever;
+        // virtual finger: commanded force minus fingertip damping, never pulling the key up
+        const F = Math.max(0, k.appliedForce - c * qvel[k.dKey] * L);
+        tauKey += F * L * Math.cos(qpos[k.qKey]);
+      }
+      // Repetition lever (double escapement). Its top rides with the wippen just above the jack
+      // line (φ = k_j·θ + ε) until the drop screw stops it at φ_letoff − drop. The preloaded spring pushes
+      // the knuckle up whenever the hammer is below that support, saturating at ~1.3× the hammer
+      // weight; the reaction goes into the key through the same lever ratio (virtual work).
+      const phiRep = Math.min(a.kJack * qpos[k.qKey] + a.repHeight, a.phiLetoff - a.repDrop);
+      const comp = phiRep - qpos[k.qHam];
+      if (comp > 0) {
+        const Ld = qvel[k.dHam] - a.kJack * qvel[k.dKey];
+        const t = Math.max(0, Math.min(R.repetitionSpringMaxFactor.v * a.hammerWeightTorque, kS * comp) - cS * Ld);
+        tauHam += t;
+        tauKey -= a.kJack * t;
+      }
+      qfrc[k.dKey] = tauKey;
+      qfrc[k.dHam] = tauHam;
+    }
+  }
+
+  /** Runs the escapement/backcheck/strike logic (call after mj_step). */
+  update(data: MJ, t: number) {
+    const qpos = data.qpos, qvel = data.qvel;
+    const range = this.model.tendon_range;
+    for (const k of this.keys) {
+      const a = k.act;
+      const th = qpos[k.qKey], ph = qpos[k.qHam];
+      const thB = a.key.thetaBottom;
+      // escapement
+      if (!k.escaped && th >= a.key.thetaLetoff) {
+        k.escaped = true;
+        range[2 * k.tJack] = DISABLED_LOWER;
+        const crownGap = this.A.crownTop(a.phiStrike) - this.A.crownTop(ph);
+        this.events.push({ type: 'letoff', midi: k.midi, t, hammerGap: crownGap, keyDip: a.key.frontLever * Math.sin(th) });
+      }
+      // backcheck: catches the hammer while the key is (nearly) down; the hammer is released as
+      // soon as the key rises ~1.5 mm because the backcheck moves away with the key's back end
+      if (k.escaped && !k.backcheck && th >= 0.85 * thB && ph - a.kBack * th >= a.backLower) {
+        k.backcheck = true;
+        range[2 * k.tBack] = a.backLower;
+        this.model.dof_frictionloss[k.dHam] = SIM.piano.backcheckFriction.v; // tail sliding on the leather
+      } else if (k.backcheck && th < 0.85 * thB) {
+        k.backcheck = false;
+        range[2 * k.tBack] = DISABLED_LOWER;
+        this.model.dof_frictionloss[k.dHam] = 0;
+      }
+      // jack reset
+      // jack reset (double escapement): once the key has risen above the let-off point and the
+      // repetition lever holds the knuckle above the jack top, the jack slips back under it.
+      if (k.escaped && !k.backcheck && th <= a.key.thetaLetoff - 0.05 * thB && ph - a.kJack * th >= 0.0005) {
+        k.escaped = false;
+        range[2 * k.tJack] = 0;
+      }
+      // strike detection (hammer at its string limit)
+      if (k.armed && ph >= a.phiStrike - 1e-5) {
+        k.armed = false;
+        k.sounding = true;
+        this.events.push({ type: 'strike', midi: k.midi, t, hammerVel: k.prevHamVel * a.rCrown, keyVel: k.prevKeyVel * a.key.frontLever });
+      } else if (!k.armed && ph < a.phiStrike - 0.02) {
+        k.armed = true;
+      }
+      // dampers
+      if (k.qDamp >= 0) {
+        const z = qpos[k.qDamp];
+        if (!k.damperLifted && z > 0.0006) k.damperLifted = true;
+        else if (k.damperLifted && z < 0.0002) {
+          k.damperLifted = false;
+          if (k.sounding) { k.sounding = false; this.events.push({ type: 'damp', midi: k.midi, t }); }
+        }
+      }
+      k.prevHamVel = qvel[k.dHam];
+      k.prevKeyVel = qvel[k.dKey];
+    }
+  }
+
+  /** Restores every key's latch state and tendon ranges (after mj_resetData). */
+  resetState() {
+    const range = this.model.tendon_range;
+    for (const k of this.keys) {
+      k.escaped = false; k.backcheck = false; k.armed = true; k.sounding = false; k.damperLifted = false;
+      k.prevHamVel = 0; k.prevKeyVel = 0; k.appliedForce = 0;
+      range[2 * k.tJack] = 0;
+      range[2 * k.tBack] = DISABLED_LOWER;
+      this.model.dof_frictionloss[k.dHam] = 0;
+    }
+    this.events = [];
+  }
+
+  /** Disables all dampers (as with the sustain pedal down) — used by touchweight tests. */
+  setDampersEnabled(enabled: boolean) {
+    const range = this.model.tendon_range;
+    const T = this.mj.mjtObj.mjOBJ_TENDON.value;
+    for (const k of this.keys) {
+      if (k.qDamp < 0) continue;
+      const tid = this.mj.mj_name2id(this.model, T, `damperlift_${k.midi}`);
+      range[2 * tid] = enabled ? k.act.damperLower : DISABLED_LOWER;
+    }
+  }
+}
