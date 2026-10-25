@@ -9,6 +9,7 @@ import { SimCore } from './sim-core';
 import type { FromWorker, ToWorker, ReadyInfo } from './protocol';
 import type { PianoEvent } from './piano-action';
 import { WorkerCommands } from './worker-commands';
+import { ArmCommands } from './arm-commands';
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 let core: SimCore | null = null;
@@ -43,8 +44,9 @@ async function init(msg: Extract<ToWorker, { type: 'init' }>) {
   }));
   post({ type: 'progress', msg: 'Compiling MuJoCo model…', frac: 0.55 });
   core = await SimCore.create({ xml, files, wasmUrl: msg.wasmUrl });
-  commands = new WorkerCommands(core);
+  commands = core.id('body', 'humerus_r') >= 0 ? new ArmCommands(core) : new WorkerCommands(core);
   core.settle(0.3);
+  post({ type: 'progress', msg: 'Computing the resting posture (inverse kinematics)…', frac: 0.8 });
   commands.afterInit();
   const bodies: string[] = [];
   for (let b = 0; b < core.model.nbody; b++) bodies.push(core.mj.mj_id2name(core.model, core.mj.mjtObj.mjOBJ_BODY.value, b) ?? '');

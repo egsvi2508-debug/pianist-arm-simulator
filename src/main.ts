@@ -11,6 +11,9 @@ import { Panel } from './ui/panel';
 import type { FrameMsg } from './physics/protocol';
 import type { PianoEvent, StrikeEvent } from './physics/piano-action';
 import { noteName } from './shared/keyboard';
+import { buildArmVisual, buildBench } from './render/arm-view';
+import type { MeshGeomInfo } from './physics/arm-commands';
+import { buildPosePanel } from './ui/pose-panel';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -41,10 +44,17 @@ const piano = buildPianoVisual(mats);
 R.mjRoot.add(piano.group);
 R.onCutaway = (on) => piano.group.traverse((o) => { if (o.userData.cutaway) o.visible = !on; });
 R.onActionView = (x) => piano.setActionView(x);
+let caseHidden = false;
+R.onHideCase = (on) => { if (on !== caseHidden) piano.setHideCase(on); caseHidden = on; };
 const audio = new PianoAudio();
 
-const sceneName = params.get('scene') ?? 'piano';
-const client = new SimClient({ xmlUrl: '/model/piano_only.xml', files: {} });
+const sceneName = params.get('scene') ?? 'arm';
+async function sceneSpec() {
+  if (sceneName === 'piano') return { xmlUrl: '/model/piano_only.xml', files: {} };
+  const list = (await (await fetch('/model/arm_scene.files.json')).json()) as string[];
+  return { xmlUrl: '/model/arm_scene.xml', files: Object.fromEntries(list.map((f) => [f, `/model/${f}`])) };
+}
+const client = new SimClient(await sceneSpec());
 client.onProgress = (m, f) => setLoading(m, 0.1 + 0.8 * f);
 client.onError = (m) => { console.error(m); setLoading(`Error: ${m.split('\n')[0]}`, 1); };
 
@@ -175,6 +185,21 @@ window.addEventListener('keydown', (e) => {
 // ------------------------------------------------------------------ boot
 client.onFrame = applyFrame;
 client.ready.then(async (info) => {
+  const extra = info.extra as { meshes?: MeshGeomInfo[]; joints?: { name: string; lo: number; hi: number; group: string; label: string }[]; rest?: Record<string, number> };
+  if (extra?.meshes) {
+    const armV = buildArmVisual(extra.meshes, info.bodies);
+    R.mjRoot.add(armV.group);
+    for (const [id, o] of armV.bodies) posed.set(id, o);
+    const benchId = info.bodies.indexOf('bench');
+    const benchY = benchId >= 0 && client.latest ? client.latest.xpos[3 * benchId + 1] : -0.33;
+    R.mjRoot.add(buildBench(benchY, mats));
+    (window as unknown as { __armVisual: unknown }).__armVisual = armV;
+    const headParts: THREE.Object3D[] = [];
+    armV.group.traverse((o) => { if (/skull|jaw|cervical/.test(o.name)) headParts.push(o); });
+    R.onEyes = (on) => headParts.forEach((o) => { o.visible = !on; });
+    R.onEyes(R.camera.fov === CAMERA_PRESETS.pianist.fov);
+    if (extra.joints && extra.rest) buildPosePanel(client, extra.joints, extra.rest);
+  }
   info.keys.forEach((k) => {
     const ko = piano.keys.get(k.midi); if (ko && k.key >= 0) posed.set(k.key, ko);
     const ho = piano.hammers.get(k.midi); if (ho && k.hammer >= 0) posed.set(k.hammer, ho);

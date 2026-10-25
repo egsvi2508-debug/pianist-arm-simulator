@@ -1,0 +1,51 @@
+/**
+ * Named postures computed by inverse kinematics on the model itself (so they always fit the
+ * skeleton and the keyboard). These are posture TARGETS for the pose servos / hold-posture tool.
+ */
+import { buildKeys, midiFromName } from '../shared/keyboard';
+import type { Arm, IKTarget } from './arm';
+
+const keyTop = (name: string) => {
+  const k = buildKeys().find((x) => x.midi === midiFromName(name))!;
+  return { x: k.xCenter, z: k.topZ };
+};
+
+/** Seed close to a pianist's arm: elbow ~90°, forearm pronated, fingers curved. */
+export const PIANO_SEED: Record<string, number> = {
+  elv_angle_r: 1.0, shoulder_elv_r: 0.35, shoulder_rot_r: 0.3, elbow_flexion_r: 1.6, pro_sup_r: 1.4,
+  flexion_r: 0, deviation_r: 0,
+  cmc_flexion: 0.2, cmc_abduction: 0.3, mp_flexion_r: 0.2, ip_flexion_r: 0.2,
+  mcp2_flexion_r: 0.5, mcp3_flexion_r: 0.5, mcp4_flexion_r: 0.5, mcp5_flexion_r: 0.5,
+  pm2_flexion_r: 0.8, pm3_flexion_r: 0.8, pm4_flexion: 0.8, pm5_flexion_r: 0.8,
+  md2_flexion_r: 0.4, md3_flexion: 0.4, md4_flexion_r: 0.4, md5_flexion_r: 0.4,
+};
+
+/**
+ * Five-finger position: thumb..little finger resting on five adjacent white keys starting at
+ * `thumbKey` (default C4), fingertips on the key surfaces, arched hand, level wrist.
+ */
+export function fiveFingerPosture(arm: Arm, keys = ['C4', 'D4', 'E4', 'F4', 'G4'], lift = 0) {
+  const sites = ['THtip_r', 'IFtip_r', 'MFtip_r', 'RFtip_r', 'LFtip_r'];
+  const yTip = [0.03, 0.06, 0.07, 0.065, 0.05];
+  const pad = 0.0075; // fingertip site sits ~7–8 mm above the pad contact point
+  const targets: IKTarget[] = sites.map((s, i) => {
+    const k = keyTop(keys[i]);
+    return { kind: 'site', name: s, pos: [k.x + (i === 0 ? 0.004 : 0), yTip[i], k.z + pad + lift], weight: i === 0 ? 1.5 : 1 };
+  });
+  const kx = (i: number) => keyTop(keys[i]).x;
+  const zKnuckle = keyTop(keys[2]).z + 0.048 + lift;
+  // knuckle heights (arched, level hand) and wrist height/depth; their x is left free
+  targets.push({ kind: 'body', name: '2proxph_r', pos: [0, 0.005, zKnuckle], weight: [0, 0.15, 0.4] });
+  targets.push({ kind: 'body', name: '5proxph_r', pos: [0, -0.005, zKnuckle - 0.006], weight: [0, 0.15, 0.4] });
+  targets.push({ kind: 'body', name: 'lunate_r', pos: [0, -0.075, zKnuckle - 0.002], weight: [0, 0.2, 0.4] });
+  void kx;
+  const reg: Record<string, [number, number]> = {
+    deviation_r: [0, 0.02], flexion_r: [0, 0.01], shoulder_rot_r: [0.3, 0.002], elv_angle_r: [1.0, 0.002],
+    mcp2_abduction_r: [0, 0.0005], mcp3_abduction_r: [0, 0.0005], mcp4_abduction_r: [0, 0.0005], mcp5_abduction_r: [0, 0.0005],
+    // arched hand: knuckles flexed ~25°, not collapsed
+    mcp2_flexion_r: [0.45, 0.02], mcp3_flexion_r: [0.45, 0.02], mcp4_flexion_r: [0.45, 0.02], mcp5_flexion_r: [0.45, 0.02],
+
+    md2_flexion_r: [0.35, 0.005], md3_flexion: [0.35, 0.005], md4_flexion_r: [0.35, 0.005], md5_flexion_r: [0.35, 0.005],
+  };
+  return arm.solveIK(targets, PIANO_SEED, reg, 400);
+}

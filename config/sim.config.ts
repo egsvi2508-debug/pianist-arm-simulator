@@ -126,7 +126,7 @@ export const SIM = {
     handMassFraction: q(0.0061, '-', DELEVA),
     // segment lengths of the MoBL/MyoArm skeleton (joint centre to joint centre)
     upperArmLength: q(0.2907, 'm', 'Holzbaur, Murray & Delp 2005 (MoBL model, 50th-percentile male): shoulder (glenohumeral) to elbow centre; vendored MyoArm geometry'),
-    forearmLength: q(0.2441, 'm', 'Holzbaur et al. 2005 (MoBL): elbow centre to wrist (radiocarpal) centre; vendored MyoArm geometry'),
+    forearmLength: q(0.258, 'm', 'Holzbaur et al. 2005 (MoBL) geometry as vendored in MyoArm: elbow (humeroulnar) centre to the wrist (radiocarpal) centre, measured on the model'),
     handLength: q(0.19, 'm', 'ESTIMATE: wrist crease to middle fingertip for a 50th-percentile male ≈ 19 cm (ANSUR II hand length 19.4 cm)'),
     // seating
     benchHeight: q(0.50, 'm', 'ESTIMATE: concert bench seat height, adjustable ≈ 0.47–0.55 m; 0.50 m puts the forearm roughly level with the keys for this body'),
@@ -136,8 +136,9 @@ export const SIM = {
     trunkLean: q(0.10, 'rad', 'ESTIMATE: pianists sit with the trunk inclined ≈ 5–10° forward'),
     // joint range overrides (MyoArm's ranges are narrower than normal ROM at some joints)
     wristFlexionRange: q([-1.22, 1.13] as [number, number], 'rad [ext, flex]', 'AAOS normal ROM (Greene & Heckman 1994): wrist extension 70°, flexion 65–80°'),
-    wristDeviationRange: q([-0.44, 0.61] as [number, number], 'rad [radial, ulnar] as modelled', 'AAOS normal ROM: radial deviation 20–25°, ulnar deviation 30–35° (sign follows the MyoArm joint axis)'),
+    wristDeviationRange: q([-0.61, 0.44] as [number, number], 'rad [ulnar, radial] (MyoArm axis: + = radial)', 'AAOS normal ROM: ulnar deviation 30–35°, radial deviation 20–25°'),
     mcpExtension: q(-0.35, 'rad', 'AAOS normal ROM: MCP hyperextension ≈ 20–45° in adults (passive); 20° used'),
+    mcpAbductionRange: q([-0.42, 0.42] as [number, number], 'rad', 'Normal finger MCP abduction ≈ 20–30° (index/little > middle/ring) in adult ROM tables (e.g. Hume et al. 1990; AAOS); MyoArm limits it to ±15°, too narrow for a five-finger position'),
     pipFlexionMax: q(1.92, 'rad', 'AAOS normal ROM: PIP flexion ≈ 100–110°'),
     dipFlexionMax: q(1.40, 'rad', 'AAOS normal ROM: DIP flexion ≈ 80–90°'),
     // passive joint properties (overrides MyoSuite's numerically motivated values)

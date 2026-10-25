@@ -15,6 +15,7 @@ const waitFrames = async (p: Page, n: number) => {
   await p.waitForFunction(`window.sim.frames() >= ${f0 + n}`, null, { timeout: 120000 });
 };
 
+declare global { interface Window { __pose: unknown } }
 const PHASES: Record<string, Shot[]> = {
   phase1: [
     { name: '01_pianist_view', query: 'view=pianist&ui=0' },
@@ -53,6 +54,28 @@ const PHASES: Record<string, Shot[]> = {
     { name: '09_with_ui', query: 'view=pianist' },
   ],
 };
+
+const pose = (p: Page, preset: string) => p.evaluate(`(async () => {
+  const P = window.__pose; const btn = [...document.querySelectorAll('button')].find((b) => b.textContent === '${preset}');
+  btn.click();
+})()`);
+const armShot = (name: string, view: string, preset: string): Shot => ({
+  name, query: `view=${view}&ui=0`, steps: async (p) => { await pose(p, preset); await p.waitForTimeout(400); const t = (await p.evaluate('window.sim.time()')) as number; await p.evaluate(`window.sim.pause(true)`); await p.evaluate(`window.sim.seek(${t + 1.2})`); },
+});
+PHASES.phase2 = [
+  armShot('01_cg_front', 'arm-front', 'C–G position'),
+  armShot('02_cg_side', 'arm-side', 'C–G position'),
+  armShot('03_cg_top', 'arm-top', 'C–G position'),
+  armShot('04_cg_hand', 'hand', 'C–G position'),
+  armShot('05_cg_pianist', 'pianist', 'C–G position'),
+  armShot('06_pronation_front', 'arm-front', 'full pronation'),
+  armShot('07_supination_front', 'arm-front', 'full supination'),
+  armShot('08_supination_hand', 'hand', 'full supination'),
+  armShot('09_fist_hand', 'hand', 'fist'),
+  armShot('10_spread_hand', 'arm-top', 'spread hand'),
+  armShot('11_neutral_side', 'arm-side', 'neutral (anatomical)'),
+  { name: '12_with_ui', query: 'view=arm-front' },
+];
 
 async function main() {
   const phase = process.argv[2] ?? 'phase1';

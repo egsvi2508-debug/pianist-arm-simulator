@@ -22,6 +22,8 @@ export interface PianoVisual {
   updateInstances: () => void;
   /** action (cross-section) view: hide the case and every key/hammer/damper right of maxX; null restores */
   setActionView: (maxX: number | null) => void;
+  /** hide case, interior, strings, hammers and dampers (keys stay) — front study view of the pianist */
+  setHideCase: (on: boolean) => void;
   caseGroup: THREE.Group;
 }
 
@@ -663,5 +665,9 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     hiddenAbove = maxX;
     updateInstances();
   };
-  return { group, keys: keyObjs, hammers, dampers, keyPickMeshes: pick, updateInstances, setActionView, caseGroup };
+  const setHideCase = (on: boolean) => {
+    caseGroup.visible = interiorGroup.visible = !on;
+    group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh || o.userData.keep) o.visible = !on; });
+  };
+  return { group, keys: keyObjs, hammers, dampers, keyPickMeshes: pick, updateInstances, setActionView, setHideCase, caseGroup };
 }

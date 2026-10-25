@@ -8,7 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SIM } from '../config/sim.config';
 import { pianoMjcf } from '../src/shared/piano-mjcf';
-import { buildArmScene } from './arm-mjcf';
+import { buildArmScene, CompiledInertia } from './arm-mjcf';
+import { getMujoco } from '../src/physics/mujoco-loader';
 
 const OUT = path.resolve('public/model');
 fs.mkdirSync(OUT, { recursive: true });
@@ -39,12 +40,32 @@ export function buildPianoOnly(): string {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  await (async () => {
   fs.writeFileSync(path.join(OUT, 'piano_only.xml'), buildPianoOnly());
   console.log('wrote public/model/piano_only.xml');
-  const arm = buildArmScene();
+  // pass 1: compile the unscaled arm to read MuJoCo's per-body inertias (some come from mesh volumes)
+  const pass1 = buildArmScene();
+  const mj = await getMujoco();
+  try { mj.FS.mkdir('/build'); mj.FS.mkdir('/build/meshes'); } catch { /* exists */ }
+  for (const m of pass1.meshes) mj.FS.writeFile(`/build/${m}`, fs.readFileSync(path.join('vendor/myoarm', m)));
+  mj.FS.writeFile('/build/pass1.xml', pass1.xml);
+  const model = mj.MjModel.from_xml_path('/build/pass1.xml');
+  const compiled = new Map<string, CompiledInertia>();
+  for (let b = 0; b < model.nbody; b++) {
+    const name = mj.mj_id2name(model, mj.mjtObj.mjOBJ_BODY.value, b);
+    if (!name) continue;
+    compiled.set(name, {
+      mass: model.body_mass[b], ipos: Array.from(model.body_ipos.slice(3 * b, 3 * b + 3)),
+      iquat: Array.from(model.body_iquat.slice(4 * b, 4 * b + 4)), inertia: Array.from(model.body_inertia.slice(3 * b, 3 * b + 3)),
+    });
+  }
+  model.delete();
+  // pass 2: scaled to de Leva with explicit inertials
+  const arm = buildArmScene(compiled);
   fs.writeFileSync(path.join(OUT, 'arm_scene.xml'), arm.xml);
   fs.mkdirSync(path.join(OUT, 'meshes'), { recursive: true });
   for (const m of arm.meshes) fs.copyFileSync(path.join('vendor/myoarm', m), path.join(OUT, m));
   fs.writeFileSync(path.join(OUT, 'arm_scene.files.json'), JSON.stringify(arm.meshes));
   console.log(`wrote public/model/arm_scene.xml (+${arm.meshes.length} meshes)`);
+  })();
 }

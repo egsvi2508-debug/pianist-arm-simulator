@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 const only = process.argv[2];
 const suites: [string, () => Promise<{ run: () => Promise<boolean> }>][] = [
   ['phase1', () => import('./phase1-piano.test')],
+  ['phase2', () => import('./phase2-skeleton.test')],
 ];
 execSync('npx tsx tools/build-model.ts', { stdio: 'inherit' });
 let ok = true;

@@ -20,10 +20,14 @@ export interface CameraPreset {
   cutaway?: boolean;
   /** action view: hide the case and all keys/hammers/dampers right of this x */
   actionX?: number;
+  /** first-person view from the pianist's eyes: the head is hidden */
+  eyes?: boolean;
+  /** hide the piano case (lid, desk, rim…) so the pianist can be studied from the front */
+  hideCase?: boolean;
 }
 /** Camera presets in MuJoCo world coordinates (z up). */
 export const CAMERA_PRESETS: Record<string, CameraPreset> = {
-  pianist: { pos: [0.02, -0.52, 1.27], target: [0.06, 0.14, 0.8], fov: 58 },
+  pianist: { pos: [0.02, -0.27, 1.3], target: [0.06, 0.16, 0.78], fov: 62, eyes: true },
   side: { pos: [0.95, -0.12, 0.98], target: [0.12, 0.02, 0.8], fov: 34 },
   hand: { pos: [0.28, -0.16, 0.86], target: [0.02, 0.06, 0.74], fov: 38 },
   under: { pos: [0.12, -0.3, 0.665], target: [0.02, 0.1, 0.73], fov: 38, cutaway: true },
@@ -32,6 +36,9 @@ export const CAMERA_PRESETS: Record<string, CameraPreset> = {
   front: { pos: [0.0, -2.4, 1.25], target: [0.0, 0.4, 0.8], fov: 32 },
   interior: { pos: [1.25, 0.55, 1.62], target: [0.0, 0.75, 0.86], fov: 42 },
   action: { pos: [0.5, 0.2, 0.81], target: [0.15, 0.27, 0.785], fov: 40, actionX: 0.1647 },
+  'arm-front': { pos: [0.32, 0.62, 1.02], target: [0.08, -0.25, 0.92], fov: 42, hideCase: true },
+  'arm-side': { pos: [1.05, -0.2, 1.0], target: [0.12, -0.17, 0.9], fov: 40 },
+  'arm-top': { pos: [0.13, -0.14, 1.95], target: [0.13, -0.12, 0.85], fov: 40 },
 };
 
 /** MuJoCo (z-up) → Three.js (y-up): x→x, y→−z, z→y */
@@ -216,12 +223,16 @@ export class Renderer {
   /** called with true when a cutaway preset (view from under the keys) is selected */
   onCutaway: (on: boolean) => void = () => {};
   onActionView: (maxX: number | null) => void = () => {};
+  onEyes: (on: boolean) => void = () => {};
+  onHideCase: (on: boolean) => void = () => {};
 
   applyPreset(name: string, durationMs = 700) {
     const p = CAMERA_PRESETS[name];
     if (!p) return;
     this.onCutaway(!!p.cutaway);
+    this.onHideCase(!!p.hideCase); // before the action view, which hides its own subset
     this.onActionView(p.actionX ?? null);
+    this.onEyes(!!p.eyes);
     // neutral, dim surround for the technical action view
     this.scene.backgroundIntensity = p.actionX !== undefined ? 0.12 : 0.7;
     if (this.floor) this.floor.visible = p.actionX === undefined;

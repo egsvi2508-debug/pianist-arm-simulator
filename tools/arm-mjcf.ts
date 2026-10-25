@@ -7,29 +7,10 @@ import fs from 'node:fs';
 import { DOMParser, XMLSerializer, Element as XElement } from '@xmldom/xmldom';
 import { SIM } from '../config/sim.config';
 import { pianoMjcf } from '../src/shared/piano-mjcf';
+import { POSE_JOINTS } from '../src/shared/arm-joints';
+export { POSE_JOINTS };
 
 const PI = SIM.pianist;
-
-/** Joints the pose-mode sliders drive (the remaining MyoArm joints are coupled by equality constraints). */
-export const POSE_JOINTS: { joint: string; group: 'shoulder' | 'elbow' | 'wrist' | 'finger' | 'thumb'; label: string }[] = [
-  { joint: 'elv_angle_r', group: 'shoulder', label: 'shoulder: plane of elevation' },
-  { joint: 'shoulder_elv_r', group: 'shoulder', label: 'shoulder: elevation' },
-  { joint: 'shoulder_rot_r', group: 'shoulder', label: 'shoulder: axial rotation' },
-  { joint: 'elbow_flexion_r', group: 'elbow', label: 'elbow flexion' },
-  { joint: 'pro_sup_r', group: 'elbow', label: 'forearm pronation/supination' },
-  { joint: 'flexion_r', group: 'wrist', label: 'wrist flexion/extension' },
-  { joint: 'deviation_r', group: 'wrist', label: 'wrist radial/ulnar deviation' },
-  { joint: 'cmc_flexion', group: 'thumb', label: 'thumb CMC flexion' },
-  { joint: 'cmc_abduction', group: 'thumb', label: 'thumb CMC abduction' },
-  { joint: 'mp_flexion_r', group: 'thumb', label: 'thumb MCP flexion' },
-  { joint: 'ip_flexion_r', group: 'thumb', label: 'thumb IP flexion' },
-  ...[2, 3, 4, 5].flatMap((d) => [
-    { joint: `mcp${d}_flexion_r`, group: 'finger' as const, label: `finger ${d} MCP flexion` },
-    { joint: `mcp${d}_abduction_r`, group: 'finger' as const, label: `finger ${d} MCP spread` },
-    { joint: d === 4 ? 'pm4_flexion' : `pm${d}_flexion_r`, group: 'finger' as const, label: `finger ${d} PIP flexion` },
-    { joint: d === 3 ? 'md3_flexion' : `md${d}_flexion_r`, group: 'finger' as const, label: `finger ${d} DIP flexion` },
-  ]),
-];
 
 const fmt = (x: number) => Number(x.toPrecision(7)).toString();
 
@@ -47,7 +28,14 @@ function rotate(q: number[], v: V3): V3 {
   return [p[1], p[2], p[3]];
 }
 
-export function buildArmScene(): { xml: string; meshes: string[] } {
+export interface CompiledInertia { mass: number; ipos: number[]; iquat: number[]; inertia: number[] }
+
+/**
+ * Two passes: call once without `compiled` (no mass scaling), compile that model in MuJoCo, then
+ * call again with the compiled per-body inertias so masses can be scaled to de Leva exactly —
+ * several MyoArm bodies have no <inertial> and get their mass from their bone mesh volume.
+ */
+export function buildArmScene(compiled?: Map<string, CompiledInertia>): { xml: string; meshes: string[] } {
   const src = fs.readFileSync('vendor/myoarm/myoarm_r.xml', 'utf8');
   const doc = new DOMParser().parseFromString(src, 'text/xml');
   const root = doc.documentElement as unknown as XElement;
@@ -84,7 +72,7 @@ export function buildArmScene(): { xml: string; meshes: string[] } {
   const fingerJ = { damping: fmt(PI.fingerDamping.v), armature: fmt(PI.fingerArmature.v) };
   for (const d of [2, 3, 4, 5]) {
     setJ(`mcp${d}_flexion_r`, { ...fingerJ, range: `${fmt(PI.mcpExtension.v)} 1.5708` });
-    setJ(`mcp${d}_abduction_r`, fingerJ);
+    setJ(`mcp${d}_abduction_r`, { ...fingerJ, range: r2(PI.mcpAbductionRange.v) });
     setJ(d === 4 ? 'pm4_flexion' : `pm${d}_flexion_r`, { ...fingerJ, range: `0 ${fmt(PI.pipFlexionMax.v)}` });
     setJ(d === 3 ? 'md3_flexion' : `md${d}_flexion_r`, { ...fingerJ, range: `-0.17 ${fmt(PI.dipFlexionMax.v)}` });
   }
@@ -92,31 +80,30 @@ export function buildArmScene(): { xml: string; meshes: string[] } {
 
   // ---------------------------------------------------------------- segment masses (de Leva 1996)
   const M = PI.bodyMass.v;
-  const scaleBody = (name: string, f: number) => {
-    const b = byName('body', name)!;
-    const inn = Array.from(b.childNodes).find((n) => (n as XElement).tagName === 'inertial') as XElement | undefined;
-    if (!inn) return;
-    inn.setAttribute('mass', fmt(Number(inn.getAttribute('mass')) * f));
-    for (const a of ['diaginertia', 'fullinertia']) {
-      const v = inn.getAttribute(a);
-      if (v) inn.setAttribute(a, v.trim().split(/\s+/).map((x) => fmt(Number(x) * f)).join(' '));
-    }
-  };
-  const massOf = (names: string[]) => names.reduce((s, n) => {
-    const b = byName('body', n)!;
-    const inn = Array.from(b.childNodes).find((x) => (x as XElement).tagName === 'inertial') as XElement | undefined;
-    return s + (inn ? Number(inn.getAttribute('mass')) : 0);
-  }, 0);
   const handBodies: string[] = [];
   const lunate = byName('body', 'lunate_r')!;
   const collect = (e: XElement) => { if (e.tagName === 'body') handBodies.push(e.getAttribute('name')!); for (const c of Array.from(e.childNodes)) if ((c as XElement).tagName) collect(c as XElement); };
   collect(lunate);
-  const fU = (PI.upperArmMassFraction.v * M) / massOf(['humerus_r']);
-  const fF = (PI.forearmMassFraction.v * M) / massOf(['ulna_r', 'radius_r']);
-  const fH = (PI.handMassFraction.v * M) / massOf(handBodies);
-  scaleBody('humerus_r', fU);
-  scaleBody('ulna_r', fF); scaleBody('radius_r', fF);
-  for (const n of handBodies) scaleBody(n, fH);
+  if (compiled) {
+    const massOf = (names: string[]) => names.reduce((a, n) => a + (compiled.get(n)?.mass ?? 0), 0);
+    const setInertial = (name: string, f: number) => {
+      const c = compiled.get(name); if (!c) return;
+      const b = byName('body', name)!;
+      for (const ch of Array.from(b.childNodes)) if ((ch as XElement).tagName === 'inertial') b.removeChild(ch);
+      const inn = doc.createElement('inertial');
+      inn.setAttribute('pos', c.ipos.map(fmt).join(' '));
+      inn.setAttribute('quat', c.iquat.map(fmt).join(' '));
+      inn.setAttribute('mass', fmt(c.mass * f));
+      inn.setAttribute('diaginertia', c.inertia.map((x) => fmt(Math.max(x * f, 1e-9))).join(' '));
+      b.insertBefore(inn, b.firstChild);
+    };
+    const fU = (PI.upperArmMassFraction.v * M) / massOf(['humerus_r']);
+    const fF = (PI.forearmMassFraction.v * M) / massOf(['ulna_r', 'radius_r']);
+    const fH = (PI.handMassFraction.v * M) / massOf(handBodies);
+    setInertial('humerus_r', fU);
+    setInertial('ulna_r', fF); setInertial('radius_r', fF);
+    for (const n of handBodies) setInertial(n, fH);
+  }
 
   // ---------------------------------------------------------------- pose-mode servos
   const act = Array.from(root.childNodes).find((n) => (n as XElement).tagName === 'actuator') as XElement;
