@@ -32,6 +32,7 @@ const PHASES: Record<string, Shot[]> = {
       },
     },
     { name: '08_front', query: 'view=front&ui=0' },
+    { name: '11_interior', query: 'view=interior&ui=0' },
     {
       name: '10_under_pressed', query: 'view=under&ui=0', steps: async (p) => {
         await p.evaluate('window.sim.pause(true)');

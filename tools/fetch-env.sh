@@ -12,5 +12,5 @@ get $B/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_col_2k.jpg public/tex
 for m in rough nor_gl; do get $B/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_${m}_2k.jpg public/tex/fine_grained_wood_${m}_2k.jpg; done
 # pre-blurred LDR background (cheap to draw; the HDR is only used for lighting)
 get $B/HDRIs/extra/Tonemapped%20JPG/music_hall_01.jpg assets-src/music_hall_01_tonemapped.jpg
-python3 -c "from PIL import Image,ImageFilter,ImageEnhance; im=Image.open('assets-src/music_hall_01_tonemapped.jpg').convert('RGB').resize((2048,1024)).filter(ImageFilter.GaussianBlur(5)); ImageEnhance.Brightness(im).enhance(0.62).save('public/env/music_hall_01_bg.jpg',quality=88)"
+python3 tools/make-background.py
 echo ok

@@ -161,6 +161,19 @@ function blackKeyGeometry(k: KeyGeom): { top: THREE.BufferGeometry; stick: THREE
   return { top: g, stick };
 }
 
+/** Bakes a little ambient occlusion into the vertex colours of the key sides near the bottom (the gaps between keys). */
+function darkenSides(g: THREE.BufferGeometry, k: KeyGeom) {
+  const pos = g.attributes.position, nrm = g.attributes.normal, col = g.attributes.color;
+  const zTop = P.keyStickHeight.v + (k.black ? P.blackHeightAboveWhite.v : 0);
+  for (let i = 0; i < pos.count; i++) {
+    const side = Math.abs(nrm.getX(i)) > 0.6;
+    if (!side) continue;
+    const depth = Math.max(0, Math.min(1, (zTop - pos.getZ(i)) / 0.012));
+    const f = 1 - 0.55 * depth;
+    col.setXYZ(i, col.getX(i) * f, col.getY(i) * f, col.getZ(i) * f);
+  }
+}
+
 // ---------------------------------------------------------------- hammers & dampers
 /** Hammer parts merged by material, in the hammer-body frame (origin at the flange centre). */
 function hammerGeometries(rK: number, rH: number, crownAbove: number, crownR: number, hk: number) {
@@ -237,6 +250,7 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     };
     const topG = colorize(geo.top, new THREE.Color(1, 1, 1));
     const stickG = colorize(geo.stick, k.black ? new THREE.Color(0.9, 0.75, 0.55).multiplyScalar(6) : new THREE.Color(0.62, 0.5, 0.33));
+    darkenSides(topG, k);
     for (const g of [topG, stickG]) for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) g.deleteAttribute(a);
     const top = new THREE.Mesh(mergeGeometries([topG, stickG])!, k.black ? mats.ebony : mats.ivory);
     top.castShadow = top.receiveShadow = true;
@@ -336,10 +350,18 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     const y0 = 0.36, len = yEnd - y0;
     // visual radii (slightly thickened so strings resolve on screen): wound bass ≈ 2–5 mm, plain steel ≈ 0.8–1.2 mm
     const rad = k.midi < 41 ? 0.0012 + (41 - k.midi) * 0.00006 : 0.00062 - (k.midi - 41) * 0.0000015;
+    // overstringing: the wound bass strings fan out diagonally towards the bass side and cross
+    // above the tenor strings
+    const bass = k.midi < 41;
+    const yawB = bass ? 0.2 + 0.1 * (41 - k.midi) / 20 : 0;
+    const lenB = bass ? Math.max(0.9, interiorYAt(inn, k.xCenter - 0.25) - 0.15 - y0) / Math.cos(yawB) : len;
     for (let i = 0; i < n; i++) {
-      const x = k.xCenter + (i - (n - 1) / 2) * 0.0026;
-      m4.compose(new THREE.Vector3(x, y0 + len / 2, A.stringZ + 0.0006), new THREE.Quaternion(), new THREE.Vector3(rad, len, rad));
-      (k.midi < 41 ? copperStrings : steelStrings).push(m4.clone());
+      const x0 = k.xCenter + (i - (n - 1) / 2) * 0.0026;
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), yawB);
+      const L = bass ? lenB : len;
+      const c = new THREE.Vector3(x0 - Math.sin(yawB) * L / 2, y0 + Math.cos(yawB) * L / 2, A.stringZ + 0.0006 + (bass ? 0.022 : 0));
+      m4.compose(c, q, new THREE.Vector3(rad, L, rad));
+      (bass ? copperStrings : steelStrings).push(m4.clone());
     }
   }
   for (const [list, mat] of [[steelStrings, mats.steel], [copperStrings, mats.copper]] as const) {
@@ -359,12 +381,12 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   // keybed, key frame, cheek blocks, key slip, nameboard/fallboard
   const keybedZ = A.pivotZ - 0.012;
   const keybed = box(xR * 2 + 2 * P.cheekBlockWidth.v + 0.01, 0.42, 0.03, mats.lacquer, 0, 0.17, keybedZ - 0.015);
-  const keyframe = box(xR * 2 + 0.01, 0.42, 0.012, mats.wood, 0, 0.19, keybedZ + 0.005);
+  const keyframe = box(xR * 2, 0.42, 0.012, mats.keyWood, 0, 0.19, keybedZ + 0.005);
   keybed.userData.cutaway = keyframe.userData.cutaway = true;
   group.add(keybed, keyframe);
   for (const s of [-1, 1]) {
-    const cb = roundedBox(P.cheekBlockWidth.v, 0.24, 0.085, 0.008, mats.lacquer);
-    cb.position.set(s * (xR + P.cheekBlockWidth.v / 2 + 0.002), 0.06, H - 0.004);
+    const cb = roundedBox(P.cheekBlockWidth.v + 0.012, 0.19, 0.088, 0.012, mats.lacquer);
+    cb.position.set(s * (xR + P.cheekBlockWidth.v / 2 + 0.008), 0.073, H - 0.006);
     group.add(cb);
   }
   const slip = roundedBox(xR * 2 + 2 * P.cheekBlockWidth.v + 0.004, 0.02, P.keySlipHeight.v, 0.004, mats.lacquer);
@@ -375,26 +397,44 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   group.add(box(xR * 2, 0.004, 0.006, mats.felt, 0, -0.0025, H - P.keyStickHeight.v - 0.001));
   // back felt strip under the fallboard and the nameboard
   group.add(box(xR * 2, 0.008, 0.006, mats.felt, 0, P.fallboardFrontY.v - 0.002, H + 0.006));
-  const nameboard = roundedBox(xR * 2 + 0.004, 0.018, 0.085, 0.004, mats.lacquer);
+  const innerW = 2 * 0.697;
+  const nameboard = roundedBox(innerW, 0.018, 0.085, 0.004, mats.lacquer);
   nameboard.position.set(0, P.fallboardFrontY.v + 0.009, H + 0.05);
   group.add(nameboard);
   // folded fallboard lying on top behind the nameboard
   // the open fallboard stands almost upright behind the nameboard, leaning back, up to the desk base
   const fbH = rimTop - 0.03 - (H + 0.085);
-  const fb = roundedBox(xR * 2 + 0.004, 0.016, fbH, 0.006, mats.lacquer);
+  const fb = roundedBox(innerW, 0.016, fbH, 0.006, mats.lacquer);
   fb.rotation.x = -0.16;
   fb.position.set(0, P.fallboardFrontY.v + 0.012 + Math.sin(0.16) * fbH / 2, H + 0.085 + Math.cos(0.16) * fbH / 2);
   group.add(fb);
   // music desk on its base board (the base board covers the tuning pins and pinblock, as on a real grand)
-  const deskBase = roundedBox(1.34, 0.25, 0.02, 0.006, mats.lacquer);
+  const deskBase = roundedBox(innerW, 0.25, 0.02, 0.006, mats.lacquer);
   deskBase.position.set(0, 0.285, rimTop - 0.012);
   group.add(deskBase);
   const desk = new THREE.Group();
-  const deskBoard = roundedBox(0.84, 0.022, 0.29, 0.006, mats.lacquer);
-  deskBoard.position.set(0, 0, 0.15);
-  const ledge = roundedBox(0.84, 0.045, 0.014, 0.004, mats.lacquer);
-  ledge.position.set(0, -0.02, 0.006);
-  desk.add(deskBoard, ledge);
+  {
+    const w = 0.84, hgt = 0.3;
+    const sh = new THREE.Shape();
+    sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, hgt * 0.92);
+    sh.quadraticCurveTo(0, hgt * 1.04, -w / 2, hgt * 0.92); sh.closePath();
+    for (let i = -3; i <= 3; i++) { // fretwork slots
+      if (i === 0) continue;
+      const hole = new THREE.Path(); const cx = i * 0.1;
+      hole.absellipse(cx, hgt * 0.55, 0.012, 0.075, 0, Math.PI * 2, true, 0);
+      sh.holes.push(hole);
+    }
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.016, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 12 });
+    g.rotateX(Math.PI / 2); // shape (x, up) → stands in the x–z plane
+    g.translate(0, 0.008, 0.012);
+    const board = new THREE.Mesh(g, mats.lacquer);
+    board.castShadow = true;
+    const ledge = roundedBox(0.86, 0.05, 0.016, 0.005, mats.lacquer);
+    ledge.position.set(0, -0.022, 0.008);
+    const lip = roundedBox(0.86, 0.008, 0.03, 0.003, mats.lacquer);
+    lip.position.set(0, -0.045, 0.02);
+    desk.add(board, ledge, lip);
+  }
   desk.position.set(0, 0.255, rimTop + 0.0);
   desk.rotation.x = 0.24;
   group.add(desk);
@@ -418,16 +458,23 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   lidPivot.add(lid, flap);
   group.add(lidPivot);
   for (const hy of [0.7, 1.2, 1.7]) group.add(box(0.012, 0.06, 0.012, mats.brass, -0.748, hy, rimTop + 0.004));
-  // prop stick
+  // prop stick: stands in a cup on the rim near the bentside and meets a socket under the lid
   {
-    const tip = new THREE.Vector3(0.6, 1.05, rimTop);
-    const lidPt = new THREE.Vector3(0.6 + 0.745, 1.05, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), -P.lidPropAngle.v).add(new THREE.Vector3(-0.745, 0, rimTop));
-    const len = tip.distanceTo(lidPt);
-    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, len, 10), mats.lacquer);
-    stick.position.copy(tip).add(lidPt).multiplyScalar(0.5);
-    stick.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lidPt.clone().sub(tip).normalize());
+    const base = new THREE.Vector3(0.47, 0.82, rimTop + 0.006);
+    const lidLocal = new THREE.Vector3(0.55 + 0.745, 0.95, -0.004);
+    const lidPt = lidLocal.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -P.lidPropAngle.v).add(new THREE.Vector3(-0.745, 0, rimTop + 0.002));
+    const len = base.distanceTo(lidPt);
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.011, len, 12), mats.lacquer);
+    stick.position.copy(base).add(lidPt).multiplyScalar(0.5);
+    stick.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lidPt.clone().sub(base).normalize());
     stick.castShadow = true;
     group.add(stick);
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.012, 16), mats.brass);
+    cup.rotation.x = Math.PI / 2; cup.position.copy(base).setZ(rimTop + 0.004);
+    const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.01, 16), mats.brass);
+    socket.position.copy(lidPt);
+    socket.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.sin(P.lidPropAngle.v), 0, -Math.cos(P.lidPropAngle.v)).negate());
+    group.add(cup, socket);
   }
   // legs with brass casters
   const legProfile = [[0.0, 0.0], [0.045, 0.0], [0.05, 0.04], [0.042, 0.08], [0.036, 0.3], [0.042, 0.5], [0.06, 0.56], [0.06, caseBottom - 0.02], [0.0, caseBottom - 0.02]].map(([r, z]) => new THREE.Vector2(r, z));
@@ -441,25 +488,61 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     caster.rotation.z = Math.PI / 2; caster.position.set(lx, ly, 0.022);
     group.add(caster);
   }
-  // pedal lyre with three pedals
+  // pedal lyre: two turned posts between a top block and the pedal box, trapeze rods, three
+  // brass pedals, and a brace rod back to the case bottom
   {
     const lyre = new THREE.Group();
-    const postG = new THREE.CylinderGeometry(0.018, 0.022, caseBottom - 0.1, 12); postG.rotateX(Math.PI / 2);
-    for (const s of [-1, 1]) { const p = new THREE.Mesh(postG, mats.lacquer); p.position.set(s * 0.1, 0, (caseBottom - 0.1) / 2 + 0.07); p.castShadow = true; lyre.add(p); }
-    const boxL = roundedBox(0.32, 0.12, 0.07, 0.01, mats.lacquer); boxL.position.set(0, 0, 0.06); lyre.add(boxL);
-    for (const s of [-1, 0, 1]) {
-      const ped = roundedBox(0.03, 0.14, 0.012, 0.005, mats.brass);
-      ped.position.set(s * 0.065, -0.1, 0.075);
-      ped.rotation.x = -0.12;
+    const top = roundedBox(0.3, 0.1, 0.05, 0.01, mats.lacquer); top.position.set(0, 0, caseBottom - 0.03); lyre.add(top);
+    const boxL = roundedBox(0.34, 0.13, 0.075, 0.012, mats.lacquer); boxL.position.set(0, 0, 0.065); lyre.add(boxL);
+    const postProfile = [[0.0, 0], [0.024, 0], [0.024, 0.02], [0.016, 0.06], [0.02, 0.2], [0.014, 0.35], [0.019, 0.42], [0.024, 0.44], [0.0, 0.44]].map(([r, z]) => new THREE.Vector2(r, z));
+    const postG = new THREE.LatheGeometry(postProfile, 18); postG.rotateX(Math.PI / 2);
+    const postH = caseBottom - 0.06 - 0.1;
+    for (const sgn of [-1, 1]) { const p = new THREE.Mesh(postG, mats.lacquer); p.scale.set(1, 1, postH / 0.44); p.position.set(sgn * 0.11, 0, 0.1); p.castShadow = true; lyre.add(p); }
+    for (const x of [-0.04, 0, 0.04]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, postH, 6), mats.brass); r.rotation.x = Math.PI / 2; r.position.set(x, 0.02, 0.1 + postH / 2); lyre.add(r); }
+    for (const sgn of [-1, 0, 1]) {
+      const ped = roundedBox(0.032, 0.15, 0.012, 0.005, mats.brass);
+      ped.position.set(sgn * 0.065, -0.11, 0.078); ped.rotation.x = -0.12;
       lyre.add(ped);
     }
+    const braceLen = 0.62;
+    const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, braceLen, 8), mats.lacquer);
+    brace.position.set(0, 0.28, 0.32); brace.rotation.x = -Math.atan2(caseBottom - 0.1, 0.55) + Math.PI / 2;
+    lyre.add(brace);
     lyre.position.set(0, 0.3, 0);
     group.add(lyre);
+  }
+  // plate struts (raised bars) — visible through the open lid
+  for (const [x0, y0, x1, y1] of [[-0.55, 0.5, -0.45, 1.8], [-0.25, 0.48, -0.15, 1.6], [0.05, 0.47, 0.12, 1.25], [0.3, 0.46, 0.33, 0.95]]) {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, len, 0.03), mats.plate);
+    bar.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0.862);
+    bar.rotation.z = -Math.atan2(x1 - x0, y1 - y0);
+    bar.castShadow = true;
+    group.add(bar);
+  }
+  // soft contact shadows on the floor under legs, lyre and case (cheap grounding)
+  {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g2 = c.getContext('2d')!;
+    const gr = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128);
+    const blob = new THREE.CanvasTexture(c);
+    const mat = new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false });
+    const spots: [number, number, number, number, number][] = [[-0.64, 0.12, 0.2, 0.2, 0.9], [0.64, 0.12, 0.2, 0.2, 0.9], [-0.42, 1.78, 0.2, 0.2, 0.9], [0, 0.3, 0.42, 0.26, 0.8], [-0.1, 0.9, 1.7, 2.4, 0.35]];
+    for (const [x, y, sx, sy, o] of spots) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), mat.clone());
+      (m.material as THREE.MeshBasicMaterial).opacity = o;
+      m.position.set(x, y, 0.0015);
+      m.userData.keep = true;
+      m.renderOrder = 1;
+      group.add(m);
+    }
   }
   // merge everything static (case, plate, legs…) by material: a handful of draw calls instead of dozens
   const staticRoot = new THREE.Group();
   const keep = new Set<THREE.Object3D>([...keyObjs.values()]);
-  for (const c of [...group.children]) if (!keep.has(c) && !(c as THREE.InstancedMesh).isInstancedMesh && !c.userData.cutaway) { group.remove(c); staticRoot.add(c); }
+  for (const c of [...group.children]) if (!keep.has(c) && !(c as THREE.InstancedMesh).isInstancedMesh && !c.userData.cutaway && !c.userData.keep) { group.remove(c); staticRoot.add(c); }
   for (const m of mergeStaticByMaterial(staticRoot)) group.add(m);
   return { group, keys: keyObjs, hammers, dampers, keyPickMeshes: pick, updateInstances };
 }

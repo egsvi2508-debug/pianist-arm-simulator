@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 const loader = new THREE.TextureLoader();
-function tex(url: string, srgb: boolean, repeat: [number, number] = [1, 1], aniso = 8): THREE.Texture {
+function tex(url: string, srgb: boolean, repeat: [number, number] = [1, 1], aniso = 16): THREE.Texture {
   const t = loader.load(url);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -66,8 +66,8 @@ export function createMaterials(): PianoMaterials {
   const ivoryGrain = noiseTexture(256, 7, 5, 0.18, [0.25, 3]);
   const micro = noiseTexture(256, 11, 4, 0.5);
   const lacquer = new THREE.MeshPhysicalMaterial({
-    color: 0x020202, roughness: 0.55, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03,
-    specularIntensity: 0.25, envMapIntensity: 0.8,
+    color: 0x010101, roughness: 0.6, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.018,
+    specularIntensity: 0.2, envMapIntensity: 0.9,
   });
   const lacquerInner = lacquer.clone();
   lacquerInner.clearcoatRoughness = 0.08;
@@ -77,10 +77,10 @@ export function createMaterials(): PianoMaterials {
     specularIntensity: 0.6,
   });
   const ebony = new THREE.MeshPhysicalMaterial({
-    color: 0x0a0a0a, roughness: 0.42, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.3, roughnessMap: micro, vertexColors: true,
+    color: 0x050505, roughness: 0.5, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.35, roughnessMap: micro, vertexColors: true,
   });
   const keyWood = new THREE.MeshStandardMaterial({ color: 0xd9c49f, roughness: 0.8 });
-  const felt = new THREE.MeshPhysicalMaterial({ color: 0x5c0b10, roughness: 1, sheen: 1, sheenColor: new THREE.Color(0xb02030), sheenRoughness: 0.8 });
+  const felt = new THREE.MeshPhysicalMaterial({ color: 0x3a0d11, roughness: 1, sheen: 0.8, sheenColor: new THREE.Color(0x6a2a30), sheenRoughness: 0.8 });
   const hammerFelt = new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 1 });
   const damperHead = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.45 });
   const wood = new THREE.MeshStandardMaterial({
@@ -94,15 +94,24 @@ export function createMaterials(): PianoMaterials {
     normalMap: tex('/tex/fine_grained_wood_nor_gl_2k.jpg', false, [2, 1]),
   });
   const brass = new THREE.MeshPhysicalMaterial({ color: 0x8a6420, metalness: 1, roughness: 0.34, clearcoat: 0.3 });
-  const plate = new THREE.MeshPhysicalMaterial({ color: 0x9a7030, metalness: 0.9, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+  const plate = new THREE.MeshPhysicalMaterial({ color: 0xc08a30, metalness: 0.9, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.2 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, metalness: 1, roughness: 0.25 });
   const copper = new THREE.MeshStandardMaterial({ color: 0xb06a3a, metalness: 1, roughness: 0.35 });
   const floor = new THREE.MeshStandardMaterial({
     map: tex('/tex/herringbone_parquet_diff_2k.jpg', true, [9, 9]),
     normalMap: tex('/tex/herringbone_parquet_nor_gl_2k.jpg', false, [9, 9]),
     normalScale: new THREE.Vector2(0.5, 0.5),
-    color: 0xa88c70, roughness: 0.72, transparent: true, envMapIntensity: 0.55,
+    color: 0xa08770, roughness: 0.62, transparent: true, envMapIntensity: 0.55,
   });
+  // break up the visible tiling of the parquet with a low-frequency brightness/roughness variation
+  const macro = noiseTexture(256, 23, 4, 1.4);
+  floor.onBeforeCompile = (sh) => {
+    sh.uniforms.macroMap = { value: macro };
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D macroMap;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n float mv = texture2D(macroMap, vMapUv * 0.043).r; diffuseColor.rgb *= mix(0.78, 1.18, mv);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor *= mix(0.8, 1.15, texture2D(macroMap, vMapUv * 0.031 + 0.5).r);');
+  };
   const bench = new THREE.MeshPhysicalMaterial({ color: 0x050505, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 });
   const benchTop = new THREE.MeshPhysicalMaterial({ color: 0x111111, roughness: 0.7, sheen: 0.6, sheenColor: new THREE.Color(0x333333), sheenRoughness: 0.5 });
   return { lacquer, lacquerInner, ivory, ebony, keyWood, felt, hammerFelt, damperHead, wood, spruce, brass, plate, steel, copper, floor, bench, benchTop };

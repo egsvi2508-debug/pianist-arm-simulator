@@ -1,47 +1,69 @@
 wrote public/model/piano_only.xml
   press force (N) → hammer velocity (m/s), key velocity (m/s):
-  0.8N→0/0  1N→0/0  1.5N→0.2918/0.1356  2N→0.6129/0.1723  3N→1.044/0.2307  4N→1.4/0.2808  6N→1.885/0.4217  8N→2.377/0.4762  12N→3.122/0.6247  16N→3.735/0.7459  24N→4.626/0.9177  32N→5.577/1.099  40N→6.17/1.201
+  0.8N→0/0  1N→0/0  1.5N→0.4137/0.1319  2N→0.6579/0.171  3N→1.065/0.2304  4N→1.398/0.2805  6N→1.907/0.4216  8N→2.376/0.4761  12N→3.122/0.6246  16N→3.734/0.7459  24N→4.849/0.9177  32N→5.577/1.099  40N→6.589/1.201
+  force | let-off gap (mm) | hammer/key speed at let-off | hammer/key speed at strike | contact (ms) | rebound | peak F (N)
+    1.5 |            1.761 |                        3.96 |                      3.137 |        3.712 |  0.9355 | 5.346
+      3 |            1.253 |                       4.978 |                      4.624 |        2.492 |  0.8489 | 19.95
+      6 |            1.828 |                       4.993 |                      4.523 |         1.98 |  0.7574 | 44.39
+     12 |           0.7849 |                       4.998 |                      4.998 |        1.658 |  0.6537 | 87.69
+     24 |           -0.465 |                        5.03 |                      5.284 |        1.444 |  0.5442 | 163.2
+     40 |           -1.836 |                       5.102 |                      5.487 |        1.334 |  0.4626 | 254.6
+  (At soft blows the hammer/key ratio at the STRIKE is lower than at LET-OFF because the free hammer decelerates under gravity over the last ~2 mm; at let-off the ratio is the action ratio.)
+  A0: key 153.1 g, lead 30.57 g, hammer 11.5+3.5 g, effective mass at key front 372.5 g
+  C4: key 136.9 g, lead 14.36 g, hammer 9.034+3.5 g, effective mass at key front 301.7 g
+  C8: key 127.9 g, lead 5.297 g, hammer 6+3.5 g, effective mass at key front 221.3 g
+  repetition (12 N strokes, 30 % duty, 1 s): 6 Hz: 6/6, 8 Hz: 8/8, 10 Hz: 10/10, 12 Hz: 12/12, 14 Hz: 9/14, 16 Hz: 10/16
+  touch curve (5 mm/s), grams: down@2mm 53.17, @6mm 63.23, @8.8mm 78.54; up@6mm 32.3, @2mm 21.48 → docs/touch-curve-C4.csv
 
 === Phase 1 — Piano ===
- PASS  every config value has a source                  72 values               expected all sourced
- PASS  key count (white/black)                          88 (52/36)              expected 88 (52/36)
- PASS  octave span C4→C5                                164.5 mm                expected [164.3, 164.7] mm
- PASS  white key top width (C4 head)                    22.5 mm                 expected [22.3, 22.7] mm
- PASS  white key visible length                         150 mm                  expected [149.8, 150.2] mm
- PASS  black key base width (C#4)                       13.7 mm                 expected [13.5, 13.9] mm
- PASS  black key top above white top                    12.5 mm                 expected [12.3, 12.7] mm
- PASS  white key surface height above floor             725 mm                  expected [724, 726] mm
- PASS  C4 down-weight DW                                49.89 g                 expected [48, 52] g
- PASS  C4 up-weight UW                                  23.35 g                 expected [20, 27] g
- PASS  C4 balance weight / friction                     36.62 g / 13.27 g       expected BW 37±1.5, F 13±1.5
- PASS  C#4 down-weight DW                               49.79 g                 expected [48, 52] g
- PASS  C#4 up-weight UW                                 23.13 g                 expected [20, 27] g
- PASS  A0 down-weight DW                                49.82 g                 expected [48, 52] g
- PASS  A0 up-weight UW                                  22.73 g                 expected [20, 27] g
- PASS  C8 down-weight DW                                49.99 g                 expected [48, 52] g
- PASS  C8 up-weight UW                                  24.11 g                 expected [20, 27] g
- PASS  down-weight in the damper zone (dampers on)      59.1 g                  expected [57, 67] g
- PASS  hammer blow distance at rest                     44.66 mm                expected [44.5, 45.6] mm
- PASS  let-off: hammer distance from string             1.964 mm                expected [1.5, 2.5] mm
- PASS  let-off: key dip                                 9.013 mm                expected [8.7, 9.3] mm
- PASS  key dip at the bottom (5 N hold)                 10.02 mm                expected [9.5, 10.5] mm
- PASS  aftertouch (bottom − let-off dip)                1.005 mm                expected [0.7, 1.4] mm
- PASS  very slow press (10 mm/s): no sound              0                       expected 0 strikes
- PASS  faster/harder press → faster hammer (monotonic)  true                    expected increasing once sounding
- PASS  softest sounding hammer velocity                 0.2918 m/s              expected [0.05, 0.6] m/s
- PASS  hammer velocity at 40 N                          6.17 m/s                expected [5, 8] m/s
- PASS  one strike per press (none for the faintest)     0,0,1,1,1,1,1,1,1,1,1,1,1  expected ≤1 each, 1 for ≥1.5 N
- PASS  key return time to < 0.2 mm                      124 ms                  expected [10, 250] ms
- PASS  overshoot above rest on return                   0.09258 mm              expected [0, 0.3] mm
- PASS  damper falls back → note off event               true                    expected damp event
- PASS  jack reset after return                          true                    expected jack re-engaged
- PASS  stress 10 s: no NaN                              true                    expected finite
- PASS  stress: max dip beyond the front rail            1.096 mm                expected [-1, 1.2] mm
- PASS  stress: max rise above rest                      0.1009 mm               expected [0, 0.6] mm
- PASS  stress: notes sounded                            179                     expected > 50
- PASS  determinism: identical event logs                18 events               expected identical
- PASS  piano-only model cost (88 keys)                  0.4608 ms/step          expected informational
---- 38/38 passed
-(phase1: 272.8 s)
+ PASS  every config value has a source                         79 values               expected all sourced
+ PASS  key count (white/black)                                 88 (52/36)              expected 88 (52/36)
+ PASS  octave span C4→C5                                       164.5 mm                expected [164.3, 164.7] mm
+ PASS  white key top width (C4 head)                           22.5 mm                 expected [22.3, 22.7] mm
+ PASS  white key visible length                                150 mm                  expected [149.8, 150.2] mm
+ PASS  black key base width (C#4)                              13.7 mm                 expected [13.5, 13.9] mm
+ PASS  black key top above white top                           12.5 mm                 expected [12.3, 12.7] mm
+ PASS  white key surface height above floor                    725 mm                  expected [724, 726] mm
+ PASS  C4 down-weight DW                                       49.89 g                 expected [48, 52] g
+ PASS  C4 up-weight UW                                         23.25 g                 expected [20, 27] g
+ PASS  C4 balance weight / friction                            36.57 g / 13.32 g       expected BW 37±1.5, F 13±1.5
+ PASS  C#4 down-weight DW                                      49.79 g                 expected [48, 52] g
+ PASS  C#4 up-weight UW                                        22.98 g                 expected [20, 27] g
+ PASS  A0 down-weight DW                                       49.82 g                 expected [48, 52] g
+ PASS  A0 up-weight UW                                         22.25 g                 expected [20, 27] g
+ PASS  C8 down-weight DW                                       49.99 g                 expected [48, 52] g
+ PASS  C8 up-weight UW                                         24.05 g                 expected [20, 27] g
+ PASS  down-weight in the damper zone (dampers on)             59.1 g                  expected [57, 67] g
+ PASS  hammer blow distance at rest                            44.66 mm                expected [44.5, 45.6] mm
+ PASS  let-off: hammer distance from string                    1.971 mm                expected [1.5, 2.5] mm
+ PASS  let-off: key dip                                        9.012 mm                expected [8.7, 9.3] mm
+ PASS  key dip at the bottom (5 N hold)                        10.02 mm                expected [9.5, 10.5] mm
+ PASS  aftertouch (bottom − let-off dip)                       1.006 mm                expected [0.7, 1.4] mm
+ PASS  very slow press (10 mm/s): no sound                     0                       expected 0 strikes
+ PASS  faster/harder press → faster hammer (monotonic)         true                    expected increasing once sounding
+ PASS  softest sounding hammer velocity                        0.4137 m/s              expected [0.05, 0.6] m/s
+ PASS  hammer velocity at 40 N                                 6.589 m/s               expected [5, 8] m/s
+ PASS  one strike per press (none for the faintest)            0,0,1,1,1,1,1,1,1,1,1,1,1  expected ≤1 each, 1 for ≥1.5 N
+ PASS  A0 hammer–string contact time (8 N press)               3.868 ms                expected [2.5, 5] ms
+ PASS  C4 hammer–string contact time (8 N press)               1.824 ms                expected [1.2, 3] ms
+ PASS  C8 hammer–string contact time (8 N press)               0.704 ms                expected [0.4, 1.2] ms
+ PASS  C4 effective (inertial) mass at the key front           301.7 g                 expected [150, 500] g
+ PASS  re-strike from half key rise (double escapement)        2                       expected 2 strikes
+ PASS  max repetition rate with one strike per cycle           12 Hz                   expected [10, 30] Hz
+ PASS  hammer checked distance from string (key held)          15.95 mm                expected [10, 20] mm
+ PASS  fast release after ff: no double strike                 1                       expected 1 strike
+ PASS  touch curve: damper pickup, let-off notch, key returns  53.17→63.23→78.54 g; back to -9.619e-4 mm  expected rises in damper zone and at let-off; returns
+ PASS  key return time to < 0.2 mm                             119 ms                  expected [10, 250] ms
+ PASS  overshoot above rest on return                          0.04649 mm              expected [0, 0.3] mm
+ PASS  damper falls back → note off event                      true                    expected damp event
+ PASS  jack reset after return                                 true                    expected jack re-engaged
+ PASS  stress 10 s: no NaN                                     true                    expected finite
+ PASS  stress: max dip beyond the front rail                   1.096 mm                expected [-1, 1.2] mm
+ PASS  stress: max rise above rest                             0.1133 mm               expected [0, 0.6] mm
+ PASS  stress: notes sounded                                   185                     expected > 50
+ PASS  determinism: identical event logs                       21 events               expected identical
+ PASS  piano-only model cost (88 keys)                         0.4661 ms/step          expected informational
+--- 47/47 passed
+(phase1: 302.8 s)
 
 ALL SUITES PASSED

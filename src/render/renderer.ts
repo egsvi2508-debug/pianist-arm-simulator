@@ -10,6 +10,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 
 export type Quality = 'low' | 'medium' | 'high';
 
@@ -17,12 +18,13 @@ export interface CameraPreset { pos: [number, number, number]; target: [number, 
 /** Camera presets in MuJoCo world coordinates (z up). */
 export const CAMERA_PRESETS: Record<string, CameraPreset> = {
   pianist: { pos: [0.02, -0.52, 1.27], target: [0.06, 0.12, 0.74], fov: 55 },
-  side: { pos: [1.15, -0.25, 1.0], target: [0.05, -0.15, 0.85], fov: 40 },
+  side: { pos: [0.95, -0.12, 0.98], target: [0.12, 0.02, 0.8], fov: 34 },
   hand: { pos: [0.28, -0.16, 0.86], target: [0.02, 0.06, 0.74], fov: 38 },
   under: { pos: [0.12, -0.3, 0.665], target: [0.02, 0.1, 0.73], fov: 38, cutaway: true },
-  top: { pos: [0.05, 0.05, 1.75], target: [0.05, 0.1, 0.72], fov: 45 },
-  overview: { pos: [2.4, -1.9, 1.75], target: [0.0, 0.6, 0.8], fov: 40 },
-  front: { pos: [0.0, -1.6, 1.1], target: [0.0, 0.2, 0.85], fov: 40 },
+  top: { pos: [0.08, -0.08, 1.45], target: [0.08, 0.06, 0.73], fov: 42 },
+  overview: { pos: [3.3, -2.9, 2.0], target: [-0.05, 0.75, 0.75], fov: 30 },
+  front: { pos: [0.0, -2.4, 1.25], target: [0.0, 0.4, 0.8], fov: 32 },
+  interior: { pos: [1.25, 0.55, 1.62], target: [0.0, 0.75, 0.86], fov: 42 },
 };
 
 /** MuJoCo (z-up) → Three.js (y-up): x→x, y→−z, z→y */
@@ -47,6 +49,7 @@ export class Renderer {
   private floor: THREE.Mesh | null = null;
   private camAnim: { from: CameraPreset; to: CameraPreset; t0: number; dur: number } | null = null;
   envLoaded: Promise<void>;
+  softboxes: THREE.RectAreaLight[] = [];
 
   constructor(public canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
@@ -70,11 +73,22 @@ export class Renderer {
     this.keyLight.target.position.copy(mjToThree([0.1, 0.0, 0.8]));
     this.keyLight.castShadow = true;
     const sc = this.keyLight.shadow.camera;
-    sc.left = -1.0; sc.right = 1.0; sc.top = 1.0; sc.bottom = -1.0; sc.near = 1.5; sc.far = 7;
+    // frustum covers the whole piano and the pianist so no shadow is cut off
+    sc.left = -1.6; sc.right = 1.6; sc.top = 1.7; sc.bottom = -1.7; sc.near = 1.0; sc.far = 8;
     this.keyLight.shadow.bias = -0.0002;
     this.keyLight.shadow.normalBias = 0.002;
     this.keyLight.shadow.radius = 3;
     this.scene.add(this.keyLight, this.keyLight.target);
+    // stage softboxes: rectangular area lights give the lacquer its crisp, long highlights
+    RectAreaLightUniformsLib.init();
+    const box1 = new THREE.RectAreaLight(0xfff4e8, 6, 2.2, 0.5);
+    box1.position.copy(mjToThree([-0.6, -1.4, 2.7]));
+    box1.lookAt(mjToThree([0.1, 0.4, 0.9]));
+    const box2 = new THREE.RectAreaLight(0xe8f0ff, 3.5, 0.6, 1.8);
+    box2.position.copy(mjToThree([2.0, 0.6, 2.2]));
+    box2.lookAt(mjToThree([0.0, 0.6, 0.9]));
+    this.softboxes = [box1, box2];
+    this.scene.add(box1, box2);
     this.envLoaded = this.loadEnvironment();
     this.addFloor();
     this.setQuality('medium');
@@ -85,18 +99,21 @@ export class Renderer {
 
   private async loadEnvironment() {
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    const hdr = await new HDRLoader().loadAsync(this.quality === 'low' ? '/env/music_hall_01_1k.hdr' : '/env/music_hall_01_2k.hdr');
+    const loader = new HDRLoader().setDataType(THREE.FloatType);
+    const hdr = await loader.loadAsync(this.quality === 'low' ? '/env/music_hall_01_1k.hdr' : '/env/music_hall_01_2k.hdr');
+    whiteBalance(hdr.image.data as Float32Array, 0.3);
+    hdr.needsUpdate = true;
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const env = pmrem.fromEquirectangular(hdr).texture;
     this.scene.environment = env;
-    this.scene.environmentIntensity = 0.5;
-    // background: a pre-blurred LDR copy of the same panorama (a plain texture lookup is far
-    // cheaper than sampling the blurred HDR per pixel)
+    this.scene.environmentIntensity = 0.55;
+    // background: a pre-blurred, white-balanced LDR copy of the same panorama (a plain texture
+    // lookup is far cheaper than sampling the blurred HDR per pixel)
     const bg = await new THREE.TextureLoader().loadAsync('/env/music_hall_01_bg.jpg');
     bg.mapping = THREE.EquirectangularReflectionMapping;
     bg.colorSpace = THREE.SRGBColorSpace;
     this.scene.background = bg;
-    this.scene.backgroundIntensity = 0.75;
+    this.scene.backgroundIntensity = 0.7;
     hdr.dispose();
     // rotate so the hall's organ/stage end is behind the piano
     this.scene.backgroundRotation.set(0, Math.PI * 0.5, 0);
@@ -110,7 +127,7 @@ export class Renderer {
     c.width = c.height = 256;
     const g = c.getContext('2d')!;
     const grad = g.createRadialGradient(128, 128, 30, 128, 128, 128);
-    grad.addColorStop(0, '#fff'); grad.addColorStop(0.65, '#fff'); grad.addColorStop(1, '#000');
+    grad.addColorStop(0, '#fff'); grad.addColorStop(0.55, '#fff'); grad.addColorStop(1, '#000');
     g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
     const alpha = new THREE.CanvasTexture(c);
     const geo = new THREE.CircleGeometry(7, 96);
@@ -131,6 +148,7 @@ export class Renderer {
 
   setQuality(q: Quality) {
     this.quality = q;
+    for (const b of this.softboxes) b.visible = q !== 'low';
     this.renderScale = q === 'high' ? 1 : q === 'medium' ? 0.85 : 0.7;
     this.applyPixelRatio();
     const size = q === 'high' ? 4096 : q === 'medium' ? 2048 : 1024;
@@ -236,3 +254,16 @@ export class Renderer {
 }
 
 export const threeToMj = (v: THREE.Vector3): [number, number, number] => [v.x, -v.z, v.y];
+
+/**
+ * Neutralises the colour cast of a linear HDR panorama (RGBA float data) in place: channel gains
+ * bring the mean colour toward grey, keeping a fraction `keepWarmth` of the original cast — like
+ * a camera white balance that still leaves tungsten light slightly warm.
+ */
+function whiteBalance(data: Float32Array, keepWarmth: number) {
+  let r = 0, g = 0, b = 0;
+  for (let i = 0; i < data.length; i += 4) { const w = Math.min(10, data[i] + data[i + 1] + data[i + 2]); if (w <= 0) continue; r += Math.min(data[i], 5); g += Math.min(data[i + 1], 5); b += Math.min(data[i + 2], 5); }
+  const m = (r + g + b) / 3;
+  const gain = [m / r, m / g, m / b].map((x) => Math.pow(x, 1 - keepWarmth));
+  for (let i = 0; i < data.length; i += 4) { data[i] *= gain[0]; data[i + 1] *= gain[1]; data[i + 2] *= gain[2]; }
+}
