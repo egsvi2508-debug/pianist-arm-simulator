@@ -4,8 +4,8 @@
 |---|---|---|
 | 0 Spikes | done | n/a |
 | 1 Piano | done (mechanics pass; visuals carried into Phase 5) | Piano technician — mechanics: 7 → 7 → 7.5 → **8.0**; visual: 6.5 → 6 → 5.5 → 6.5. Art director — 4.5 → 5.5 → 5.5 → **6.0** |
-| 2 Skeleton | in progress | |
-| 3 Muscles | not started | |
+| 2 Skeleton | done | Anatomist/biomechanist: 7 → 7.5 → **8.0** |
+| 3 Muscles | in progress | |
 | 4 Playing | not started | |
 | 5 Visuals | not started | |
 | 6 Polish | not started | |
@@ -37,3 +37,18 @@ Official MuJoCo WASM (`@mujoco/mujoco` 3.17.0) works in browser and Node; headle
 **Not yet good enough (carried to Phase 5):** interior materials (plate, soundboard, strings) and the action study view read as CG; softbox reflections can look blocky; floor tiling still visible from above. Art director 6.0/10 after 4 rounds.
 
 **Performance (this laptop, UHD 620, 1600×900):** low ≈ 55 fps (render scale 0.5), medium ≈ 32–40 fps — optimisation scheduled for Phase 6. Physics (88 keys) 0.55–0.7 ms/step.
+
+## Phase 2 — Skeleton
+**Works (`npm test`, `shots/phase2/test-output.txt`, 28/28):**
+- Seated 50th-percentile male (1.75 m, 75 kg) on a 0.50 m bench, pelvis on the front half, trunk 11° forward; right shoulder 17 cm right of the midline, 36 cm behind the key fronts, 1.085 m high.
+- MyoArm skeleton (MoBL-ARMS/Holzbaur 2005 + MyoHand, Apache-2.0): clavicle + scapula coupled to humeral elevation (scapulohumeral rhythm), humerus, ulna, radius (radius rotates about the ulna; the hand rides on the radius), carpus, 5 metacarpals, 14 phalanges.
+- Segment lengths: upper arm 290.7 mm, forearm 258.1 mm, hand 191 mm; finger and thumb segments within 3–6 % of Buchholz et al. 1992 ratios (proximal/middle phalanges ×1.07, thumb metacarpal ×1.3, thumb proximal phalanx ×1.17 from MyoArm).
+- Masses exactly de Leva 1996 (2.033 / 1.215 / 0.458 kg) via a two-pass build (MuJoCo-compiled inertias, several from bone-mesh volumes); hand segments get realistic cylinder inertias (MyoArm used a 1e-4 kg·m² floor with the CoM at the joint — ~100–500× too large).
+- Joints: shoulder 3 DOF + shrug/protraction offsets of the girdle, elbow, forearm rotation (172° hand roll; the distal radius swings 29 mm around the ulna), wrist flexion/extension and radial/ulnar deviation (normal ROM), MCP flexion (−20°…90°) and spread (±24°), PIP, DIP (soft DIP ≈ ⅔ PIP coupling), thumb CMC saddle with non-intersecting axes (6 mm offset) plus opposition axial rotation, thumb MCP & IP, 4th/5th CMC flexion (hand arch).
+- Pose mode: 29 sliders driving joint servos; every slider stops at its limit without overshoot (> 2°) or jitter; distal joints reach within 8° (passive tension of stretched extrinsic muscles, e.g. tenodesis at the wrist); shoulder sliders are held short of the nominal range by passive tissue and the thorax.
+- Relaxed (limp) arm settles beside the body at ≈ 7° elevation, ≈ 22° elbow flexion (MyoArm passive muscle forces calibrated ×0.3).
+- "C–G" posture computed by IK on the model: fingertips within ≈ 3 mm of the key centres, ≈ 72° pronation, elbow ≈ 10 cm above the keys; the thumb can oppose the little fingertip.
+
+**Approximated:** single carpal block (no midcarpal joint / dart-thrower axis); linear scapulohumeral rhythm without scapulothoracic contact (the scapula can leave the rib cage); no MCP flexion–abduction coupling; no pelvis or thighs in the skeleton (the trunk is a fixed scaffold); global passive-force calibration (forearm muscles get literature passive curves in Phase 3); bone meshes keep MyoArm's joint spaces (no cartilage).
+
+**Known issues:** a disc artifact baked into the vendored rib-cage mesh is visible in front views.

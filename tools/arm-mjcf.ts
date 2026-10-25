@@ -37,7 +37,9 @@ export interface CompiledMuscle { biasprm: number[]; gainprm: number[] }
  * call again with the compiled per-body inertias so masses can be scaled to de Leva exactly —
  * several MyoArm bodies have no <inertial> and get their mass from their bone mesh volume.
  */
-export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?: Map<string, CompiledMuscle>): { xml: string; meshes: string[] } {
+export interface HillSpec { name: string; tendon: string; F0: number; L0: number; alpha0: number; Ls: number }
+
+export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?: Map<string, CompiledMuscle>): { xml: string; meshes: string[]; hill: HillSpec[] } {
   const src = fs.readFileSync('vendor/myoarm/myoarm_r.xml', 'utf8');
   const doc = new DOMParser().parseFromString(src, 'text/xml');
   const root = doc.documentElement as unknown as XElement;
@@ -215,6 +217,37 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
     }
   }
 
+  // ---------------------------------------------------------------- compliant-tendon muscles
+  // The long-tendon wrist/finger muscles become plain force actuators along their (wrapped) MyoArm
+  // tendon paths; the force comes from the Hill model with an elastic tendon (src/physics/hill.ts).
+  const hill: HillSpec[] = [];
+  const comp = SIM.muscles.compliant.v;
+  for (const g of all('general')) {
+    const name = g.getAttribute('name') ?? '';
+    if (!(name in comp)) continue;
+    const [L0, alpha0] = comp[name];
+    const mm = muscles?.get(name);
+    const F0 = mm ? mm.gainprm[2] : Number((g.getAttribute('gainprm') ?? '0 0 100').split(' ')[2]);
+    const lr = (g.getAttribute('lengthrange') ?? '0.3 0.35').split(' ').map(Number);
+    // tendon slack length: fibres at optimal length at mid excursion of the muscle–tendon unit
+    const Ls = 0.5 * (lr[0] + lr[1]) - L0 * Math.cos(alpha0);
+    hill.push({ name, tendon: g.getAttribute('tendon')!, F0, L0, alpha0, Ls });
+    for (const a of ['gainprm', 'biasprm', 'lengthrange', 'dynprm']) g.removeAttribute(a);
+    g.setAttribute('dyntype', 'none'); g.setAttribute('gaintype', 'fixed'); g.setAttribute('biastype', 'none');
+    g.setAttribute('gainprm', '1'); g.setAttribute('ctrllimited', 'true'); g.setAttribute('ctrlrange', `${fmt(-4 * F0)} 0`);
+  }
+  // juncturae tendinum: soft coupling of the extensor digitorum tendons of fingers 3–5
+  {
+    const eqEl = Array.from(root.childNodes).find((n) => (n as XElement).tagName === 'equality') as XElement;
+    for (const other of ['EDC3_tendon', 'EDC5_tendon']) {
+      const e = doc.createElement('tendon');
+      e.setAttribute('name', `juncturae_${other}`); e.setAttribute('tendon1', other); e.setAttribute('tendon2', 'EDC4_tendon');
+      e.setAttribute('polycoef', `0 ${fmt(SIM.muscles.juncturaeCoupling.v)} 0 0 0`);
+      e.setAttribute('solref', '0.04 1');
+      eqEl.appendChild(e);
+    }
+  }
+
   // ---------------------------------------------------------------- pose-mode servos
   const act = Array.from(root.childNodes).find((n) => (n as XElement).tagName === 'actuator') as XElement;
   const stiff = { shoulder: PI.servoStiffnessShoulder.v, elbow: PI.servoStiffnessElbow.v, wrist: PI.servoStiffnessWrist.v, finger: PI.servoStiffnessFinger.v, thumb: PI.servoStiffnessThumb.v };
@@ -287,5 +320,5 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
   </actuator>
 </mujoco>
 `;
-  return { xml, meshes };
+  return { xml, meshes, hill };
 }

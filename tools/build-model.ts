@@ -73,6 +73,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   fs.mkdirSync(path.join(OUT, 'meshes'), { recursive: true });
   for (const m of arm.meshes) fs.copyFileSync(path.join('vendor/myoarm', m), path.join(OUT, m));
   fs.writeFileSync(path.join(OUT, 'arm_scene.files.json'), JSON.stringify(arm.meshes));
+  fs.writeFileSync(path.join(OUT, 'hill_muscles.json'), JSON.stringify(arm.hill, null, 1));
   console.log(`wrote public/model/arm_scene.xml (+${arm.meshes.length} meshes)`);
   })();
 }
