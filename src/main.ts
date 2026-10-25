@@ -119,6 +119,12 @@ camBtns.select('pianist');
 const sQ = left.section('Quality');
 const qBtns = sQ.buttons((['low', 'medium', 'high'] as Quality[]).map((q) => ({ label: q, id: q, onClick: () => { R.autoQuality = false; R.setQuality(q); } })), true);
 R.onAutoQuality = (q) => qBtns.select(q);
+// frame rate: 'auto' drops to 30 fps while the physics is behind real time (more power for the physics)
+const fpsBtns = sQ.buttons([
+  { label: 'fps auto', id: 'auto', onClick: () => { fpsCap = null; } },
+  { label: '60 fps', id: '60', onClick: () => { fpsCap = '60'; } },
+], true);
+fpsBtns.select(params.get('fps') === '60' ? '60' : 'auto');
 const sSound = left.section('Sound');
 const soundBtns = sSound.buttons([{ label: '🔊 Enable sound', onClick: () => enableSound() }]);
 const soundNote = sSound.note('Salamander Grand Piano V3 samples (A. Holm, CC-BY 3.0). Sound starts only when a simulated hammer hits its string.');
@@ -244,7 +250,7 @@ const renderOff = params.get('render') === '0';
 // Rendering is on demand (new physics state, camera motion, UI input). While the physics cannot keep
 // up with real time, frames are capped at 30 fps unless the user is interacting: on a laptop the
 // renderer and the physics worker share one power budget, and the physics is what matters.
-const fpsCap = params.get('fps');
+let fpsCap = params.get('fps');
 let lastInput = 0;
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'click', 'input'] as const) {
   window.addEventListener(ev, (e) => { if (ev !== 'pointermove' || (e as PointerEvent).buttons) lastInput = performance.now(); R.invalidate(); }, { passive: true, capture: true });

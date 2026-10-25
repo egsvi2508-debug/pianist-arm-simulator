@@ -15,17 +15,24 @@ import type { Arm } from './arm';
 import type { MuscleSystem } from './muscles';
 import { SIM } from '../../config/sim.config';
 
-/** Projected Gauss–Seidel for the box QP (kept small and monomorphic so the JIT optimises it). */
-function pgs(rowIdx: Int32Array[], rowVal: Float64Array[], diag: Float64Array, f: Float64Array, a: Float64Array, iters: number, cap: Float64Array) {
+/**
+ * Projected Gauss–Seidel for the box QP on a CSR matrix (off-diagonal entries only), warm-started;
+ * stops early once no activation changes by more than `tol` in a sweep.
+ */
+function pgs(rowPtr: Int32Array, colIdx: Int32Array, val: Float64Array, diag: Float64Array, f: Float64Array, a: Float64Array, iters: number, cap: Float64Array, tol = 1e-7) {
   const N = f.length;
   for (let it = 0; it < iters; it++) {
+    let change = 0;
     for (let i = 0; i < N; i++) {
       let s = f[i];
-      const ix = rowIdx[i], vx = rowVal[i], n = ix.length;
-      for (let q = 0; q < n; q++) s -= vx[q] * a[ix[q]];
-      const v = s / diag[i];
-      a[i] = v < 1e-9 ? 0 : v > cap[i] ? cap[i] : v; // (flushing tiny values avoids slow denormals)
+      for (let q = rowPtr[i], e = rowPtr[i + 1]; q < e; q++) s -= val[q] * a[colIdx[q]];
+      let v = s / diag[i];
+      v = v < 1e-9 ? 0 : v > cap[i] ? cap[i] : v; // (flushing tiny values avoids slow denormals)
+      const dv = v - a[i];
+      if (dv > change) change = dv; else if (-dv > change) change = -dv;
+      a[i] = v;
     }
+    if (change < tol) break;
   }
 }
 
@@ -297,19 +304,22 @@ export class HoldPosture {
       }
     }
     for (let i = 0; i < N; i++) H[i * N + i] += this.lambda;
-    // compact rows of the (sparse) Hessian for Gauss–Seidel
-    const rowIdx: Int32Array[] = new Array(N), rowVal: Float64Array[] = new Array(N), diag = new Float64Array(N);
+    // compressed sparse rows of the Hessian (off-diagonal) for Gauss–Seidel
+    const rowPtr = new Int32Array(N + 1), colIdx = new Int32Array(N * N), val = new Float64Array(N * N), diag = new Float64Array(N);
+    let nnz = 0;
     for (let i = 0; i < N; i++) {
-      let cnt = 0;
-      for (let j = 0; j < N; j++) if (j !== i && Math.abs(H[i * N + j]) > 1e-14) cnt++;
-      const ix = new Int32Array(cnt), vx = new Float64Array(cnt);
-      let c = 0;
-      for (let j = 0; j < N; j++) if (j !== i && Math.abs(H[i * N + j]) > 1e-14) { ix[c] = j; vx[c++] = H[i * N + j]; }
-      rowIdx[i] = ix; rowVal[i] = vx; diag[i] = H[i * N + i];
+      rowPtr[i] = nnz;
+      const base = i * N;
+      for (let j = 0; j < N; j++) {
+        const h = H[base + j];
+        if (j === i) diag[i] = h;
+        else if (h > 1e-14 || h < -1e-14) { colIdx[nnz] = j; val[nnz++] = h; }
+      }
     }
+    rowPtr[N] = nnz;
     // projected Gauss–Seidel, warm-started from the previous solution
     const a = Float64Array.from(muscles.hold);
-    pgs(rowIdx, rowVal, diag, f, a, this.pgsIters, cap);
+    pgs(rowPtr, colIdx, val, diag, f, a, this.pgsIters, cap);
     muscles.hold.set(a);
     // elastic-tendon muscles track the force the solution asks for (activation/tendon lag feedback)
     for (let i = 0; i < N; i++) muscles.holdGain[i] = muscles.muscles[i].kind === 'compliant' ? -g[i] : NaN;
