@@ -24,6 +24,8 @@ export interface PianoVisual {
   setActionView: (maxX: number | null) => void;
   /** hide case, interior, strings, hammers and dampers (keys stay) — front study view of the pianist */
   setHideCase: (on: boolean) => void;
+  /** hide the key slip / keybed (view from under the keys) */
+  setCutaway: (on: boolean) => void;
   caseGroup: THREE.Group;
 }
 
@@ -653,21 +655,26 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   group.add(actionString);
   const cutawayParts: THREE.Object3D[] = [];
   group.traverse((o) => { if (o.userData.cutaway) cutawayParts.push(o); });
-  /** Action view: show only the action of keys at or below maxX (seen in profile from the treble side). */
-  const setActionView = (maxX: number | null) => {
-    caseGroup.visible = interiorGroup.visible = maxX === null;
-    for (const o of cutawayParts) o.visible = maxX === null;
-    // show only the last two keys left of the cut, so the key/hammer/damper of E5 read in profile
-    for (const [m, o] of keyObjs) { const x = keys.find((k) => k.midi === m)!.xCenter; o.visible = maxX === null || (x <= maxX && x > maxX - 0.0125); }
-    for (const o of actionHidden) o.visible = maxX === null;
-    actionString.visible = hammerRail.visible = maxX !== null;
-    if (maxX !== null) { actionString.position.x = maxX - 0.012; hammerRail.position.x = maxX - 0.012; }
-    hiddenAbove = maxX;
+  // Visibility is derived from two independent view states: the action cross-section (actionX) and
+  // the front study view of the pianist (caseHidden).
+  let actionX: number | null = null, caseHidden = false;
+  const instanced: THREE.Object3D[] = [];
+  group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) instanced.push(o); });
+  const updateVisibility = () => {
+    const normal = actionX === null && !caseHidden;
+    caseGroup.visible = interiorGroup.visible = normal;
+    for (const o of cutawayParts) o.visible = actionX === null && !caseHidden ? !cutawayActive : false;
+    for (const o of actionHidden) o.visible = normal;
+    for (const o of instanced) o.visible = !caseHidden && (actionX === null || !o.userData.pins);
+    for (const [m, o] of keyObjs) { const x = keys.find((k) => k.midi === m)!.xCenter; o.visible = actionX === null || (x <= actionX && x > actionX - 0.0125); }
+    actionString.visible = hammerRail.visible = actionX !== null;
+    if (actionX !== null) { actionString.position.x = actionX - 0.012; hammerRail.position.x = actionX - 0.012; }
+    hiddenAbove = actionX;
     updateInstances();
   };
-  const setHideCase = (on: boolean) => {
-    caseGroup.visible = interiorGroup.visible = !on;
-    group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh || o.userData.keep) o.visible = !on; });
-  };
-  return { group, keys: keyObjs, hammers, dampers, keyPickMeshes: pick, updateInstances, setActionView, setHideCase, caseGroup };
+  let cutawayActive = false;
+  const setActionView = (maxX: number | null) => { actionX = maxX; updateVisibility(); };
+  const setHideCase = (on: boolean) => { caseHidden = on; updateVisibility(); };
+  const setCutaway = (on: boolean) => { cutawayActive = on; updateVisibility(); };
+  return { group, keys: keyObjs, hammers, dampers, keyPickMeshes: pick, updateInstances, setActionView, setHideCase, setCutaway, caseGroup };
 }

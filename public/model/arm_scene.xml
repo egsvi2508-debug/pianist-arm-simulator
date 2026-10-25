@@ -158,25 +158,25 @@
     <mesh name="capitate_r" content_type="model/stl" file="meshes/capitate.stl"/>
     <mesh name="trapezium_r" content_type="model/stl" file="meshes/trapezium.stl"/>
     <mesh name="1mc_r" content_type="model/stl" file="meshes/1mc.stl" scale="1.3 1.3 1.3"/>
-    <mesh name="thumbprox_r" content_type="model/stl" file="meshes/thumbprox.stl"/>
+    <mesh name="thumbprox_r" content_type="model/stl" file="meshes/thumbprox.stl" scale="1.17 1.17 1.17"/>
     <mesh name="thumbdist_r" content_type="model/stl" file="meshes/thumbdist.stl"/>
     <mesh name="trapezoid_r" content_type="model/stl" file="meshes/trapezoid.stl"/>
     <mesh name="hamate_r" content_type="model/stl" file="meshes/hamate.stl"/>
     <mesh name="2mc_r" content_type="model/stl" file="meshes/2mc.stl"/>
-    <mesh name="2proxph_r" content_type="model/stl" file="meshes/2proxph.stl"/>
-    <mesh name="2midph_r" content_type="model/stl" file="meshes/2midph.stl"/>
+    <mesh name="2proxph_r" content_type="model/stl" file="meshes/2proxph.stl" scale="1.07 1.07 1.07"/>
+    <mesh name="2midph_r" content_type="model/stl" file="meshes/2midph.stl" scale="1.07 1.07 1.07"/>
     <mesh name="2distph_r" content_type="model/stl" file="meshes/2distph.stl"/>
     <mesh name="3mc_r" content_type="model/stl" file="meshes/3mc.stl"/>
-    <mesh name="3proxph_r" content_type="model/stl" file="meshes/3proxph.stl"/>
-    <mesh name="3midph_r" content_type="model/stl" file="meshes/3midph.stl"/>
+    <mesh name="3proxph_r" content_type="model/stl" file="meshes/3proxph.stl" scale="1.07 1.07 1.07"/>
+    <mesh name="3midph_r" content_type="model/stl" file="meshes/3midph.stl" scale="1.07 1.07 1.07"/>
     <mesh name="3distph_r" content_type="model/stl" file="meshes/3distph.stl"/>
     <mesh name="4mc_r" content_type="model/stl" file="meshes/4mc.stl"/>
-    <mesh name="4proxph_r" content_type="model/stl" file="meshes/4proxph.stl"/>
-    <mesh name="4midph_r" content_type="model/stl" file="meshes/4midph.stl"/>
+    <mesh name="4proxph_r" content_type="model/stl" file="meshes/4proxph.stl" scale="1.07 1.07 1.07"/>
+    <mesh name="4midph_r" content_type="model/stl" file="meshes/4midph.stl" scale="1.07 1.07 1.07"/>
     <mesh name="4distph_r" content_type="model/stl" file="meshes/4distph.stl"/>
     <mesh name="5mc_r" content_type="model/stl" file="meshes/5mc.stl"/>
-    <mesh name="5proxph_r" content_type="model/stl" file="meshes/5proxph.stl"/>
-    <mesh name="5midph_r" content_type="model/stl" file="meshes/5midph.stl"/>
+    <mesh name="5proxph_r" content_type="model/stl" file="meshes/5proxph.stl" scale="1.07 1.07 1.07"/>
+    <mesh name="5midph_r" content_type="model/stl" file="meshes/5midph.stl" scale="1.07 1.07 1.07"/>
     <mesh name="5distph_r" content_type="model/stl" file="meshes/5distph.stl"/>
   
     <mesh name="blackkey_54" vertex="-0.00685 -0.202 0.021  0.00685 -0.202 0.021  -0.00685 -0.107 0.021  0.00685 -0.107 0.021  -0.005 -0.194 0.0355  0.005 -0.194 0.0355  -0.005 -0.107 0.0355  0.005 -0.107 0.0355"/>
@@ -1377,7 +1377,7 @@
                                                       <body name="firstmc_r" pos="0.0072 -0.0054 -0.0025"><inertial pos="0.007425 -0.01314 -0.005715" mass="0.01646808" fullinertia="0.00000171072 0.000001033127 0.000001840263 5.624909e-7 2.44645e-7 -4.329476e-7"/>
                                                         
                                                         <joint name="cmc_flexion" range="-0.78 0.7" axis="-0.042399 -0.665286 0.745384" damping="0.004" armature="0.000004" pos="-0.002760478 0.00488521 0.002124732"/>
-                                                        <joint name="cmc_abduction" range="-0.5 0.78" axis="0.495557 0.731736 0.467959" damping="0.004" armature="0.000004"/>
+                                                        <joint name="cmc_abduction" range="-0.5 0.78" axis="0.495557 0.731736 0.467959" damping="0.004" armature="0.000004"/><joint name="cmc_rotation" type="hinge" axis="0.4600797 -0.8142016 -0.3541219" range="-0.5 0.5" limited="true" damping="0.004" armature="0.000004"/>
                                                         <geom name="1mcskin_r" class="myohand_coll" size="0.0095 0.02672904" pos="0.009425 -0.01638 -0.006305" quat="0.831202 -0.48566 -0.270624 0"/>
                                                         <geom name="1mc_r" quat="1 0 0 0" type="mesh" mesh="1mc_r"/>
                                                         <geom name="MPthumb_wrap" class="myoarm_wrap" size="0.0085 0.01" pos="0.02301 -0.03965 -0.01859" quat="0.904577 0.123988 0.114414 -0.391506" type="cylinder"/>
@@ -1396,17 +1396,17 @@
                                                         <body name="proximal_thumb_r" pos="0.02145 -0.03796 -0.01651"><inertial pos="0.0063 -0.011655 -0.004545" mass="0.008131115" fullinertia="6.269175e-7 3.47281e-7 6.822723e-7 2.135511e-7 8.327667e-8 -1.540618e-7"/>
                                                           
                                                           <joint name="mp_flexion_r" range="-0.785398 0.698132" axis="-0.084295 -0.203488 0.975442" damping="0.004" armature="0.000004"/>
-                                                          <geom name="proximal_thumb_coll_r" class="myohand_coll" size="0.0085 0.0155629" pos="0.007 -0.01295 -0.00505" quat="0.813784 -0.511257 -0.276355 0"/>
+                                                          <geom name="proximal_thumb_coll_r" class="myohand_coll" size="0.0085 0.01820859" pos="0.00819 -0.0151515 -0.0059085" quat="0.813784 -0.511257 -0.276355 0"/>
                                                           <geom name="thumbprox" quat="1 0 0 0" type="mesh" mesh="thumbprox_r"/>
-                                                          <geom name="IPthumb_wrap" class="myoarm_wrap" size="0.0045 0.005" pos="0.0121 -0.0302 -0.0096" quat="0.987395 0.151909 -0.000296583 0.044437" type="cylinder"/>
-                                                          <site name="EPL-P10_r" pos="0.0115 -0.0036 0.0016"/>
-                                                          <site name="EPL-P11_r" pos="0.0192 -0.0265 -0.0104"/>
-                                                          <site name="EPB-P8_r" pos="0.0093 -0.0062 -0.0056"/>
-                                                          <site name="FPL-P9_r" pos="-0.0045 -0.0184 -0.0051"/>
-                                                          <site name="FPL-P10_r" pos="0.0059 -0.026 -0.0111"/>
-                                                          <site name="IPthumb_site_EPL_side_r" pos="0.0167862 -0.030399 -0.0079041"/>
-                                                          <site name="IPthumb_site_FPL_side_r" pos="0.00820158 -0.028993 -0.00586527"/>
-                                                          <body name="distal_thumb_r" pos="0.014 -0.0259 -0.0101"><inertial pos="0.005175 -0.01035 -0.00414" mass="0.003087765" fullinertia="1.884704e-7 1.00194e-7 1.990636e-7 5.885094e-8 2.354038e-8 -4.708075e-8"/>
+                                                          <geom name="IPthumb_wrap" class="myoarm_wrap" size="0.0045 0.005" pos="0.014157 -0.035334 -0.011232" quat="0.987395 0.151909 -0.000296583 0.044437" type="cylinder"/>
+                                                          <site name="EPL-P10_r" pos="0.013455 -0.004212 0.001872"/>
+                                                          <site name="EPL-P11_r" pos="0.022464 -0.031005 -0.012168"/>
+                                                          <site name="EPB-P8_r" pos="0.010881 -0.007254 -0.006552"/>
+                                                          <site name="FPL-P9_r" pos="-0.005265 -0.021528 -0.005967"/>
+                                                          <site name="FPL-P10_r" pos="0.006903 -0.03042 -0.012987"/>
+                                                          <site name="IPthumb_site_EPL_side_r" pos="0.01963985 -0.03556683 -0.009247797"/>
+                                                          <site name="IPthumb_site_FPL_side_r" pos="0.009595849 -0.03392181 -0.006862366"/>
+                                                          <body name="distal_thumb_r" pos="0.01638 -0.030303 -0.011817"><inertial pos="0.005175 -0.01035 -0.00414" mass="0.003087765" fullinertia="1.884704e-7 1.00194e-7 1.990636e-7 5.885094e-8 2.354038e-8 -4.708075e-8"/>
                                                             
                                                             <joint name="ip_flexion_r" range="-1.309 0.436332" axis="-0.050102 -0.479623 0.876043" damping="0.004" armature="0.000004"/>
                                                             <geom name="distal_thumb_coll_r" class="myohand_coll" size="0.0065 0.0108743" pos="0.005 -0.009 -0.0035" quat="0.812976 -0.509019 -0.282788 0"/>
@@ -1457,46 +1457,46 @@
                                                         
                                                         <joint name="mcp2_flexion_r" range="-0.35 1.5708" axis="0.995013 0.09975 0" damping="0.004" armature="0.000004"/>
                                                         <joint name="mcp2_abduction_r" range="-0.42 0.42" axis="-0.054999 0.085899 0.994785" damping="0.004" armature="0.000004"/>
-                                                        <geom name="proxph2_coll_r" class="myohand_coll" size="0.009 0.02" pos="0.004 -0.021 0.00362" quat="0.743646 0.641407 0.170361 -0.0810239"/>
+                                                        <geom name="proxph2_coll_r" class="myohand_coll" size="0.009 0.0214" pos="0.00428 -0.02247 0.0038734" quat="0.743646 0.641407 0.170361 -0.0810239"/>
                                                         <geom name="2proxph_r" quat="1 0 0 0" type="mesh" mesh="2proxph_r"/>
-                                                        <geom name="Secondpm_wrap" class="myoarm_wrap" size="0.0042 0.005" pos="0.0075 -0.0407 0.0061" quat="0.731792 0.0341239 -0.68058 0.0113202" type="cylinder"/>
-                                                        <site name="FDS2-P6_r" pos="0.0013 -0.0084 -0.012"/>
-                                                        <site name="FDS2-P7_r" pos="0.0064 -0.0368 0.0023"/>
-                                                        <site name="FDP2-P6_r" pos="0.0033 -0.0202 -0.005"/>
-                                                        <site name="FDP2-P7_r" pos="0.0063 -0.0343 -0.0006"/>
-                                                        <site name="EDC2-P5_r" pos="0.002 -0.01 0.007"/>
-                                                        <site name="EDC2-P6_r" pos="0.007 -0.038 0.012"/>
-                                                        <site name="EIP-P6_r" pos="0.0017 -0.0103 0.0095"/>
-                                                        <site name="EIP-P7_r" pos="0.0071 -0.0413 0.0141"/>
-                                                        <site name="RI2-P3_r" pos="0.007 -0.0067 -0.0001"/>
-                                                        <site name="LU_RB2-P3_r" pos="0.0084 -0.0083 0"/>
-                                                        <site name="LU_RB2-P4_r" pos="0.0113 -0.0339 0.0094"/>
-                                                        <site name="UI_UB2-P3_r" pos="-0.0043 -0.0159 0.0024"/>
-                                                        <site name="UI_UB2-P4_r" pos="0.001 -0.0394 0.0111"/>
-                                                        <site name="Secondpm_site_EDC2_side_r" pos="0.0075 -0.0407 0.0121"/>
-                                                        <site name="Secondpm_site_EIP_side_r" pos="0.00869283 -0.0401863 0.0131834"/>
-                                                        <site name="Secondpm_site_LU_RB2_side_r" pos="0.075 -0.0507 0.01"/>
-                                                        <site name="Secondpm_site_UI_UB2_side_r" pos="0.0147187 -0.0418367 0.0110691"/>
-                                                        <body name="midph2_r" pos="0.00751 -0.041273 0.007326"><inertial pos="0.00149985 -0.0111996 0.000549" mass="0.003087765" fullinertia="1.929541e-7 6.782042e-8 1.949332e-7 1.706394e-8 -8.364675e-10 6.246026e-9"/>
+                                                        <geom name="Secondpm_wrap" class="myoarm_wrap" size="0.0042 0.005" pos="0.008025 -0.043549 0.006527" quat="0.731792 0.0341239 -0.68058 0.0113202" type="cylinder"/>
+                                                        <site name="FDS2-P6_r" pos="0.001391 -0.008988 -0.01284"/>
+                                                        <site name="FDS2-P7_r" pos="0.006848 -0.039376 0.002461"/>
+                                                        <site name="FDP2-P6_r" pos="0.003531 -0.021614 -0.00535"/>
+                                                        <site name="FDP2-P7_r" pos="0.006741 -0.036701 -0.000642"/>
+                                                        <site name="EDC2-P5_r" pos="0.00214 -0.0107 0.00749"/>
+                                                        <site name="EDC2-P6_r" pos="0.00749 -0.04066 0.01284"/>
+                                                        <site name="EIP-P6_r" pos="0.001819 -0.011021 0.010165"/>
+                                                        <site name="EIP-P7_r" pos="0.007597 -0.044191 0.015087"/>
+                                                        <site name="RI2-P3_r" pos="0.00749 -0.007169 -0.000107"/>
+                                                        <site name="LU_RB2-P3_r" pos="0.008988 -0.008881 0"/>
+                                                        <site name="LU_RB2-P4_r" pos="0.012091 -0.036273 0.010058"/>
+                                                        <site name="UI_UB2-P3_r" pos="-0.004601 -0.017013 0.002568"/>
+                                                        <site name="UI_UB2-P4_r" pos="0.00107 -0.042158 0.011877"/>
+                                                        <site name="Secondpm_site_EDC2_side_r" pos="0.008025 -0.043549 0.012947"/>
+                                                        <site name="Secondpm_site_EIP_side_r" pos="0.009301328 -0.04299934 0.01410624"/>
+                                                        <site name="Secondpm_site_LU_RB2_side_r" pos="0.08025 -0.054249 0.0107"/>
+                                                        <site name="Secondpm_site_UI_UB2_side_r" pos="0.01574901 -0.04476527 0.01184394"/>
+                                                        <body name="midph2_r" pos="0.0080357 -0.04416211 0.00783882"><inertial pos="0.00149985 -0.0111996 0.000549" mass="0.003087765" fullinertia="1.929541e-7 6.782042e-8 1.949332e-7 1.706394e-8 -8.364675e-10 6.246026e-9"/>
                                                           
                                                           <joint name="pm2_flexion_r" range="0 1.92" axis="0.97517 0.0998334 -0.197677" damping="0.004" armature="0.000004"/>
-                                                          <geom name="midph2_coll_r" class="myohand_coll" size="0.008 0.012" pos="0.0013 -0.012 0" quat="0.72705 0.660674 0.168783 -0.0801334"/>
+                                                          <geom name="midph2_coll_r" class="myohand_coll" size="0.008 0.01284" pos="0.001391 -0.01284 0" quat="0.72705 0.660674 0.168783 -0.0801334"/>
                                                           <geom name="2midph_r" quat="1 0 0 0" type="mesh" mesh="2midph_r"/>
-                                                          <geom name="Secondmd_wrap" class="myoarm_wrap" size="0.003 0.005" pos="0.0036 -0.0243 0.0003" quat="0.749819 -0.0209733 -0.656264 0.0815428" type="cylinder"/>
-                                                          <site name="EIP-P8_r" pos="0.0012 -0.009 0.006"/>
-                                                          <site name="EIP-P9_r" pos="0.004 -0.026 0.004"/>
-                                                          <site name="FDS2-P8_r" pos="-0.0002 -0.0088 -0.0041"/>
-                                                          <site name="FDP2-P8_r" pos="0.0006 -0.0088 -0.0058"/>
-                                                          <site name="FDP2-P9_r" pos="0.0043 -0.0196 -0.0035"/>
-                                                          <site name="EDC2-P7_r" pos="-0.0009 -0.0046 0.0074"/>
-                                                          <site name="EDC2-P8_r" pos="0.003 -0.0249 0.0048"/>
-                                                          <site name="LU_RB2-P5_r" pos="0.006 -0.008 0.001"/>
-                                                          <site name="LU_RB2-P6_r" pos="0.006 -0.021 0.002"/>
-                                                          <site name="UI_UB2-P5_r" pos="-0.0041 -0.0066 0.0038"/>
-                                                          <site name="UI_UB2-P6_r" pos="0.001 -0.023 0.003"/>
-                                                          <site name="Secondmd_site_EDC2_side_r" pos="0.00435202 -0.0234011 0.00618443"/>
-                                                          <site name="Secondmd_site_EIP_side_r" pos="0.00435202 -0.0234011 0.00618443"/>
-                                                          <body name="distph2_r" pos="0.003333 -0.024888 0.00122"><inertial pos="0.001035 -0.009315 0" mass="0.00205851" fullinertia="9.102744e-8 3.532048e-8 9.172377e-8 6.267033e-9 0 0"/>
+                                                          <geom name="Secondmd_wrap" class="myoarm_wrap" size="0.003 0.005" pos="0.003852 -0.026001 0.000321" quat="0.749819 -0.0209733 -0.656264 0.0815428" type="cylinder"/>
+                                                          <site name="EIP-P8_r" pos="0.001284 -0.00963 0.00642"/>
+                                                          <site name="EIP-P9_r" pos="0.00428 -0.02782 0.00428"/>
+                                                          <site name="FDS2-P8_r" pos="-0.000214 -0.009416 -0.004387"/>
+                                                          <site name="FDP2-P8_r" pos="0.000642 -0.009416 -0.006206"/>
+                                                          <site name="FDP2-P9_r" pos="0.004601 -0.020972 -0.003745"/>
+                                                          <site name="EDC2-P7_r" pos="-0.000963 -0.004922 0.007918"/>
+                                                          <site name="EDC2-P8_r" pos="0.00321 -0.026643 0.005136"/>
+                                                          <site name="LU_RB2-P5_r" pos="0.00642 -0.00856 0.00107"/>
+                                                          <site name="LU_RB2-P6_r" pos="0.00642 -0.02247 0.00214"/>
+                                                          <site name="UI_UB2-P5_r" pos="-0.004387 -0.007062 0.004066"/>
+                                                          <site name="UI_UB2-P6_r" pos="0.00107 -0.02461 0.00321"/>
+                                                          <site name="Secondmd_site_EDC2_side_r" pos="0.004656661 -0.02503918 0.00661734"/>
+                                                          <site name="Secondmd_site_EIP_side_r" pos="0.004656661 -0.02503918 0.00661734"/>
+                                                          <body name="distph2_r" pos="0.00356631 -0.02663016 0.0013054"><inertial pos="0.001035 -0.009315 0" mass="0.00205851" fullinertia="9.102744e-8 3.532048e-8 9.172377e-8 6.267033e-9 0 0"/>
                                                             
                                                             <joint name="md2_flexion_r" range="-0.17 1.4" axis="0.995004 0.0998334 0" damping="0.004" armature="0.000004"/>
                                                             <geom name="distph2_coll_r" class="myohand_coll" size="0.007 0.008" pos="0.001 -0.008 0" quat="0.72705 0.660674 0.168783 -0.0801334"/>
@@ -1545,38 +1545,38 @@
                                                         
                                                         <joint name="mcp3_flexion_r" range="-0.35 1.5708" axis="0.980067 0 0.198669" damping="0.004" armature="0.000004"/>
                                                         <joint name="mcp3_abduction_r" range="-0.42 0.42" axis="-0.198669 0 0.980067" damping="0.004" armature="0.000004"/>
-                                                        <geom name="proxph3_coll_r" class="myohand_coll" size="0.009 0.022" pos="0.001 -0.022 0.004" quat="0.723001 0.668192 0.134859 -0.112259"/>
+                                                        <geom name="proxph3_coll_r" class="myohand_coll" size="0.009 0.02354" pos="0.00107 -0.02354 0.00428" quat="0.723001 0.668192 0.134859 -0.112259"/>
                                                         <geom name="3proxph_r" quat="1 0 0 0" type="mesh" mesh="3proxph_r"/>
-                                                        <geom name="Thirdpm_wrap" class="myoarm_wrap" size="0.004 0.005" pos="0.0017 -0.0439 0.005" quat="0.700673 0.00645453 -0.712452 0.0377825" type="cylinder"/>
-                                                        <site name="FDS3-P6_r" pos="0.0006 -0.0146 -0.0088"/>
-                                                        <site name="FDS3-P7_r" pos="0.0045 -0.0376 -0.0021"/>
-                                                        <site name="FDP3-P6_r" pos="0.0007 -0.0158 -0.0081"/>
-                                                        <site name="FDP3-P7_r" pos="0.0024 -0.0364 -0.0005"/>
-                                                        <site name="EDC3-P5_r" pos="-0.0012 -0.0122 0.0107"/>
-                                                        <site name="EDC3-P6_r" pos="0.0017 -0.0414 0.0113"/>
-                                                        <site name="RI3-P3_r" pos="0.0076 -0.0117 0.0005"/>
-                                                        <site name="LU_RB3-P3_r" pos="0.0068 -0.022 0.0073"/>
-                                                        <site name="LU_RB3-P4_r" pos="0.0058 -0.0447 0.0076"/>
-                                                        <site name="UI_UB3-P3_r" pos="-0.0012 -0.0183 -0.0093"/>
-                                                        <site name="UI_UB3-P4_r" pos="-0.0043 -0.0428 0.0069"/>
-                                                        <site name="Thirdpm_site_EDC3_side_r" pos="0.00155575 -0.04355 0.012991"/>
-                                                        <site name="Thirdpm_site_LU_RB3_side_r" pos="0.00155575 -0.04355 0.012991"/>
-                                                        <site name="Thirdpm_site_UI_UB3_side_r" pos="0.00155575 -0.04355 0.012991"/>
-                                                        <body name="midph3_r" pos="0.00165 -0.044211 0.00623"><inertial pos="0.00061425 -0.01307115 0.0008793" mass="0.00205851" fullinertia="1.671809e-7 4.431519e-8 1.668956e-7 5.786584e-9 -3.892652e-10 8.283506e-9"/>
+                                                        <geom name="Thirdpm_wrap" class="myoarm_wrap" size="0.004 0.005" pos="0.001819 -0.046973 0.00535" quat="0.700673 0.00645453 -0.712452 0.0377825" type="cylinder"/>
+                                                        <site name="FDS3-P6_r" pos="0.000642 -0.015622 -0.009416"/>
+                                                        <site name="FDS3-P7_r" pos="0.004815 -0.040232 -0.002247"/>
+                                                        <site name="FDP3-P6_r" pos="0.000749 -0.016906 -0.008667"/>
+                                                        <site name="FDP3-P7_r" pos="0.002568 -0.038948 -0.000535"/>
+                                                        <site name="EDC3-P5_r" pos="-0.001284 -0.013054 0.011449"/>
+                                                        <site name="EDC3-P6_r" pos="0.001819 -0.044298 0.012091"/>
+                                                        <site name="RI3-P3_r" pos="0.008132 -0.012519 0.000535"/>
+                                                        <site name="LU_RB3-P3_r" pos="0.007276 -0.02354 0.007811"/>
+                                                        <site name="LU_RB3-P4_r" pos="0.006206 -0.047829 0.008132"/>
+                                                        <site name="UI_UB3-P3_r" pos="-0.001284 -0.019581 -0.009951"/>
+                                                        <site name="UI_UB3-P4_r" pos="-0.004601 -0.045796 0.007383"/>
+                                                        <site name="Thirdpm_site_EDC3_side_r" pos="0.001664653 -0.0465985 0.01390037"/>
+                                                        <site name="Thirdpm_site_LU_RB3_side_r" pos="0.001664653 -0.0465985 0.01390037"/>
+                                                        <site name="Thirdpm_site_UI_UB3_side_r" pos="0.001664653 -0.0465985 0.01390037"/>
+                                                        <body name="midph3_r" pos="0.0017655 -0.04730577 0.0066661"><inertial pos="0.00061425 -0.01307115 0.0008793" mass="0.00205851" fullinertia="1.671809e-7 4.431519e-8 1.668956e-7 5.786584e-9 -3.892652e-10 8.283506e-9"/>
                                                           
                                                           <joint name="pm3_flexion_r" range="0 1.92" axis="1 0 0" damping="0.004" armature="0.000004"/>
-                                                          <geom name="midph3_coll_r" class="myohand_coll" size="0.008 0.014" pos="0.0012 -0.014 0" quat="0.706847 0.684988 0.142874 -0.103663"/>
+                                                          <geom name="midph3_coll_r" class="myohand_coll" size="0.008 0.01498" pos="0.001284 -0.01498 0" quat="0.706847 0.684988 0.142874 -0.103663"/>
                                                           <geom name="3midph_r" quat="1 0 0 0" type="mesh" mesh="3midph_r"/>
-                                                          <geom name="Thirdmd_wrap" class="myoarm_wrap" size="0.003 0.005" pos="0.0014 -0.0289 0.0012" quat="0.708186 -0.0221627 -0.701515 0.0765368" type="cylinder"/>
-                                                          <site name="FDS3-P8_r" pos="0.0002 -0.0107 -0.0054"/>
-                                                          <site name="FDP3-P8_r" pos="0.0016 -0.0115 -0.0051"/>
-                                                          <site name="FDP3-P9_r" pos="0.0021 -0.0214 -0.0021"/>
-                                                          <site name="EDC3-P7_r" pos="0.0004 -0.0042 0.0062"/>
-                                                          <site name="EDC3-P8_r" pos="0.0011 -0.029 0.0051"/>
-                                                          <site name="LU_RB3-P5_r" pos="0.0049 -0.0116 0.0035"/>
-                                                          <site name="UI_UB3-P5_r" pos="-0.0054 -0.0077 0.006"/>
-                                                          <site name="Thirdmd_site_EDC3_side_r" pos="0.00142423 -0.028063 0.00714128"/>
-                                                          <body name="distph3_r" pos="0.001365 -0.029047 0.001954"><inertial pos="0.001035 -0.0098325 -0.0005175" mass="0.00205851" fullinertia="9.962639e-8 3.552196e-8 1.001651e-7 6.82344e-9 3.591284e-10 -3.41172e-9"/>
+                                                          <geom name="Thirdmd_wrap" class="myoarm_wrap" size="0.003 0.005" pos="0.001498 -0.030923 0.001284" quat="0.708186 -0.0221627 -0.701515 0.0765368" type="cylinder"/>
+                                                          <site name="FDS3-P8_r" pos="0.000214 -0.011449 -0.005778"/>
+                                                          <site name="FDP3-P8_r" pos="0.001712 -0.012305 -0.005457"/>
+                                                          <site name="FDP3-P9_r" pos="0.002247 -0.022898 -0.002247"/>
+                                                          <site name="EDC3-P7_r" pos="0.000428 -0.004494 0.006634"/>
+                                                          <site name="EDC3-P8_r" pos="0.001177 -0.03103 0.005457"/>
+                                                          <site name="LU_RB3-P5_r" pos="0.005243 -0.012412 0.003745"/>
+                                                          <site name="UI_UB3-P5_r" pos="-0.005778 -0.008239 0.00642"/>
+                                                          <site name="Thirdmd_site_EDC3_side_r" pos="0.001523926 -0.03002741 0.00764117"/>
+                                                          <body name="distph3_r" pos="0.00146055 -0.03108029 0.00209078"><inertial pos="0.001035 -0.0098325 -0.0005175" mass="0.00205851" fullinertia="9.962639e-8 3.552196e-8 1.001651e-7 6.82344e-9 3.591284e-10 -3.41172e-9"/>
                                                             
                                                             <joint name="md3_flexion" range="-0.17 1.4" axis="1 0 0" damping="0.004" armature="0.000004"/>
                                                             <geom name="distph3_coll_r" class="myohand_coll" size="0.007 0.008" pos="0.0013 -0.009 -0.002" quat="0.696489 0.717132 0.0174159 0.017932"/>
@@ -1610,37 +1610,37 @@
                                                         
                                                         <joint name="mcp4_flexion_r" range="-0.35 1.5708" axis="0.900447 0 0.434966" damping="0.004" armature="0.000004"/>
                                                         <joint name="mcp4_abduction_r" range="-0.42 0.42" axis="-0.434966 0 0.900447" damping="0.004" armature="0.000004"/>
-                                                        <geom name="proxph4_coll_r" class="myohand_coll" size="0.0085 0.018" pos="-0.001 -0.02 0.0008" quat="0.706822 0.70626 -0.028288 -0.0282655"/>
+                                                        <geom name="proxph4_coll_r" class="myohand_coll" size="0.0085 0.01926" pos="-0.00107 -0.0214 0.000856" quat="0.706822 0.70626 -0.028288 -0.0282655"/>
                                                         <geom name="4proxph_r" quat="1 0 0 0" type="mesh" mesh="4proxph_r"/>
-                                                        <geom name="Fourthpm_wrap" class="myoarm_wrap" size="0.004 0.005" pos="-0.0033 -0.0401 -0.0001" quat="0.35623 -0.660837 -0.527455 0.397727" type="cylinder"/>
-                                                        <site name="FDS4-P6_r" pos="0.0001 -0.0127 -0.0075"/>
-                                                        <site name="FDS4-P7_r" pos="0.0006 -0.0361 -0.001"/>
-                                                        <site name="FDP4-P6_r" pos="-0.0012 -0.012 -0.0088"/>
-                                                        <site name="FDP4-P7_r" pos="-0.0034 -0.0332 -0.0019"/>
-                                                        <site name="EDC4-P5_r" pos="-0.002 -0.0084 0.0088"/>
-                                                        <site name="EDC4-P6_r" pos="-0.0038 -0.038 0.0048"/>
-                                                        <site name="RI4-P3_r" pos="0.0031 -0.0243 0.0001"/>
-                                                        <site name="LU_RB4-P3_r" pos="0.0002 -0.0146 0.0006"/>
-                                                        <site name="LU_RB4-P4_r" pos="0.0013 -0.0403 0.0041"/>
-                                                        <site name="UI_UB4-P3_r" pos="-0.0042 -0.0212 -0.0055"/>
-                                                        <site name="UI_UB4-P4_r" pos="-0.0089 -0.0388 0.0018"/>
-                                                        <site name="Fourthpm_site_EDC4_side_r" pos="0.00028232 -0.0402561 0.008299"/>
-                                                        <site name="Fourthpm_site_UI_UB4_side_r" pos="-0.0089 -0.0388 0.0018"/>
-                                                        <body name="midph4_r" pos="-0.003528 -0.040255 0.001345"><inertial pos="-0.00104265 -0.01115505 0.00025335" mass="0.003087765" fullinertia="1.910963e-7 6.639299e-8 1.921305e-7 -1.175861e-8 2.670578e-10 2.857184e-9"/>
+                                                        <geom name="Fourthpm_wrap" class="myoarm_wrap" size="0.004 0.005" pos="-0.003531 -0.042907 -0.000107" quat="0.35623 -0.660837 -0.527455 0.397727" type="cylinder"/>
+                                                        <site name="FDS4-P6_r" pos="0.000107 -0.013589 -0.008025"/>
+                                                        <site name="FDS4-P7_r" pos="0.000642 -0.038627 -0.00107"/>
+                                                        <site name="FDP4-P6_r" pos="-0.001284 -0.01284 -0.009416"/>
+                                                        <site name="FDP4-P7_r" pos="-0.003638 -0.035524 -0.002033"/>
+                                                        <site name="EDC4-P5_r" pos="-0.00214 -0.008988 0.009416"/>
+                                                        <site name="EDC4-P6_r" pos="-0.004066 -0.04066 0.005136"/>
+                                                        <site name="RI4-P3_r" pos="0.003317 -0.026001 0.000107"/>
+                                                        <site name="LU_RB4-P3_r" pos="0.000214 -0.015622 0.000642"/>
+                                                        <site name="LU_RB4-P4_r" pos="0.001391 -0.043121 0.004387"/>
+                                                        <site name="UI_UB4-P3_r" pos="-0.004494 -0.022684 -0.005885"/>
+                                                        <site name="UI_UB4-P4_r" pos="-0.009523 -0.041516 0.001926"/>
+                                                        <site name="Fourthpm_site_EDC4_side_r" pos="0.0003020824 -0.04307403 0.00887993"/>
+                                                        <site name="Fourthpm_site_UI_UB4_side_r" pos="-0.009523 -0.041516 0.001926"/>
+                                                        <body name="midph4_r" pos="-0.00377496 -0.04307285 0.00143915"><inertial pos="-0.00104265 -0.01115505 0.00025335" mass="0.003087765" fullinertia="1.910963e-7 6.639299e-8 1.921305e-7 -1.175861e-8 2.670578e-10 2.857184e-9"/>
                                                           
                                                           <joint name="pm4_flexion" range="0 1.92" axis="0.921061 0 0.389418" damping="0.004" armature="0.000004"/>
-                                                          <geom name="midph4_coll_r" class="myohand_coll" size="0.0075 0.01" pos="0 -0.012 -0.001" quat="0.703282 0.709785 -0.0281463 -0.0284066"/>
+                                                          <geom name="midph4_coll_r" class="myohand_coll" size="0.0075 0.0107" pos="0 -0.01284 -0.00107" quat="0.703282 0.709785 -0.0281463 -0.0284066"/>
                                                           <geom name="4midph_r" quat="1 0 0 0" type="mesh" mesh="4midph_r"/>
-                                                          <geom name="Fourthmd_wrap" class="myoarm_wrap" size="0.003 0.005" pos="-0.0021 -0.0247 -0.0001" quat="0.524748 -0.0852157 -0.846667 0.0230782" type="cylinder"/>
-                                                          <site name="FDS4-P8_r" pos="0 -0.0119 -0.0018"/>
-                                                          <site name="FDP4-P8_r" pos="0.0023 -0.0071 -0.006"/>
-                                                          <site name="FDP4-P9_r" pos="-0.0007 -0.0197 -0.0013"/>
-                                                          <site name="EDC4-P7_r" pos="-0.0019 -0.0058 0.0088"/>
-                                                          <site name="EDC4-P8_r" pos="-0.004 -0.026 0.006"/>
-                                                          <site name="LU_RB4-P5_r" pos="0.0043 -0.0045 0.0043"/>
-                                                          <site name="UI_UB4-P5_r" pos="-0.0058 -0.004 0.0034"/>
-                                                          <site name="Fourthmd_site_EDC4_side_r" pos="-0.0021 -0.0247 0.0061" rgba="1 0 0 1"/>
-                                                          <body name="distph4_r" pos="-0.002317 -0.024789 0.000563"><inertial pos="-0.0005175 -0.009315 0.0005175" mass="0.00205851" fullinertia="9.109628e-8 3.497166e-8 9.109628e-8 -3.127688e-9 1.737604e-10 3.127688e-9"/>
+                                                          <geom name="Fourthmd_wrap" class="myoarm_wrap" size="0.003 0.005" pos="-0.002247 -0.026429 -0.000107" quat="0.524748 -0.0852157 -0.846667 0.0230782" type="cylinder"/>
+                                                          <site name="FDS4-P8_r" pos="0 -0.012733 -0.001926"/>
+                                                          <site name="FDP4-P8_r" pos="0.002461 -0.007597 -0.00642"/>
+                                                          <site name="FDP4-P9_r" pos="-0.000749 -0.021079 -0.001391"/>
+                                                          <site name="EDC4-P7_r" pos="-0.002033 -0.006206 0.009416"/>
+                                                          <site name="EDC4-P8_r" pos="-0.00428 -0.02782 0.00642"/>
+                                                          <site name="LU_RB4-P5_r" pos="0.004601 -0.004815 0.004601"/>
+                                                          <site name="UI_UB4-P5_r" pos="-0.006206 -0.00428 0.003638"/>
+                                                          <site name="Fourthmd_site_EDC4_side_r" pos="-0.002247 -0.026429 0.006527" rgba="1 0 0 1"/>
+                                                          <body name="distph4_r" pos="-0.00247919 -0.02652423 0.00060241"><inertial pos="-0.0005175 -0.009315 0.0005175" mass="0.00205851" fullinertia="9.109628e-8 3.497166e-8 9.109628e-8 -3.127688e-9 1.737604e-10 3.127688e-9"/>
                                                             
                                                             <joint name="md4_flexion_r" range="-0.17 1.4" axis="0.825336 0 0.564642" damping="0.004" armature="0.000004"/>
                                                             <geom name="distph4_coll_r" class="myohand_coll" size="0.0068 0.008" pos="0 -0.01 -0.002" quat="0.695836 0.71646 -0.0348208 -0.0358529"/>
@@ -1677,40 +1677,40 @@
                                                         
                                                         <joint name="mcp5_flexion_r" range="-0.35 1.5708" axis="0.825336 0 0.564642" damping="0.004" armature="0.000004"/>
                                                         <joint name="mcp5_abduction_r" range="-0.42 0.42" axis="-0.564642 0 0.825336" damping="0.004" armature="0.000004"/>
-                                                        <geom name="5proxph_coll_r" class="myohand_coll" size="0.008 0.016" pos="-0.003 -0.018 -0.002" quat="0.666629 0.743713 -0.0333592 -0.0372166"/>
+                                                        <geom name="5proxph_coll_r" class="myohand_coll" size="0.008 0.01712" pos="-0.00321 -0.01926 -0.00214" quat="0.666629 0.743713 -0.0333592 -0.0372166"/>
                                                         <geom name="5proxph_r" quat="1 0 0 0" type="mesh" mesh="5proxph_r"/>
-                                                        <geom name="Fifthpm_wrap" class="myoarm_wrap" size="0.004 0.005" pos="-0.0046 -0.0349 -0.0042" quat="0.4295 -0.0398509 -0.90052 -0.0548241" type="cylinder"/>
-                                                        <site name="EDM-P7_r" pos="-0.0054 -0.0324 0.0001"/>
-                                                        <site name="FDS5-P6_r" pos="-0.0017 -0.0149 -0.0071"/>
-                                                        <site name="FDS5-P7_r" pos="-0.0025 -0.0259 -0.0054"/>
-                                                        <site name="FDP5-P6_r" pos="-0.001 -0.0137 -0.0051"/>
-                                                        <site name="FDP5-P7_r" pos="-0.0005 -0.0291 -0.008"/>
-                                                        <site name="EDC5-P5_r" pos="-0.0045 -0.0123 0.0063"/>
-                                                        <site name="EDC5-P6_r" pos="-0.0079 -0.0322 0.0025"/>
-                                                        <site name="RI5-P3_r" pos="0.0047 -0.0143 0.0023"/>
-                                                        <site name="LU_RB5-P3_r" pos="0.0035 -0.0131 0.002"/>
-                                                        <site name="LU_RB5-P4_r" pos="-0.0032 -0.0372 0.0031"/>
-                                                        <site name="UI_UB5-P3_r" pos="-0.0031 -0.0177 -0.0079"/>
-                                                        <site name="UI_UB5-P4_r" pos="-0.0107 -0.0359 -0.0032"/>
-                                                        <site name="Fifthpm_site_EDC5_side_r" pos="-0.0026 -0.0399 -0.0022"/>
-                                                        <site name="Fifthpm_site_LU_RB5_side_r" pos="-0.0032 -0.0372 0.0031"/>
-                                                        <site name="Fifthpm_site_UI_UB5_side_r" pos="-0.0107 -0.0359 -0.0032"/>
-                                                        <body name="midph5_r" pos="-0.005279 -0.035563 -0.002879"><inertial pos="-0.00129195 -0.00930465 -0.00100935" mass="0.00205851" fullinertia="9.635361e-8 4.51083e-8 9.674612e-8 -7.255284e-9 -7.870389e-10 -5.66827e-9"/>
+                                                        <geom name="Fifthpm_wrap" class="myoarm_wrap" size="0.004 0.005" pos="-0.004922 -0.037343 -0.004494" quat="0.4295 -0.0398509 -0.90052 -0.0548241" type="cylinder"/>
+                                                        <site name="EDM-P7_r" pos="-0.005778 -0.034668 0.000107"/>
+                                                        <site name="FDS5-P6_r" pos="-0.001819 -0.015943 -0.007597"/>
+                                                        <site name="FDS5-P7_r" pos="-0.002675 -0.027713 -0.005778"/>
+                                                        <site name="FDP5-P6_r" pos="-0.00107 -0.014659 -0.005457"/>
+                                                        <site name="FDP5-P7_r" pos="-0.000535 -0.031137 -0.00856"/>
+                                                        <site name="EDC5-P5_r" pos="-0.004815 -0.013161 0.006741"/>
+                                                        <site name="EDC5-P6_r" pos="-0.008453 -0.034454 0.002675"/>
+                                                        <site name="RI5-P3_r" pos="0.005029 -0.015301 0.002461"/>
+                                                        <site name="LU_RB5-P3_r" pos="0.003745 -0.014017 0.00214"/>
+                                                        <site name="LU_RB5-P4_r" pos="-0.003424 -0.039804 0.003317"/>
+                                                        <site name="UI_UB5-P3_r" pos="-0.003317 -0.018939 -0.008453"/>
+                                                        <site name="UI_UB5-P4_r" pos="-0.011449 -0.038413 -0.003424"/>
+                                                        <site name="Fifthpm_site_EDC5_side_r" pos="-0.002782 -0.042693 -0.002354"/>
+                                                        <site name="Fifthpm_site_LU_RB5_side_r" pos="-0.003424 -0.039804 0.003317"/>
+                                                        <site name="Fifthpm_site_UI_UB5_side_r" pos="-0.011449 -0.038413 -0.003424"/>
+                                                        <body name="midph5_r" pos="-0.00564853 -0.03805241 -0.00308053"><inertial pos="-0.00129195 -0.00930465 -0.00100935" mass="0.00205851" fullinertia="9.635361e-8 4.51083e-8 9.674612e-8 -7.255284e-9 -7.870389e-10 -5.66827e-9"/>
                                                           
                                                           <joint name="pm5_flexion_r" range="0 1.92" axis="0.825336 0 0.564642" damping="0.004" armature="0.000004"/>
-                                                          <geom name="5midph_coll_r" class="myohand_coll" size="0.007 0.009" pos="-0.001 -0.011 -0.0025" quat="0.666262 0.743303 -0.0400237 -0.0446518"/>
+                                                          <geom name="5midph_coll_r" class="myohand_coll" size="0.007 0.00963" pos="-0.00107 -0.01177 -0.002675" quat="0.666262 0.743303 -0.0400237 -0.0446518"/>
                                                           <geom name="5midph_r" quat="1 0 0 0" type="mesh" mesh="5midph_r"/>
-                                                          <geom name="Fifthmd_wrap" class="myoarm_wrap" size="0.003 0.005" pos="-0.0025 -0.0205 -0.0025" quat="0.35929 -0.0253303 -0.929016 -0.0848458" type="cylinder"/>
-                                                          <site name="FDS5-P8_r" pos="0.0011 -0.0182 -0.0046"/>
-                                                          <site name="FDP5-P8_r" pos="-0.001 -0.009 -0.004"/>
-                                                          <site name="FDP5-P9_r" pos="-0.001 -0.016 -0.004"/>
-                                                          <site name="EDC5-P7_r" pos="-0.005 -0.01 0.002"/>
-                                                          <site name="EDC5-P8_r" pos="-0.005 -0.021 0"/>
-                                                          <site name="LU_RB5-P5_r" pos="-0.0007 -0.0167 0.0017"/>
-                                                          <site name="UI_UB5-P5_r" pos="-0.005 -0.016 -0.002"/>
-                                                          <site name="Fifthmd_site_EDC5_side_r" pos="-0.00694323 -0.0205834 0.00153122"/>
-                                                          <site name="EDM-P8_r" pos="-0.002 -0.003 0.003"/>
-                                                          <body name="distph5_r" pos="-0.002871 -0.020677 -0.002243"><inertial pos="-0.0005175 -0.0087975 -0.0015525" mass="0.001029255" fullinertia="4.248786e-8 1.815689e-8 4.1812e-8 -1.436203e-9 -2.534476e-10 -4.308609e-9"/>
+                                                          <geom name="Fifthmd_wrap" class="myoarm_wrap" size="0.003 0.005" pos="-0.002675 -0.021935 -0.002675" quat="0.35929 -0.0253303 -0.929016 -0.0848458" type="cylinder"/>
+                                                          <site name="FDS5-P8_r" pos="0.001177 -0.019474 -0.004922"/>
+                                                          <site name="FDP5-P8_r" pos="-0.00107 -0.00963 -0.00428"/>
+                                                          <site name="FDP5-P9_r" pos="-0.00107 -0.01712 -0.00428"/>
+                                                          <site name="EDC5-P7_r" pos="-0.00535 -0.0107 0.00214"/>
+                                                          <site name="EDC5-P8_r" pos="-0.00535 -0.02247 0"/>
+                                                          <site name="LU_RB5-P5_r" pos="-0.000749 -0.017869 0.001819"/>
+                                                          <site name="UI_UB5-P5_r" pos="-0.00535 -0.01712 -0.00214"/>
+                                                          <site name="Fifthmd_site_EDC5_side_r" pos="-0.007429256 -0.02202424 0.001638405"/>
+                                                          <site name="EDM-P8_r" pos="-0.00214 -0.00321 0.00321"/>
+                                                          <body name="distph5_r" pos="-0.00307197 -0.02212439 -0.00240001"><inertial pos="-0.0005175 -0.0087975 -0.0015525" mass="0.001029255" fullinertia="4.248786e-8 1.815689e-8 4.1812e-8 -1.436203e-9 -2.534476e-10 -4.308609e-9"/>
                                                             
                                                             <joint name="md5_flexion_r" range="-0.17 1.4" axis="0.867728 -0.149438 0.474042" damping="0.004" armature="0.000004"/>
                                                             <geom name="5distph_coll_r" class="myohand_coll" size="0.006 0.007" pos="-0.0002 -0.009 -0.002" quat="0.677709 0.73363 -0.0339137 -0.0367121"/>
@@ -3123,7 +3123,7 @@
     <joint name="unrothum_r2_con_r" joint1="unrothum_r2_r" joint2="shoulder_elv_r" polycoef="0 0.049 0 0 0" solimp="0.9999 0.9999"/>
     <joint name="unrothum_r3_con_r" joint1="unrothum_r3_r" joint2="shoulder_elv_r" polycoef="0 -0.396 0 0 0" solimp="0.9999 0.9999"/>
     <joint name="shoulder1_r2_con_r" joint1="shoulder1_r2_r" joint2="elv_angle_r" polycoef="0 -1 0 0 0" solimp="0.9999 0.9999"/>
-  
+  <joint name="thumb_opposition_rotation" joint1="cmc_rotation" joint2="cmc_flexion" polycoef="0 -0.3 0 0 0"/><joint name="dip_pip_coupling_2" joint1="md2_flexion_r" joint2="pm2_flexion_r" polycoef="0 0.67 0 0 0" solref="0.05 1"/><joint name="dip_pip_coupling_3" joint1="md3_flexion" joint2="pm3_flexion_r" polycoef="0 0.67 0 0 0" solref="0.05 1"/><joint name="dip_pip_coupling_4" joint1="md4_flexion_r" joint2="pm4_flexion" polycoef="0 0.67 0 0 0" solref="0.05 1"/><joint name="dip_pip_coupling_5" joint1="md5_flexion_r" joint2="pm5_flexion_r" polycoef="0 0.67 0 0 0" solref="0.05 1"/>
   </equality>
   <actuator>
     <general name="DELT1" class="myoarm_upperarm_muscle" tendon="DELT1_tendon" lengthrange="0.123363 0.240922" gainprm="0.33707 1.53316 1051.85 1 0 1.8 10 0.518315 1.4" biasprm="0.33707 1.53316 1051.85 1 0 1.8 10 0.1554945 1.4"/>

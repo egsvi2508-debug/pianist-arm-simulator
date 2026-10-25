@@ -140,21 +140,44 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
     pr.setAttribute('solref', `${fmt(PI.trunkArmContact.v[0])} ${fmt(PI.trunkArmContact.v[1])}`);
     pr.setAttribute('friction', '0.6 0.6 0.005 0.0001 0.0001');
   }
-  // ---------------------------------------------------------------- thumb metacarpal length (Buchholz 1992)
-  {
-    const sc = PI.thumbMetacarpalScale.v;
-    const b = byName('body', 'firstmc_r')!;
+  // ---------------------------------------------------------------- segment lengths (Buchholz 1992)
+  /** Lengthens a bone along its own frame: child body/site/geom positions, collision capsule
+   *  half-lengths and the bone mesh scale. Wrap surfaces keep their shape. */
+  const scaleSegment = (bodyName: string, sc: number, meshName: string) => {
+    const b = byName('body', bodyName)!;
     const scalePos = (e: XElement) => { const p = e.getAttribute('pos'); if (p) e.setAttribute('pos', p.split(' ').map((x) => fmt(Number(x) * sc)).join(' ')); };
     for (const ch of Array.from(b.childNodes)) {
       const e = ch as XElement;
       if (!e.tagName || e.tagName === 'joint' || e.tagName === 'inertial') continue;
       scalePos(e);
-      if (e.tagName === 'geom' && /coll/.test(e.getAttribute('class') ?? '') && !e.getAttribute('type')) { // collision capsule half-length along the bone (wrap surfaces keep their shape)
+      if (e.tagName === 'geom' && /coll/.test(e.getAttribute('class') ?? '') && !e.getAttribute('type')) {
         const sz = e.getAttribute('size'); if (sz) { const v = sz.split(' ').map(Number); if (v.length >= 2) v[1] *= sc; e.setAttribute('size', v.map(fmt).join(' ')); }
       }
     }
-    const mesh = all('mesh').find((m) => m.getAttribute('name') === '1mc_r');
+    const mesh = all('mesh').find((m) => m.getAttribute('name') === meshName);
     if (mesh) mesh.setAttribute('scale', `${fmt(sc)} ${fmt(sc)} ${fmt(sc)}`);
+  };
+  scaleSegment('firstmc_r', PI.thumbMetacarpalScale.v, '1mc_r');
+  scaleSegment('proximal_thumb_r', PI.thumbProximalScale.v, 'thumbprox_r');
+  for (const d of [2, 3, 4, 5]) {
+    scaleSegment(`${d}proxph_r`, PI.fingerPhalanxScale.v, `${d}proxph_r`);
+    scaleSegment(`midph${d}_r`, PI.fingerPhalanxScale.v, `${d}midph_r`);
+  }
+  // thumb opposition: the metacarpal rotates about its own axis as the CMC flexes
+  {
+    const b = byName('body', 'firstmc_r')!;
+    const prox = byName('body', 'proximal_thumb_r')!.getAttribute('pos')!.split(' ').map(Number);
+    const n = Math.hypot(...prox);
+    const j = doc.createElement('joint');
+    j.setAttribute('name', 'cmc_rotation');
+    j.setAttribute('type', 'hinge');
+    j.setAttribute('axis', prox.map((x) => fmt(x / n)).join(' '));
+    j.setAttribute('range', '-0.5 0.5');
+    j.setAttribute('limited', 'true');
+    j.setAttribute('damping', fmt(PI.fingerDamping.v));
+    j.setAttribute('armature', fmt(PI.fingerArmature.v));
+    const abd = byName('joint', 'cmc_abduction')!;
+    b.insertBefore(j, abd.nextSibling);
   }
 
   // ---------------------------------------------------------------- hand arch: 4th/5th CMC flexion
@@ -206,6 +229,22 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
     e.setAttribute('ctrlrange', j.getAttribute('range') ?? '-3 3');
     e.setAttribute('ctrllimited', 'true');
     act.appendChild(e);
+  }
+
+  // ---------------------------------------------------------------- couplings
+  {
+    const eqEl = Array.from(root.childNodes).find((n) => (n as XElement).tagName === 'equality') as XElement;
+    const addEq = (name: string, j1: string, j2: string, coef: number, solref?: [number, number]) => {
+      const e = doc.createElement('joint');
+      e.setAttribute('name', name); e.setAttribute('joint1', j1); e.setAttribute('joint2', j2);
+      e.setAttribute('polycoef', `0 ${fmt(coef)} 0 0 0`);
+      if (solref) e.setAttribute('solref', `${fmt(solref[0])} ${fmt(solref[1])}`);
+      eqEl.appendChild(e);
+    };
+    // sign: with MyoArm's CMC flexion convention and the axis pointing distally, pronation of the
+    // metacarpal is negative (verified: only this sign lets the thumb tip oppose the little fingertip)
+    addEq('thumb_opposition_rotation', 'cmc_rotation', 'cmc_flexion', -PI.thumbOppositionRotation.v);
+    for (const d of [2, 3, 4, 5]) addEq(`dip_pip_coupling_${d}`, d === 3 ? 'md3_flexion' : `md${d}_flexion_r`, d === 4 ? 'pm4_flexion' : `pm${d}_flexion_r`, PI.dipPipCoupling.v, PI.dipPipCouplingSoftness.v);
   }
 
   // ---------------------------------------------------------------- strip vendor header parts we replace

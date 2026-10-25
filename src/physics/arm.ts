@@ -47,6 +47,8 @@ export class Arm {
     const EQ_JOINT = this.mj.mjtEq.mjEQ_JOINT.value;
     for (let e = 0; e < m.neq; e++) {
       if (m.eq_type[e] !== EQ_JOINT) continue;
+      // soft couplings (e.g. DIP–PIP) are tendencies enforced by the physics, not kinematic rules
+      if ((this.mj.mj_id2name(m, this.mj.mjtObj.mjOBJ_EQUALITY.value, e) ?? '').startsWith('dip_pip')) continue;
       const d = Array.from(m.eq_data.slice(e * this.mj.mjNEQDATA, e * this.mj.mjNEQDATA + 5)) as number[];
       this.couplings.push({ eq: e, dep: m.eq_obj1id[e], indep: m.eq_obj2id[e], coef: d });
     }

@@ -5,32 +5,33 @@ wrote public/model/arm_scene.xml (+54 meshes)
 === Phase 2 — Skeleton ===
  PASS  upper arm length (shoulder→elbow centre)                               290.7 mm                expected [282, 299.4] mm
  PASS  forearm length (elbow→wrist centre)                                    258.1 mm                expected [250.3, 265.7] mm
- PASS  hand length (wrist crease→middle fingertip)                            186.1 mm                expected [174.8, 205.2] mm
- PASS  index proximal phalanx / hand length (Buchholz 0.245)                  0.2288                  expected [0.2082, 0.2818]
- PASS  index middle phalanx / hand length (Buchholz 0.143)                    0.1351                  expected [0.1215, 0.1644]
- PASS  middle proximal phalanx / hand length (Buchholz 0.266)                 0.2401                  expected [0.2261, 0.3059]
- PASS  middle middle phalanx / hand length (Buchholz 0.17)                    0.1566                  expected [0.1445, 0.1955]
- PASS  thumb metacarpal / hand length (Buchholz 0.251)                        0.2505                  expected [0.2133, 0.2886]
- PASS  thumb proximal phalanx / hand length (Buchholz 0.196)                  0.1672                  expected [0.1666, 0.2254]
- PASS  little proximal phalanx / hand length (Buchholz 0.204)                 0.1938                  expected [0.1734, 0.2346]
+ PASS  hand length (wrist crease→middle fingertip)                            191.3 mm                expected [174.8, 205.2] mm
+ PASS  index proximal phalanx / hand length (Buchholz 0.245)                  0.2382                  expected [0.2082, 0.2818]
+ PASS  index middle phalanx / hand length (Buchholz 0.143)                    0.1406                  expected [0.1215, 0.1644]
+ PASS  middle proximal phalanx / hand length (Buchholz 0.266)                 0.2499                  expected [0.2261, 0.3059]
+ PASS  middle middle phalanx / hand length (Buchholz 0.17)                    0.163                   expected [0.1445, 0.1955]
+ PASS  thumb metacarpal / hand length (Buchholz 0.251)                        0.2437                  expected [0.2133, 0.2886]
+ PASS  thumb proximal phalanx / hand length (Buchholz 0.196)                  0.1904                  expected [0.1666, 0.2254]
+ PASS  little proximal phalanx / hand length (Buchholz 0.204)                 0.2018                  expected [0.1734, 0.2346]
  PASS  upper arm mass                                                         2.033 kg                expected [1.972, 2.093] kg
  PASS  forearm mass                                                           1.215 kg                expected [1.179, 1.251] kg
  PASS  hand mass                                                              0.4575 kg               expected [0.4438, 0.4712] kg
  PASS  total arm mass vs de Leva (4.94 % of body mass)                        1 ×                     expected [0.97, 1.03] ×
  PASS  shoulder at the configured seat position                               0.17, -0.3595, 1.085    expected 0.17, -0.36, 1.085
- PASS  five-finger posture: fingertips over D,E,F,G (max lateral error)       1.917 mm                expected [0, 6] mm
- PASS  five-finger posture: forearm pronation (pianists ≈ 60–80°)             73.16 °                 expected [55, 85] °
- PASS  shoulder girdle: shrug raises, protraction advances the shoulder       shrug Δz 25.38 mm, protraction Δy 26.62 mm  expected Δz > 15 mm, Δy > 15 mm
- PASS  five-finger posture: elbow height above the keys                       105.3 mm                expected [30, 160] mm
- PASS  every slider stops at its joint limit (±2°, no jitter, 27 joints × 2)  worst overshoot 0.09371°, worst jitter 0.09735°  expected all within 2°, jitter < 0.15°
+ PASS  five-finger posture: fingertips over D,E,F,G (max lateral error)       1.693 mm                expected [0, 6] mm
+ PASS  five-finger posture: forearm pronation (pianists ≈ 60–80°)             73.13 °                 expected [55, 85] °
+ PASS  shoulder girdle: shrug raises, protraction advances the shoulder       shrug Δz 25.4 mm, protraction Δy 26.64 mm  expected Δz > 15 mm, Δy > 15 mm
+ PASS  five-finger posture: elbow height above the keys                       103.4 mm                expected [30, 160] mm
+ PASS  every slider stops at its joint limit (±2°, no jitter, 27 joints × 2)  worst overshoot 0.5205°, worst jitter 0.09654°  expected all within 2°, jitter < 0.15°
  PASS  limp arm falls and settles: no NaN                                     true                    expected finite
- PASS  limp arm after 6 s: max wrist/fingertip speed                          1.415 cm/s              expected [0, 3] cm/s
- PASS  limp arm: max joint-limit violation                                    0.03969 °               expected [-1000, 2] °
- PASS  limp arm comes down beside the body                                    wrist z 0.5662 m, shoulder elevation 7.244°, elbow 22.2°  expected elevation < 10°, elbow 5–25° (relaxed seated arm)
- PASS  hand roll between full pronation and full supination                   169.1 °                 expected [140, 180] °
+ PASS  limp arm after 6 s: max wrist/fingertip speed                          1.177 cm/s              expected [0, 3] cm/s
+ PASS  limp arm: max joint-limit violation                                    1.241 °                 expected [-1000, 2] °
+ PASS  limp arm comes down beside the body                                    wrist z 0.566 m, shoulder elevation 7.329°, elbow 21.96°  expected elevation < 10°, elbow 5–25° (relaxed seated arm)
+ PASS  hand roll between full pronation and full supination                   170.1 °                 expected [140, 180] °
  PASS  distal radius swings around the ulna (pronation vs supination)         28.86 mm apart          expected > 15 mm
+ PASS  thumb opposition: thumb tip to little fingertip                        2.729e-5 mm             expected [0, 15] mm
  PASS  thumb CMC saddle: angle between its two axes                           80.85 °                 expected [45, 89] °
---- 27/27 passed
+--- 28/28 passed
 (phase2: 50.9 s)
 
 ALL SUITES PASSED

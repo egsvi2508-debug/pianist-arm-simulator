@@ -42,10 +42,9 @@ const mats = createMaterials();
 R.setFloorMaterial(mats.floor);
 const piano = buildPianoVisual(mats);
 R.mjRoot.add(piano.group);
-R.onCutaway = (on) => piano.group.traverse((o) => { if (o.userData.cutaway) o.visible = !on; });
+R.onCutaway = (on) => piano.setCutaway(on);
 R.onActionView = (x) => piano.setActionView(x);
-let caseHidden = false;
-R.onHideCase = (on) => { if (on !== caseHidden) piano.setHideCase(on); caseHidden = on; };
+R.onHideCase = (on) => piano.setHideCase(on);
 const audio = new PianoAudio();
 
 const sceneName = params.get('scene') ?? 'arm';

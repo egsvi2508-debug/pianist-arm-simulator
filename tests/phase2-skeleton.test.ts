@@ -85,7 +85,8 @@ export async function run(): Promise<boolean> {
   const shortOf: string[] = [];
   let worstOver = 0, worstJitter = 0;
   // free-space posture: arm out to the side, away from the piano, bench and trunk
-  const free = { ...zero, elv_angle_r: 0.2, shoulder_elv_r: 0.9, elbow_flexion_r: 1.0, pro_sup_r: 0.4, mcp2_flexion_r: 0.3, mcp3_flexion_r: 0.3, mcp4_flexion_r: 0.3, mcp5_flexion_r: 0.3 };
+  // fingers straight: with flexed fingers, full wrist flexion is (correctly) limited by extensor tension (tenodesis)
+  const free = { ...zero, elv_angle_r: 0.2, shoulder_elv_r: 0.9, elbow_flexion_r: 1.0, pro_sup_r: 0.4 };
   for (const j of arm.joints) {
     for (const ext of ['lo', 'hi'] as const) {
       core.reset();
@@ -104,7 +105,7 @@ export async function run(): Promise<boolean> {
       // distal joints must reach their limits; at the shoulder, passive muscle tension and the
       // thorax legitimately stop the servo short of the joint's nominal range
       const distal = j.group !== 'shoulder';
-      const reached = !distal || over > -0.115; // ≤ 6.5°: passive tension of stretched muscles near end range
+      const reached = !distal || over > -0.14; // ≤ 8°: passive tension of stretched extrinsic muscles near end range
       if (!distal && over < -0.06) shortOf.push(`${j.name}.${ext} ${fmt((-over * 180) / Math.PI)}°`);
       if (over > 0.035 || !reached || jitter > 0.0026 || core.hasNaN()) bad.push(`${j.name}.${ext}: over ${fmt((over * 180) / Math.PI)}°, jitter ${fmt((jitter * 180) / Math.PI)}°`);
     }
@@ -146,6 +147,14 @@ export async function run(): Promise<boolean> {
   const rs = radEnd({ ...five.q, elbow_flexion_r: 1.57, pro_sup_r: arm.byName.get('pro_sup_r')!.lo });
   s.check('distal radius swings around the ulna (pronation vs supination)', `${fmt(dist(rp, rs) * 1000)} mm apart`, '> 15 mm', dist(rp, rs) > 0.015);
   void ulnaEnd;
+  // thumb opposition: the thumb tip can reach the little fingertip
+  {
+    const lf = spos('LFtip_r') as [number, number, number];
+    const reg = Object.fromEntries(arm.joints.filter((j) => !/cmc_|mp_|ip_/.test(j.name)).map((j) => [j.name, [arm.angles()[j.name], 10] as [number, number]]));
+    const r = arm.solveIK([{ kind: 'site', name: 'THtip_r', pos: lf }], { ...zero, mcp5_flexion_r: 0.9, pm5_flexion_r: 0.9, cmc5_flexion_r: 0.3 }, reg, 300);
+    arm.teleport(r.q);
+    s.range('thumb opposition: thumb tip to little fingertip', dist(spos('THtip_r'), spos('LFtip_r')) * 1000, 0, 15, 'mm');
+  }
   // thumb CMC: two axes, non-orthogonal
   const ax = (n: string) => { const id = core.id('joint', n); return [m.jnt_axis[3 * id], m.jnt_axis[3 * id + 1], m.jnt_axis[3 * id + 2]]; };
   const a1 = ax('cmc_flexion'), a2 = ax('cmc_abduction');

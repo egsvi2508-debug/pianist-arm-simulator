@@ -117,6 +117,26 @@ export const SIM = {
 
   // ======================================================================= PHASE 3: MUSCLES
   muscles: {
+    // ---- compliant-tendon Hill model (Millard et al. 2013-style damped equilibrium) for the
+    //      long-tendon extrinsic muscles of the wrist and fingers; others keep MuJoCo's rigid-tendon muscle
+    activationTime: q(0.010, 's', 'Thelen 2003 / Millard et al. 2013: activation time constant ≈ 10 ms'),
+    deactivationTime: q(0.040, 's', 'Thelen 2003 / Millard et al. 2013: deactivation time constant ≈ 40 ms'),
+    maxShorteningVelocity: q(10, 'L0/s', 'Zajac 1989: v_max ≈ 10 optimal fibre lengths per second'),
+    tendonStrainAtFmax: q(0.04, '-', 'Zajac 1989 (3.3 %), Millard et al. 2013 (4.9 %): tendon strain at F0 ≈ 3–5 %'),
+    fiberDamping: q(0.1, 'F0 per (L0·vmax/s)', 'Millard et al. 2013: fibre damping β = 0.1 in the damped equilibrium model'),
+    activeFLWidth: q(0.45, '-', 'Thelen 2003: Gaussian active force–length width γ = 0.45'),
+    passiveFiberStrainAtF0: q(0.6, '-', 'Thelen 2003: passive fibre strain at F0 = 0.6 (young adults)'),
+    /** optimal fibre length (m) and pennation (rad) of the compliant muscles. Max isometric force comes from MyoArm (Holzbaur 2005). */
+    compliant: q({
+      FCR: [0.063, 0.05], FCU: [0.051, 0.21], PL: [0.064, 0.07], ECRL: [0.081, 0.0], ECRB: [0.059, 0.16], ECU: [0.062, 0.07],
+      FDS2: [0.072, 0.1], FDS3: [0.070, 0.1], FDS4: [0.073, 0.1], FDS5: [0.070, 0.1],
+      FDP2: [0.075, 0.12], FDP3: [0.075, 0.12], FDP4: [0.075, 0.12], FDP5: [0.068, 0.12],
+      EDC2: [0.069, 0.05], EDC3: [0.065, 0.05], EDC4: [0.063, 0.05], EDC5: [0.059, 0.05], EIP: [0.059, 0.1], EDM: [0.062, 0.05],
+      FPL: [0.046, 0.12], EPL: [0.054, 0.1], EPB: [0.055, 0.12], APL: [0.046, 0.13],
+    } as Record<string, [number, number]>, '[L0 m, pennation rad]', 'APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)'),
+    // ---- finger coupling structures
+    juncturaeCoupling: q(0.35, 'ΔL fraction', 'ESTIMATE: juncturae tendinum link the extensor digitorum tendons of fingers 3–5 (von Schroeder & Botte 1995); modelled as a soft coupling of tendon length changes EDC4↔EDC3/EDC5'),
+    fdpCommonBelly: q(0.4, 'excitation fraction', 'ESTIMATE: FDP slips to fingers 3–5 share a muscle belly (Leijnse 1997): exciting one slip also excites the neighbouring slips by this fraction'),
     passiveForceScale: q(0.3, '× MyoArm fpmax', 'CALIBRATED: MyoArm\'s passive force–length curves hold a relaxed arm ≈ 20° forward with the elbow 42° flexed (deltoid 315 N passive). Scaled so a fully relaxed seated arm hangs with ≈ 15° elbow flexion and < 5° shoulder elevation, as observed in relaxed subjects; relative passive properties between muscles are kept'),
   },
 
@@ -163,6 +183,11 @@ export const SIM = {
     thumbCmcAxisOffset: q(0.006, 'm', 'Hollister et al. 1992: the thumb CMC flexion–extension and abduction–adduction axes are non-intersecting, ≈ 5–10 mm apart (F–E axis in the trapezium, proximal to the AB–AD axis)'),
     trunkArmContact: q([0.02, 1.5] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: arm resting against the trunk is soft tissue on soft tissue — a soft, over-damped contact (MuJoCo default chatters)'),
     thumbMetacarpalScale: q(1.3, '×', 'Buchholz et al. 1992: thumb metacarpal ≈ 0.251 × hand length; MyoArm\'s is ≈ 0.19 × hand length, so it is lengthened (mesh, muscle attachments and distal joint scaled along the bone)'),
+    thumbProximalScale: q(1.17, '×', 'Buchholz et al. 1992: thumb proximal phalanx ≈ 0.196 × hand length (MyoArm ≈ 0.167)'),
+    fingerPhalanxScale: q(1.07, '×', 'Buchholz et al. 1992: MyoArm proximal/middle phalanges of fingers 2–5 run 6–10 % short of the published ratios'),
+    thumbOppositionRotation: q(0.3, 'rad per rad of CMC flexion', 'Hollister et al. 1992 / Cooney et al. 1981: the thumb metacarpal pronates (axially rotates) as it flexes in opposition, ≈ 0.2–0.4 rad/rad; modelled as a coupled rotation about the bone axis'),
+    dipPipCoupling: q(0.67, 'DIP/PIP', 'Leijnse et al. 2010; Hahn et al.: DIP ≈ 2/3 PIP in natural finger flexion (oblique retinacular ligament); modelled as a SOFT coupling so the DIP can still be held straight or collapsed'),
+    dipPipCouplingSoftness: q([0.05, 1.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: soft enough that finger muscles can override it'),
     // pose-mode servos (only active in pose mode, Phase 2 sliders)
     servoStiffnessShoulder: q(300, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness (not physiological)'),
     servoStiffnessElbow: q(150, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness'),
