@@ -234,7 +234,10 @@ export class ArmCommands extends WorkerCommands {
         if (!T) return false;
         const name = args[0] as PresetName;
         if (!(name in PRESET_INFO)) throw new Error(`unknown preset ${name}`);
-        T.start(name, (q) => { this.target = { ...q }; this.arm.teleport(q); this.arm.setTargets(q); this.setMode('muscles'); });
+        const prev = this.mode;
+        T.onFinish = () => { this.setMode(prev); };
+        // presets: the joints not involved are held by the servos (see technique.ts)
+        T.start(name, (q) => { this.target = { ...q }; this.arm.teleport(q); this.arm.setTargets(q); this.setMode('servos'); });
         return true;
       }
       case 'presetData': {

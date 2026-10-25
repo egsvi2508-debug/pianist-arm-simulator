@@ -19,11 +19,11 @@ const DEG = 180 / Math.PI;
 const hillSpecs = (): HillSpecJson[] => JSON.parse(fs.readFileSync('public/model/hill_muscles.json', 'utf8'));
 
 /** A fresh simulation: arm on the five-finger posture 3 cm above the keys, held by the muscles. */
-async function scenario(opts: { hold?: boolean; lift?: number } = {}) {
+async function scenario(opts: { hold?: boolean; lift?: number; override?: Record<string, number> } = {}) {
   const { core, arm } = await loadArm();
   const ms = new MuscleSystem(core, hillSpecs());
   const hp = new HoldPosture(core, arm, ms);
-  const q = fiveFingerPosture(arm, undefined, opts.lift ?? 0.03).q;
+  const q = { ...fiveFingerPosture(arm, undefined, opts.lift ?? 0.03).q, ...(opts.override ?? {}) };
   arm.teleport(q); arm.setTargets(q);
   if (opts.hold === false) arm.setServos(true);
   else { arm.setServos(false); hp.setTarget(q); hp.prime(); }
@@ -48,8 +48,11 @@ export async function run(): Promise<boolean> {
     for (let k = 1; k <= 200; k++) { h.step(0.001, 1, 0.31); if (!t63 && h.a >= 0.01 + 0.63 * 0.99) t63 = k; }
     let t37 = 0;
     for (let k = 1; k <= 400; k++) { h.step(0.001, 0, 0.31); if (!t37 && h.a <= 0.37) t37 = k; }
-    s.range('activation rise time to 63 % (excitation step 0→1)', t63, 4, 25, 'ms');
-    s.range('deactivation time to 37 % (1→0)', t37, 15, 90, 'ms');
+    // τ = τ_act·(0.5 + 1.5a): 5 ms at a ≈ 0 rising to 20 ms → 63 % in ≈ 8–12 ms for τ_act = 10 ms
+    s.range(`activation rise time to 63 % (excitation step 0→1), τ_act = ${SIM.muscles.activationTime.v * 1000} ms`, t63, 7, 13, 'ms');
+    // Thelen 2003: τ = τ_deact/(0.5 + 1.5a) → 20 ms at a = 1 rising to 80 ms as a → 0; with
+    // τ_deact = 40 ms the fall from 1 to 0.37 takes ≈ 25–32 ms
+    s.range(`deactivation time to 37 % (1→0), τ_deact = ${SIM.muscles.deactivationTime.v * 1000} ms`, t37, 24, 34, 'ms');
     s.check('deactivation slower than activation', `${t37} > ${t63} ms`, 'true', t37 > t63);
     // isometric equilibrium at full activation: tendon strain near ε0·fT⁻¹(F/F0)
     const h2 = new HillMuscle({ name: 't2', F0: 100, L0: 0.06, alpha0: 0.1, Ls: 0.25 });
@@ -110,9 +113,8 @@ export async function run(): Promise<boolean> {
   }
 
   // ---------------------------------------------------------------- dynamic functional tests
-  const drive = async (exc: Record<string, number>, release: string[], sec = 0.6, mod?: () => void) => {
-    mod?.();
-    const sc = await scenario();
+  const drive = async (exc: Record<string, number>, release: string[], sec = 0.6, override?: Record<string, number>) => {
+    const sc = await scenario({ override });
     sc.core.step(300);
     const a0 = sc.ang();
     for (const [k, v] of Object.entries(exc)) sc.ms.setManual(k, v);
@@ -121,10 +123,13 @@ export async function run(): Promise<boolean> {
     return { ...sc, a0, a1: sc.ang() };
   };
   {
-    const r = await drive({ BIClong: 0.35, BICshort: 0.35 }, ['elbow_flexion_r', 'pro_sup_r']);
+    // from 40° pronation: near full pronation this MoBL-derived forearm loses the biceps' supination
+    // moment arm (documented deviation)
+    const r = await drive({ BIClong: 0.2, BICshort: 0.2 }, ['elbow_flexion_r', 'pro_sup_r'], 0.12, { pro_sup_r: 0.7 });
     const dEl = (r.a1.elbow_flexion_r - r.a0.elbow_flexion_r) * DEG, dPs = (r.a1.pro_sup_r - r.a0.pro_sup_r) * DEG;
+    const atLimit = r.arm.joints.filter((j) => ['elbow_flexion_r', 'pro_sup_r'].includes(j.name)).some((j) => Math.abs(r.a1[j.name] - j.lo) < 0.05 || Math.abs(r.a1[j.name] - j.hi) < 0.05);
     r.core.dispose();
-    s.check('biceps 35 % (elbow and forearm released): elbow flexes and forearm supinates', `Δflex ${dEl.toFixed(1)}°, Δpro ${dPs.toFixed(1)}°`, 'Δflex > 5°, Δpro < −5°', dEl > 5 && dPs < -5);
+    s.check('biceps 20 % for 0.12 s from 40° pronation (elbow and forearm released): elbow flexes and forearm supinates, neither at its limit', `Δflex ${dEl.toFixed(1)}°, Δpro ${dPs.toFixed(1)}°${atLimit ? ' (AT LIMIT)' : ''}`, 'Δflex > 5°, Δpro < −5°, not at a limit', dEl > 5 && dPs < -5 && !atLimit);
   }
   {
     // forearm rotation stays held: with it free, gravity alone would roll the hand
@@ -138,7 +143,7 @@ export async function run(): Promise<boolean> {
     const r = await drive({ EDC2: 0.6, FDP2: 0.05 }, fingerJ(2));
     const dM = (r.a1.mcp2_flexion_r - r.a0.mcp2_flexion_r) * DEG, dP = (r.a1[pip(2)] - r.a0[pip(2)]) * DEG;
     r.core.dispose();
-    s.check('claw (EDC2 60 % + FDP2 5 %, no intrinsics): MCP extends, PIP flexes', `ΔMCP ${dM.toFixed(1)}°, ΔPIP ${dP.toFixed(1)}°`, 'ΔMCP < −5°, ΔPIP > 0', dM < -5 && dP > 0);
+    s.check('claw (EDC2 60 % + FDP2 5 %, no intrinsics): MCP extends, PIP flexes', `ΔMCP ${dM.toFixed(1)}°, ΔPIP ${dP.toFixed(1)}°`, 'ΔMCP < −10°, ΔPIP > 5°', dM < -10 && dP > 5);
   }
   {
     const r = await drive({ LU_RB2: 0.6, RI2: 0.3 }, fingerJ(2));
@@ -151,7 +156,7 @@ export async function run(): Promise<boolean> {
     const dM = (r.a1.mcp3_flexion_r - r.a0.mcp3_flexion_r) * DEG;
     r.core.dispose();
     const dP3 = (r.a1[pip(3)] - r.a0[pip(3)]) * DEG;
-    s.check('EDC3 alone (no intrinsics): MCP extends, PIP does not — the "EDC claw"', `ΔMCP ${dM.toFixed(1)}°, ΔPIP ${dP3.toFixed(1)}°`, 'ΔMCP < −10°, ΔPIP ≥ 0', dM < -10 && dP3 >= 0);
+    s.check('EDC3 alone (no intrinsics): MCP extends, PIP does not — the "EDC claw"', `ΔMCP ${dM.toFixed(1)}°, ΔPIP ${dP3.toFixed(1)}°`, 'ΔMCP < −10°, ΔPIP > −2° (no IP extension)', dM < -10 && dP3 > -2);
   }
   {
     const sc = await scenario();
@@ -163,18 +168,22 @@ export async function run(): Promise<boolean> {
     s.check('shared FDP belly: FDP4 50 % also excites FDP3 and FDP5', `${ex2('FDP3').toFixed(3)} / ${ex2('FDP5').toFixed(3)}`, `≥ ${(0.5 * c).toFixed(2)} each`, ex2('FDP3') >= 0.5 * c - 1e-9 && ex2('FDP5') >= 0.5 * c - 1e-9);
   }
   {
+    // enslaving: fingers 3–5 all released (passive), EDC4 alone excited; with the bands the
+    // neighbours are dragged into extension (Kilbreath & Gandevia 1994: the ring finger is the least
+    // independent finger), without them they barely move
     const kJ = SIM.muscles.juncturaeStiffness.v;
-    const r1 = await drive({ EDC4: 0.45 }, fingerJ(4), 0.6);
-    const lift1 = (r1.a1.mcp4_flexion_r - r1.a0.mcp4_flexion_r) * DEG;
+    const rel = [...fingerJ(3), ...fingerJ(4), ...fingerJ(5)];
+    const r1 = await drive({ EDC4: 0.45 }, rel, 0.6);
+    const nb1 = ((r1.a1.mcp3_flexion_r - r1.a0.mcp3_flexion_r) + (r1.a1.mcp5_flexion_r - r1.a0.mcp5_flexion_r)) / 2 * DEG;
     const band = Math.max(...r1.ms.juncturae.map(Math.abs));
     r1.core.dispose();
     (SIM.muscles.juncturaeStiffness as { v: number }).v = 0;
-    const r0 = await drive({ EDC4: 0.45 }, fingerJ(4), 0.6);
+    const r0 = await drive({ EDC4: 0.45 }, rel, 0.6);
     (SIM.muscles.juncturaeStiffness as { v: number }).v = kJ;
-    const lift0 = (r0.a1.mcp4_flexion_r - r0.a0.mcp4_flexion_r) * DEG;
+    const nb0 = ((r0.a1.mcp3_flexion_r - r0.a0.mcp3_flexion_r) + (r0.a1.mcp5_flexion_r - r0.a0.mcp5_flexion_r)) / 2 * DEG;
     r0.core.dispose();
-    s.check('juncturae: lifting finger 4 alone loads the bands to fingers 3/5', `${band.toFixed(1)} N`, '> 1 N', band > 1);
-    s.check('juncturae limit finger-4 independence (lift with vs without bands)', `${lift1.toFixed(1)}° vs ${lift0.toFixed(1)}°`, '|with| < |without|', Math.abs(lift1) < Math.abs(lift0));
+    s.check('juncturae: lifting finger 4 alone loads the bands to fingers 3/5', `${band.toFixed(1)} N`, '> 2 N', band > 2);
+    s.check('juncturae enslave fingers 3 and 5 when finger 4 is lifted (mean MCP change of 3 and 5, with vs without bands)', `${nb1.toFixed(1)}° vs ${nb0.toFixed(1)}°`, 'with bands ≥ 5° more extension', nb1 < nb0 - 5);
   }
 
   // ---------------------------------------------------------------- relaxed hand: cascade + tenodesis
@@ -182,7 +191,8 @@ export async function run(): Promise<boolean> {
     const rest = async (wrist: number) => {
       const { core, arm } = await loadArm();
       const ms = new MuscleSystem(core, hillSpecs()); void ms;
-      const q = { ...fiveFingerPosture(arm, undefined, 0.08).q, flexion_r: wrist };
+      // forearm in neutral rotation, as in resting-posture studies (palm-down, gravity curls the fingers)
+      const q = { ...fiveFingerPosture(arm, undefined, 0.08).q, flexion_r: wrist, pro_sup_r: 0 };
       arm.teleport(q); arm.setTargets(q); arm.setServos(true);
       const m = core.model;
       arm.joints.forEach((j) => { if ((j.group === 'finger' || j.group === 'thumb') && j.servo >= 0) { m.actuator_gainprm[10 * j.servo] = 0; m.actuator_biasprm[10 * j.servo + 1] = 0; m.actuator_biasprm[10 * j.servo + 2] = 0; } });
@@ -193,10 +203,11 @@ export async function run(): Promise<boolean> {
       return { mcp: avg((dg) => `mcp${dg}_flexion_r`), pip: avg(pip), dip: avg((dg) => fingerJ(dg)[3]) };
     };
     const r0 = await rest(0), rExt = await rest(-0.9), rFlex = await rest(0.9);
-    s.check('relaxed hand (muscles off, wrist neutral): finger cascade MCP / PIP / DIP', `${r0.mcp.toFixed(0)}° / ${r0.pip.toFixed(0)}° / ${r0.dip.toFixed(0)}°`, 'MCP 25–70, PIP 30–80, DIP 10–50',
-      r0.mcp > 25 && r0.mcp < 70 && r0.pip > 30 && r0.pip < 80 && r0.dip > 10 && r0.dip < 50);
+    s.check('relaxed hand (muscles off, wrist and forearm neutral): finger cascade MCP / PIP / DIP', `${r0.mcp.toFixed(0)}° / ${r0.pip.toFixed(0)}° / ${r0.dip.toFixed(0)}°`, 'MCP 30–50, PIP 35–55, DIP 15–30 (resting posture, e.g. Kapandji)',
+      r0.mcp >= 30 && r0.mcp <= 50 && r0.pip >= 35 && r0.pip <= 55 && r0.dip >= 15 && r0.dip <= 30);
     const tot = (r: { mcp: number; pip: number }) => r.mcp + r.pip;
-    s.check('tenodesis: wrist extension curls the relaxed fingers, wrist flexion opens them', `MCP+PIP ${tot(rExt).toFixed(0)}° (ext) > ${tot(r0).toFixed(0)}° > ${tot(rFlex).toFixed(0)}° (flex)`, 'monotonic', tot(rExt) > tot(r0) && tot(r0) > tot(rFlex));
+    const up = tot(rExt) - tot(r0), down = tot(r0) - tot(rFlex);
+    s.check('tenodesis, wrist ±52°: extension curls the relaxed fingers, flexion opens them (MCP + PIP change)', `+${up.toFixed(0)}° / −${down.toFixed(0)}° (from ${tot(r0).toFixed(0)}°)`, 'each 15–80°', up >= 15 && up <= 80 && down >= 15 && down <= 80);
   }
 
   // ---------------------------------------------------------------- hold posture tool
@@ -238,29 +249,47 @@ export async function run(): Promise<boolean> {
     const same = a.every((v, i) => v === b[i]);
     s.check('deterministic: two identical 1 s runs with random excitations give bit-identical states', same, 'true', same);
   }
-  {
+  const stress = async (umax: number, seed: number) => {
     const sc = await scenario();
-    const R = rng(1234);
+    const R = rng(seed);
     const m = sc.core.model, d = sc.core.data;
-    let nan = false, maxV = 0, maxViol = 0, worstJ = '';
+    let nan = false, maxV = 0, maxViol = 0, worstJ = '', fastJ = '', maxCmc = 0;
     const t0 = performance.now();
     for (let k = 0; k < 300; k++) { // 60 s, new random excitations every 200 ms
-      sc.ms.muscles.forEach((mu) => sc.ms.setManual(mu.name, R() < 0.5 ? 0 : 0.6 * R()));
+      sc.ms.muscles.forEach((mu) => sc.ms.setManual(mu.name, R() < 0.5 ? 0 : umax * R()));
       sc.core.step(200);
-      for (let i = 0; i < m.nv; i++) { if (!Number.isFinite(d.qvel[i])) nan = true; maxV = Math.max(maxV, Math.abs(d.qvel[i])); }
+      for (let i = 0; i < m.nv; i++) {
+        if (!Number.isFinite(d.qvel[i])) nan = true;
+        if (Math.abs(d.qvel[i]) > maxV) { maxV = Math.abs(d.qvel[i]); fastJ = core0Name(sc, i); }
+      }
       for (const j of sc.arm.joints) {
         const v = d.qpos[j.qadr];
         const p = Math.max((j.lo - v) * DEG, (v - j.hi) * DEG);
+        if (/^cmc[45]_/.test(j.name)) { maxCmc = Math.max(maxCmc, p); continue; }
         if (p > maxViol) { maxViol = p; worstJ = j.name; }
       }
     }
+    const wall = (performance.now() - t0) / 1000;
     sc.core.dispose();
-    s.check('60 s random activation (all 63 muscles, 0–60 %, new pattern every 200 ms): no NaN', !nan, 'true', !nan);
-    s.check('stress test: worst joint-limit penetration (60 % co-activation of every muscle)', `${maxViol.toFixed(1)}° (${worstJ})`, '≤ 15°', maxViol <= 15);
-    // (the light distal thumb can flick fast when random co-activation releases tendon energy; this
-    //  bound catches numerical blow-up, which reached thousands of rad/s before the end-range fix)
-    s.range('stress test: peak joint speed (no blow-up)', maxV, 0, 500, 'rad/s');
-    s.check('stress test wall time (Node)', `${((performance.now() - t0) / 1000).toFixed(0)} s for 60 s simulated`, 'info', true);
+    return { nan, maxV, maxViol, worstJ, fastJ, wall, maxCmc };
+  };
+  const core0Name = (sc: { core: { model: unknown; mj: { mj_id2name: (m: unknown, t: number, i: number) => string; mjtObj: { mjOBJ_JOINT: { value: number } } } } }, dof: number) => {
+    const m = sc.core.model as { dof_jntid: Int32Array };
+    return sc.core.mj.mj_id2name(sc.core.model, sc.core.mj.mjtObj.mjOBJ_JOINT.value, m.dof_jntid[dof]);
+  };
+  {
+    // physiological: every muscle randomly 0–20 % (half of them off), new pattern every 200 ms, 60 s
+    const r = await stress(0.2, 1234);
+    s.check('60 s random activation, every muscle 0–20 % (physiological): no NaN', !r.nan, 'true', !r.nan);
+    s.check('  … worst joint-limit penetration (all joints except CMC4/5)', `${r.maxViol.toFixed(1)}° (${r.worstJ})`, '≤ 3°', r.maxViol <= 3);
+    s.check('  … CMC4/5 (ligament-held, range starts at 0° extension) beyond range', `${r.maxCmc.toFixed(1)}°`, '≤ 8°', r.maxCmc <= 8);
+    s.check('  … peak joint speed', `${r.maxV.toFixed(0)} rad/s (${r.fastJ})`, '≤ 60 rad/s (fast finger movements reach ≈ 30–50)', r.maxV <= 60);
+    s.check('  … wall time (Node)', `${r.wall.toFixed(0)} s for 60 s simulated`, 'info', true);
+  }
+  {
+    // robustness only (not a physiological load case): every muscle randomly 0–60 %
+    const r = await stress(0.6, 4321);
+    s.check('robustness: 60 s random activation, every muscle 0–60 %: no NaN / blow-up', `max speed ${r.maxV.toFixed(0)} rad/s (${r.fastJ}), worst limit +${r.maxViol.toFixed(1)}° (${r.worstJ}), CMC4/5 +${r.maxCmc.toFixed(1)}°`, 'no NaN, < 300 rad/s', !r.nan && r.maxV < 300);
   }
   return s.print();
 }

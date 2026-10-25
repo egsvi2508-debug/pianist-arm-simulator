@@ -55,6 +55,8 @@ export class MuscleSystem {
   juncturae = [0, 0];
   private junc: { k: number; four: number; jk: { q: number; dof: number; rest: number }[]; j4: { q: number; dof: number; rest: number }[] }[] = [];
   enabled = true;
+  /** intrinsic muscles joining the lateral bands: muscle index → DIP dof and terminal-tendon lever (m) */
+  private lateralBand = new Map<number, { dip: number; r: number }>();
   /** extensor-hood muscles: muscle index → digit dofs */
   private hood = new Map<number, { mcpQ: number; pip: number; dip: number; pipQ: number; dipQ: number }>();
   /** effective musculotendon length used by each compliant muscle's fibre (m) */
@@ -89,6 +91,12 @@ export class MuscleSystem {
     this.effLength = new Float64Array(n);
     const jq = (nm: string) => m.jnt_qposadr[core.id('joint', nm)], jd = (nm: string) => m.jnt_dofadr[core.id('joint', nm)];
     const pipN = (dg: number) => (dg === 4 ? 'pm4_flexion' : `pm${dg}_flexion_r`), dipN = (dg: number) => (dg === 3 ? 'md3_flexion' : `md${dg}_flexion_r`);
+    const H0 = SIM.muscles.extensorHood.v;
+    const digitScale: Record<number, number> = { 2: 1, 3: 1.05, 4: 0.95, 5: 0.85 };
+    this.muscles.forEach((mu, i) => {
+      const lb = /^(?:LU_RB|RI|UI_UB)([2-5])$/.exec(mu.name);
+      if (lb) { const dg = Number(lb[1]); this.lateralBand.set(i, { dip: jd(dipN(dg)), r: H0.lateralBandShare * H0.terminalMomentArm * digitScale[dg] }); }
+    });
     this.muscles.forEach((mu, i) => {
       const mm = /^(?:EDC([2-5])|(EIP)|(EDM))$/.exec(mu.name);
       if (!mm || mu.kind !== 'compliant') return;
@@ -136,6 +144,9 @@ export class MuscleSystem {
       cols.push(c);
       vals.push(am[k] * (h && c === h.pip ? cp : h && c === h.dip ? cd : 1));
     }
+    // intrinsic tension carried by the lateral bands to the terminal tendon: DIP extension
+    const lb = this.lateralBand.get(i);
+    if (lb) { const c = cols.indexOf(lb.dip); if (c >= 0) vals[c] += lb.r; else { cols.push(lb.dip); vals.push(lb.r); } }
     return { cols, vals };
   }
 
@@ -143,7 +154,10 @@ export class MuscleSystem {
   updateEffLength() {
     const { data: d } = this.core;
     const H = SIM.muscles.extensorHood.v;
-    const tl = d.ten_length, qpos = d.qpos, ci = d.moment_colind, am = d.actuator_moment, ra = d.moment_rowadr, rn = d.moment_rownnz;
+    const tl = d.ten_length, tv = d.ten_velocity, qpos = d.qpos, ci = d.moment_colind, am = d.actuator_moment, ra = d.moment_rowadr, rn = d.moment_rownnz;
+    // (lengths as computed by MuJoCo; extrapolating them by the tendon velocity was tried and is
+    //  violently unstable under strong random co-activation)
+    void tv;
     this.muscles.forEach((mu, i) => {
       let L = tl[mu.tendon];
       const h = this.hood.get(i);
@@ -164,6 +178,17 @@ export class MuscleSystem {
   equilibrate() {
     this.updateEffLength();
     this.muscles.forEach((mu, i) => { if (mu.hill) mu.hill.equilibrate(this.effLength[i]); });
+  }
+
+  /** Manual (voluntary) excitation of muscle i after the shared FDP belly spread. */
+  manualEffective(i: number): number {
+    const nm = this.muscles[i].name;
+    if (nm === 'FDP3' || nm === 'FDP4' || nm === 'FDP5') {
+      const c = SIM.muscles.fdpCommonBelly.v;
+      const others = ['FDP3', 'FDP4', 'FDP5'].filter((x) => x !== nm).map((x) => { const k = this.muscles.findIndex((mu) => mu.name === x); return k >= 0 ? this.manual[k] : 0; });
+      return Math.min(1, Math.max(this.manual[i], c * Math.max(...others)));
+    }
+    return Math.min(1, Math.max(0, this.manual[i]));
   }
 
   setManual(name: string, u: number) { const i = this.muscles.findIndex((m) => m.name === name); if (i >= 0) this.manual[i] = u; }
@@ -204,6 +229,14 @@ export class MuscleSystem {
       ctrl[mu.act] = 0;
       const row = this.momentRow(i);
       row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * F; this.armDofs.push(c); });
+    }
+    // lateral bands: share of each intrinsic muscle's tension extends the DIP via the terminal tendon
+    if (this.enabled) {
+      const af = data.actuator_force;
+      for (const [i, lb] of this.lateralBand) {
+        const F = Math.max(0, -af[this.muscles[i].act]);
+        if (F > 0) { qfrc[lb.dip] -= lb.r * F; this.armDofs.push(lb.dip); }
+      }
     }
     // end-range passive moment of the finger joints: rises exponentially over the last few degrees
     // (MuJoCo's soft joint limits scale with the tiny finger inertia and alone let strong muscles

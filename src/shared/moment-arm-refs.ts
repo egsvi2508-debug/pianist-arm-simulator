@@ -43,6 +43,27 @@ export function fingerRefs(): MomentArmRef[] {
   return out;
 }
 
+/**
+ * Wrist — independent of any calibration in this model. Measured moment arms with the forearm
+ * mid-prone and the wrist neutral, by tendon excursion (TE) and by MRI centrelines, in the same
+ * specimens (PMC5793998, "Wrist tendon moment arms: quantification by imaging and experimental
+ * techniques"). Band = union of TE mean ± 2 SD and MRI mean ± 2 SD. + = flexion / RADIAL deviation in
+ * this model (the paper's RUD axis is + ulnar, so its signs are flipped here).
+ */
+const WRIST = 'PMC5793998 (TE and MRI, mean ± 2 SD), forearm mid-prone';
+const band = (te: [number, number], mri: [number, number], flip = 1): [number, number] => {
+  const lo = Math.min(te[0] - 2 * te[1], mri[0] - 2 * mri[1]), hi = Math.max(te[0] + 2 * te[1], mri[0] + 2 * mri[1]);
+  return flip > 0 ? [lo, hi] : [-hi, -lo];
+};
+export const WRIST_REFS: MomentArmRef[] = ([
+  ['FCR', 'flexion_r', band([12.2, 2.1], [16.2, 1.5])], ['FCU', 'flexion_r', band([11.3, 2.1], [14.8, 4.3])],
+  ['ECRL', 'flexion_r', band([-6.6, 3.0], [-4.8, 1.3])], ['ECRB', 'flexion_r', band([-10.8, 2.8], [-9.2, 1.6])],
+  ['ECU', 'flexion_r', band([-4.0, 0.9], [-10.2, 3.2])], ['APL', 'flexion_r', band([6.8, 1.9], [10.7, 4.0])],
+  ['FCR', 'deviation_r', band([-10.2, 2.5], [-8.6, 4.0], -1)], ['FCU', 'deviation_r', band([11.7, 4.2], [19.8, 6.6], -1)],
+  ['ECRL', 'deviation_r', band([-17.2, 3.6], [-16.7, 2.4], -1)], ['ECRB', 'deviation_r', band([-10.0, 2.2], [-11.1, 2.6], -1)],
+  ['ECU', 'deviation_r', band([23.7, 3.3], [23.0, 3.1], -1)], ['APL', 'deviation_r', band([-23.6, 2.5], [-19.7, 3.9], -1)],
+] as [string, string, [number, number]][]).map(([muscle, joint, [lo, hi]]) => ({ muscle, joint, lo, hi, src: WRIST }));
+
 export const ELBOW_REFS: MomentArmRef[] = [
   { muscle: 'BRD', joint: 'elbow_flexion_r', lo: 50, hi: 85, src: MURRAY },
   { muscle: 'BIClong', joint: 'elbow_flexion_r', lo: 30, hi: 52, src: MURRAY },

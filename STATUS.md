@@ -5,7 +5,7 @@
 | 0 Spikes | done | n/a |
 | 1 Piano | done (mechanics pass; visuals carried into Phase 5) | Piano technician — mechanics: 7 → 7 → 7.5 → **8.0**; visual: 6.5 → 6 → 5.5 → 6.5. Art director — 4.5 → 5.5 → 5.5 → **6.0** |
 | 2 Skeleton | done | Anatomist/biomechanist: 7 → 7.5 → **8.0** |
-| 3 Muscles | in progress (49/56 checks pass; see Phase 3 notes) | |
+| 3 Muscles | review round 2 | Anatomist: 6.5 → … |
 | 4 Playing | not started | |
 | 5 Visuals | not started | |
 | 6 Polish | not started | |
@@ -53,11 +53,42 @@ Official MuJoCo WASM (`@mujoco/mujoco` 3.17.0) works in browser and Node; headle
 
 **Known issues:** a disc artifact baked into the vendored rib-cage mesh is visible in front views.
 
-## Phase 3 — Muscles (in progress)
-**Done:** 63 muscles (24 Hill models with elastic tendons, 39 native MuJoCo); extensor hood (force-distribution model); juncturae springs; shared FDP belly; hold-posture optimiser (rms 4.8°, proximal joints < 2.5°, worst finger 17°); relaxed-hand cascade and tenodesis; moment-arm report `npm run moment-arms` → docs/moment-arms.svg/.csv (43 of 58 within An 1983 / Murray 1995); muscle panel (sliders, readouts, presets, hold release); spindle-shaped muscle rendering with an activation glow; tests/phase3-muscles.test.ts (49/56 pass).
+## Phase 3 — Muscles
+**Works (`npm test`, `shots/phase3/test-output.txt`):**
+- 63 muscle–tendon units on the MyoArm (MoBL-ARMS + MyoHand) paths, with MuJoCo wrapping surfaces.
+  - **24 Hill models with an elastic tendon** (src/physics/hill.ts — Thelen 2003 curves, Millard 2013 damped equilibrium, fibre length integrated implicitly): ECRL ECRB ECU FCR FCU PL, FDS2–5, FDP2–5, EDC2–5, EDM, EIP, EPL, EPB, FPL, APL. Their force is applied along the same wrapped MuJoCo tendon path.
+  - **39 MuJoCo Hill muscles with a RIGID tendon** (MyoArm parameters): shoulder (deltoid ×3, rotator cuff, pectoralis ×3, latissimus ×3, teres major, coracobrachialis), elbow and forearm (biceps ×2, brachialis, brachioradialis, triceps ×3, anconeus, supinator, pronator teres and quadratus), hand intrinsics (lumbricals, radial/ulnar interossei ×4, opponens pollicis). Plainly: the brief asked for elastic tendons, and these 39 do not have them; their tendons are short relative to the fibres, except the biceps.
+  - **Missing (simplified away)**: scapular stabilisers (trapezius, serratus anterior, rhomboids, levator scapulae — the girdle follows the humerus kinematically, so a raised shoulder is held by the posture tool, not by muscle); thenar APB, FPB, adductor pollicis; hypothenar ADM, FDM, ODM; palmar interossei as separate units (MyoHand's radial/ulnar interossei combine dorsal and palmar actions); EDC to the little finger is EDC5 plus EDM.
+- **Extensor hood (SIMPLIFIED)**: the long extensors act on the MCP and wrist through their full path. Only a fraction of their tension reaches the PIP (central slip) and the DIP (lateral bands → terminal tendon), and that fraction grows with MCP flexion. Lumbrical and interosseous tension also reaches the DIP through the lateral bands (half of it, over the 2.2 mm terminal-tendon lever, An 1983). The coefficients are estimates (config `extensorHood`). There is no separate Winslow-rhombus network, and the lumbrical origin is on bone, not on the FDP tendon.
+- **Juncturae tendinum** are springs between the finger-joint excursions of EDC3–EDC4 and EDC5–EDC4, slack in the relaxed hand. Lifting finger 4 alone drags fingers 3 and 5 (test).
+- **Shared FDP belly** (fingers 3–5): voluntary excitation of one slip excites the others at 40 %.
+- **Hold-posture tool** (src/physics/posture.ts), a static optimiser at 200 Hz:
+  - inverse dynamics plus joint impedance with slow integral action;
+  - a bounded least-squares problem over all muscle excitations, solved by projected Gauss–Seidel;
+  - manually excited muscles are compensated feed-forward;
+  - joints moved by a manually excited muscle are released, and the tool adds no net torque there.
+  - It tracks the target angles it is given and never plays.
+- **Moment arms vs literature** (`npm run moment-arms` → docs/moment-arms.png/.csv):
+  - Wrist: 12/12 within an independent dataset (PMC5793998, tendon excursion and MRI, mean ± 2 SD).
+  - Elbow: 5/6 within Murray 1995 (brachioradialis peak 91 mm vs 50–85 mm).
+  - Fingers: 38/52 within An 1983 ± 35 %. Not independent: FDP at the PIP, lumbricals at the MCP and EDC at the DIP were calibrated toward An 1983.
+- **Relaxed hand**, forearm and wrist neutral, muscles off: MCP 44° / PIP 50° / DIP 28°. **Tenodesis**: wrist extension curls the fingers, wrist flexion opens them.
+- **Functional tests**:
+  - Static actions of every key muscle, from the simulated paths.
+  - Dynamic: biceps flexes the elbow and supinates; brachialis flexes without rotating; EDC alone produces the "EDC claw"; EDC + light FDP gives the claw; lumbrical + interosseous give intrinsic plus; juncturae enslaving; shared FDP belly.
+- **Stability**:
+  - 60 s of random physiological activation (0–20 %): no NaN, joint limits held, bounded speeds (see test output).
+  - A 0–60 % robustness run checks for blow-up only.
+  - Determinism: identical runs are bit-identical.
 
-**Open (resume here):**
-1. Hand-excited extensor tests fail (EDC3 → finger flexes instead of lifting; claw test). The hood forces go through `qfrc_applied` in MuscleSystem.apply. The piano only writes key dofs, so check that the hood force survives, that the excitation reaches the hill model (holdGain feedback with u), and the sign of `momentRow`.
-2. 60 s stress test: limits violated by up to 147° and 419 rad/s. Find the joint (print the worst one) and check the stability of the hood qfrc and juncturae under random activation.
-3. Brachialis test: release only the elbow (forearm rotation swings freely under gravity when released).
-4. Then: anatomist review rounds, commit, Phases 4–6, README, clean reinstall.
+**Known deviations / approximations:**
+- **Forearm rotation (MoBL):** the biceps' supination moment arm is largest near neutral (−17 mm) and falls to zero by about 70° of pronation, reversing beyond. Haugstvedt et al. 2001 found it largest at about 20° of pronation. Pronator teres also fades beyond about 65° of pronation. The pianist sits at about 72° of pronation, where these muscles are weak in the model.
+- **Interossei and lumbricals:** MCP flexion moment arms 1–3 mm too small for the ulnar interossei (UI_UB); the little-finger lumbrical's routing could not be corrected.
+- **Hold accuracy:** finger joints reach within about 10–20° of target, while proximal joints are within 2°. The finger feedback stiffness (0.08 N·m/rad) is below the measured 0.2–0.6 because the loop through 10–40 ms muscle activation is unstable above about 0.2 N·m/rad. The optimiser's cost is effort (Σa²) with no explicit co-contraction term.
+- **Joint end ranges:** finger end-range moments and stiff end stops are explicit forces, and the finger/thumb armature is 4 µkg·m².
+- **Energy consistency:** the extensor hood's state-dependent moment-arm scaling is not energy-conserving (not checked).
+
+**Performance:** measured on this laptop (Intel UHD 620, 4 cores) while other heavy processes were running.
+- **Physics (Node):** about 1.3–1.4 ms per simulated ms, including all 63 muscles and the 200 Hz optimiser.
+- **Physics (Chrome, rendering at the same time):** 3–5 ms per simulated ms, because CPU and GPU share one power budget. On this machine the simulation runs in slow motion (about 20–30 % of real time). It stays smooth: frames are time-budgeted, and the muscles are shaped on the GPU.
+- **To reach real time:** a 2 ms timestep (the arm alone is fine, but 7/57 piano checks then fail) or a faster machine. See Phase 6.

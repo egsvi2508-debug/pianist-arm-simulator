@@ -51,7 +51,7 @@ export class MuscleView {
   private rest = new THREE.Color(0x7d2a22);
   private hot = new THREE.Color(0xff5a2e);
   private hiCol = new THREE.Color(0xffd34d);
-  private tendonCol = new THREE.Color(0xf2efe6);
+  private tendonCol = new THREE.Color(0xcfc6b2);
 
   constructor(public meta: MuscleMeta[]) {
     const base = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true);
@@ -138,7 +138,7 @@ export class MuscleView {
       const a = Math.min(1, act[m] ?? 0);
       const isHi = this.highlight === m;
       const rb = this.radius[m] * (1 + 0.2 * a);
-      const rt = Math.max(0.0007, this.radius[m] * 0.22);
+      const rt = Math.max(0.0005, this.radius[m] * 0.14);
       const w = Math.min(1, a * 1.5);
       const cr = isHi ? this.hiCol.r : this.rest.r + (this.hot.r - this.rest.r) * w;
       const cg = isHi ? this.hiCol.g : this.rest.g + (this.hot.g - this.rest.g) * w;

@@ -5,6 +5,7 @@ const suites: [string, () => Promise<{ run: () => Promise<boolean> }>][] = [
   ['phase1', () => import('./phase1-piano.test')],
   ['phase2', () => import('./phase2-skeleton.test')],
   ['phase3', () => import('./phase3-muscles.test')],
+  ['phase4', () => import('./phase4-playing.test')],
 ];
 execSync('npx tsx tools/build-model.ts', { stdio: 'inherit' });
 let ok = true;

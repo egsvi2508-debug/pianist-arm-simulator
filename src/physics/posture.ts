@@ -16,7 +16,7 @@ import type { MuscleSystem } from './muscles';
 import { SIM } from '../../config/sim.config';
 
 /** Projected Gauss–Seidel for the box QP (kept small and monomorphic so the JIT optimises it). */
-function pgs(rowIdx: Int32Array[], rowVal: Float64Array[], diag: Float64Array, f: Float64Array, a: Float64Array, iters: number) {
+function pgs(rowIdx: Int32Array[], rowVal: Float64Array[], diag: Float64Array, f: Float64Array, a: Float64Array, iters: number, cap: Float64Array) {
   const N = f.length;
   for (let it = 0; it < iters; it++) {
     for (let i = 0; i < N; i++) {
@@ -24,7 +24,7 @@ function pgs(rowIdx: Int32Array[], rowVal: Float64Array[], diag: Float64Array, f
       const ix = rowIdx[i], vx = rowVal[i], n = ix.length;
       for (let q = 0; q < n; q++) s -= vx[q] * a[ix[q]];
       const v = s / diag[i];
-      a[i] = v < 1e-9 ? 0 : v > 1 ? 1 : v; // (flushing tiny values avoids slow denormals)
+      a[i] = v < 1e-9 ? 0 : v > cap[i] ? cap[i] : v; // (flushing tiny values avoids slow denormals)
     }
   }
 }
@@ -46,6 +46,8 @@ export class HoldPosture {
   lambda = 2e-3;
   debugDofs: RegExp | null = null;
   pgsIters = 40;
+  /** per-group multipliers of the holding stiffness (a player 'sets' wrist and forearm before a stroke) */
+  stiffen: Record<string, number> = {};
 
   constructor(public core: SimCore, public arm: Arm, public muscles: MuscleSystem) {
     const m = core.model, mj = core.mj;
@@ -172,7 +174,7 @@ export class HoldPosture {
       const tgt = this.target[pose.name];
       if (tgt === undefined || /^cmc[45]_/.test(pose.name) || this.released.has(pose.name)) continue;
       const dof = this.dofs[n];
-      const k = K[pose.group] ?? 1;
+      const k = (K[pose.group] ?? 1) * (this.stiffen[pose.group] ?? 1);
       const e = tgt - qpos[P.dofQ[n]];
       // slow integral action removes the steady-state error left by model mismatch (anti-windup clamp)
       const ki = k * kiRate, lim = 0.5 * k; // ≤ the torque of 0.5 rad error
@@ -229,6 +231,10 @@ export class HoldPosture {
       if (mu.kind === 'native') { g[i] = f1[mu.act] - f0[mu.act]; b[i] = f0[mu.act]; }
       else { g[i] = -mu.hill!.activeGain(); b[i] = -mu.hill!.passiveForce(); }
     }
+    // manually excited (voluntary) muscle force is known: the tool compensates it feed-forward
+    // instead of waiting for the posture error it causes; its own share is capped at 1 − manual
+    const cap = new Float64Array(N);
+    for (let i = 0; i < N; i++) { const um = muscles.manualEffective(i); b[i] += g[i] * um; cap[i] = 1 - um; }
     // juncturae band forces act on the EDC tendons like passive forces
     const [e3, e5, e4] = P.edc;
     if (e3 >= 0 && e4 >= 0) { b[e3] -= muscles.juncturae[0]; b[e4] += muscles.juncturae[0]; }
@@ -303,7 +309,7 @@ export class HoldPosture {
     }
     // projected Gauss–Seidel, warm-started from the previous solution
     const a = Float64Array.from(muscles.hold);
-    pgs(rowIdx, rowVal, diag, f, a, this.pgsIters);
+    pgs(rowIdx, rowVal, diag, f, a, this.pgsIters, cap);
     muscles.hold.set(a);
     // elastic-tendon muscles track the force the solution asks for (activation/tendon lag feedback)
     for (let i = 0; i < N; i++) muscles.holdGain[i] = muscles.muscles[i].kind === 'compliant' ? -g[i] : NaN;

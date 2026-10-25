@@ -76,22 +76,30 @@ export class HillMuscle {
     const tau = uu > this.a ? M.activationTime.v * (0.5 + 1.5 * this.a) : M.deactivationTime.v / (0.5 + 1.5 * this.a);
     this.a += ((uu - this.a) / tau) * dt;
     this.a = Math.min(1, Math.max(0.005, this.a));
-    // tendon force from the current fibre length
-    const al = this.pennation(this.lM), ca = Math.cos(al);
-    const lT = L - this.lM * ca;
-    const FtN = fT((lT - p.Ls) / p.Ls);
-    // damped equilibrium: a·fL·fV(ṽ) + fPE + β·ṽ = F̃_T / cos α, solved for ṽ (monotonic in ṽ)
-    const l = this.lM / p.L0;
-    const A = this.a * fL(l), P = fPE(l), target = FtN / ca, beta = M.fiberDamping.v;
+    // Fibre velocity by BACKWARD Euler: find ṽ such that, at the end-of-step fibre length
+    // l(ṽ) = lM + ṽ·v_max·L0·dt, the fibre force a·fL·fV(ṽ) + fPE + β·ṽ balances the tendon force at
+    // that length. With an inactive fibre the explicit update has a time constant (β·F0/(v_max·L0)) /
+    // k_tendon ≈ 1 ms ≈ dt and rings; the implicit one is unconditionally stable. g(ṽ) is monotonic
+    // (longer fibre: more fibre force, less tendon force), so bisection is exact.
+    const vScale = M.maxShorteningVelocity.v * p.L0, beta = M.fiberDamping.v, a = this.a;
+    const lMin = 0.3 * p.L0, lMax = 2.0 * p.L0;
+    const g = (v: number) => {
+      const lm = Math.min(lMax, Math.max(lMin, this.lM + v * vScale * dt));
+      const ca = Math.cos(this.pennation(lm));
+      const ftn = fT((L - lm * ca - p.Ls) / p.Ls);
+      const l = lm / p.L0;
+      return a * fL(l) * fV(v) + fPE(l) + beta * v - ftn / ca;
+    };
     let lo = -1.5, hi = 1.5;
-    for (let i = 0; i < 26; i++) { // 3·2⁻²⁶ ≈ 4e-8 in normalised fibre velocity
+    for (let i = 0; i < 30; i++) {
       const v = 0.5 * (lo + hi);
-      if (A * fV(v) + P + beta * v < target) lo = v; else hi = v;
+      if (g(v) < 0) lo = v; else hi = v;
     }
     const vt = 0.5 * (lo + hi);
-    this.vM = vt * M.maxShorteningVelocity.v * p.L0;
-    this.lM = Math.min(2.0 * p.L0, Math.max(0.3 * p.L0, this.lM + this.vM * dt));
-    this.F = FtN * p.F0;
+    this.vM = vt * vScale;
+    this.lM = Math.min(lMax, Math.max(lMin, this.lM + this.vM * dt));
+    // tendon force consistent with the new fibre length
+    this.F = p.F0 * fT((L - this.lM * Math.cos(this.pennation(this.lM)) - p.Ls) / p.Ls);
     return this.F;
   }
 

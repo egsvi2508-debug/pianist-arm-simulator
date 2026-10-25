@@ -74,16 +74,31 @@ export class Arm {
   girdle = { shrug: 0, protraction: 0 };
 
   /** Enables/disables all pose servos (position actuators): kp and kv are zeroed when off. */
+  /** multiplier of every servo's stiffness (the technique presets stiffen the posture) */
+  servoGainScale = 1;
+
   setServos(on: boolean) {
     const m = this.core.model;
     this.joints.forEach((j, i) => {
       if (j.servo < 0) return;
-      const kp = on ? this.servoKp[i] : 0;
+      const kp = on ? this.servoKp[i] * this.servoGainScale : 0;
       m.actuator_gainprm[10 * j.servo] = kp;
       m.actuator_biasprm[10 * j.servo + 1] = -kp;
       m.actuator_biasprm[10 * j.servo + 2] = on ? -kp * 0.06 : 0;
     });
     this.servosOn = on;
+  }
+
+  /** Turns the servos of the named joints on or off (others unchanged). */
+  setServoFor(names: Iterable<string>, on: boolean) {
+    const m = this.core.model, set = new Set(names);
+    this.joints.forEach((j, i) => {
+      if (j.servo < 0 || !set.has(j.name)) return;
+      const kp = on ? this.servoKp[i] * this.servoGainScale : 0;
+      m.actuator_gainprm[10 * j.servo] = kp;
+      m.actuator_biasprm[10 * j.servo + 1] = -kp;
+      m.actuator_biasprm[10 * j.servo + 2] = on ? -kp * 0.06 : 0;
+    });
   }
 
   setTarget(name: string, value: number) {
