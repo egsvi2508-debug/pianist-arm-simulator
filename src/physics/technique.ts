@@ -33,7 +33,7 @@ export type PresetName = 'armDrop' | 'fingerStrike' | 'rotation' | 'fiveFinger';
 export const PRESET_INFO: Record<PresetName, { label: string; text: string }> = {
   armDrop: { label: 'Arm-weight drop (finger 3 on E4)', text: 'Finger 3 reaches lowest (3 mm above E4) and is made firm by co-contraction, the others curled away; then the elbow flexors let go and the weight of forearm and hand falls through the finger into the key. Re-engages after 0.8 s.' },
   fingerStrike: { label: 'Finger-only strike (finger 3 on E4)', text: 'Hand 1 cm above the keys, the other fingers curled away; finger 3 is raised to a planned shape, then struck from the knuckle by a short burst of lumbrical, interossei and the superficial/deep flexors; the key is held with light tone and released.' },
-  rotation: { label: 'Forearm rotation (thumb C4 → little finger G4)', text: 'Forearm at ≈ 57° pronation, the middle fingers curled away; forearm rotation is freed, a pronator burst (pronator teres + quadratus) rolls the hand onto the thumb, then a supinator burst (supinator + biceps) rolls it onto the little finger. Thumb and little finger are kept firm.' },
+  rotation: { label: 'Forearm rotation (thumb on C4, soft then loud)', text: 'Forearm at ≈ 57° pronation, the fingers curled away. Forearm rotation is freed and a pronator burst (pronator teres + quadratus) rolls the hand onto the thumb; then a stronger burst gives a louder note — the speed of the roll sets the loudness. The rotation axis runs from the radial head to the ulnar head, near the little-finger side: pronation drops the thumb by several cm, the little finger hardly moves.' },
   fiveFinger: { label: 'Five fingers C–D–E–F–G', text: 'Hand 1 cm above C–G; the waiting fingers are curled out of the way. Slowly (a note every 1.3 s), each finger in turn is prepared (raised to a planned shape), struck from the knuckle by a short burst (thumb: from the CMC), stopped on the key bed and curled back. The hand shifts slightly between notes, as a player’s does.' },
 };
 
@@ -53,15 +53,17 @@ interface Step {
 }
 /** hand placement for the IK posture: fingertip depths into the keys, knuckle position, pronation */
 interface IkOpts { yTips?: number[]; knuckleY?: number; knuckleZ?: number; proSup?: number; level?: boolean; /** lateral aim of each resting fingertip (m) */ tipDx?: number[] }
-interface Preset { keys: string[]; lift: number; duration: number; steps: Step[]; shape?: Record<string, number>; ik?: IkOpts }
+interface Preset { keys: string[]; lift: number; duration: number; steps: Step[]; shape?: Record<string, number>; ik?: IkOpts; /** servo stiffness multipliers per joint group (default: the preset stiffening) */ servoGroups?: Record<string, number> }
 
 // hand placements found by searching where the knuckle stroke of each finger can land on its key
 // centre in front of the black keys (spike/planfeas.ts)
 const IK_A: IkOpts = { yTips: [0.03, 0.035, 0.02, 0.045, 0.03], knuckleY: -0.04, knuckleZ: 0.04, level: true };
 const IK_B: IkOpts = { yTips: [0.025, 0.035, 0.02, 0.045, 0.045], knuckleY: -0.04, knuckleZ: 0.04, level: true };
 const IK_RING: IkOpts = { yTips: [0.025, 0.04, 0.045, 0.045, 0.04], knuckleY: -0.03, knuckleZ: 0.048, proSup: 1.45, level: true };
+// (the index's resting tip is aimed 11.5 mm toward the bass: its knuckle stroke sweeps toward the
+//  treble and lands right of the plan — chosen by simulating the preset)
 const IK_INDEX: IkOpts = { yTips: [0.025, 0.04, 0.045, 0.045, 0.04], knuckleY: -0.045, knuckleZ: 0.048, level: true };
-const IK_FOR_DIGIT: Record<number, IkOpts> = { 1: IK_A, 2: { ...IK_B, tipDx: [0, -0.01, 0, 0, 0] }, 3: IK_B, 4: IK_RING, 5: IK_B };
+const IK_FOR_DIGIT: Record<number, IkOpts> = { 1: IK_A, 2: { ...IK_B, tipDx: [0, -0.0115, 0, 0, 0] }, 3: IK_B, 4: IK_RING, 5: IK_B };
 void IK_INDEX;
 
 const fingerJ = (dg: number) => [`mcp${dg}_flexion_r`, `mcp${dg}_abduction_r`, dg === 4 ? 'pm4_flexion' : `pm${dg}_flexion_r`, dg === 3 ? 'md3_flexion' : `md${dg}_flexion_r`];
@@ -84,7 +86,11 @@ const burst = (dg: number): Record<string, number> => {
   return { [`FDS${dg}`]: 0.12 * g, [`FDP${dg}`]: 0.1 * g, [`LU_RB${dg}`]: 0.25 * g, [`RI${dg}`]: 0.12 * g, [`UI_UB${dg}`]: 0.12 * g };
 };
 /** light tone that keeps the key down without dragging the fingertip along it */
-const tone = (dg: number): Record<string, number> => dg === 1 ? { FPL: 0.03, EPB: 0.03 } : { [`FDS${dg}`]: 0.02, [`FDP${dg}`]: 0.02, [`LU_RB${dg}`]: 0.04, [`RI${dg}`]: 0.02, [`UI_UB${dg}`]: 0.02 };
+const tone = (dg: number): Record<string, number> => {
+  if (dg === 1) return { FPL: 0.03, EPB: 0.03 };
+  const g = dg === 4 ? 1.5 : 1;
+  return { [`FDS${dg}`]: 0.02 * g, [`FDP${dg}`]: 0.02 * g, [`LU_RB${dg}`]: 0.04 * g, [`RI${dg}`]: 0.02 * g, [`UI_UB${dg}`]: 0.02 * g };
+};
 const zero = (r: Record<string, number>) => Object.fromEntries(Object.keys(r).map((k) => [k, 0]));
 const merge = (...r: Record<string, number>[]) => Object.assign({}, ...r);
 
@@ -97,11 +103,13 @@ function build(name: PresetName): Preset {
       // and hand falls through finger 3 (the hand drops almost vertically about the elbow; freeing
       // the shoulder as well swings the hand sideways off the key).
       return {
-        keys: C_G, lift: 0.025, duration: 1.9,
+        keys: C_G, lift: 0.025, duration: 1.9, servoGroups: { wrist: 1 }, // the wrist yields on landing (absorbs the impact), the finger stays firm
         shape: merge(lifted(1), lifted(2), lifted(4), lifted(5), { pm3_flexion_r: -0.35, md3_flexion: -0.23, mcp3_flexion_r: 0.1 }),
         steps: [
           { t: 0, excite: firmFinger(3, 0.15), ramp: 0.15 },
           { t: 0.45, release: ['elbow_flexion_r'] },
+          // the arm is caught on the key just after landing (no bounce)
+          { t: 0.53, release: [] },
           { t: 1.25, clear: true, release: [], posture: 'base', glide: 0.3 },
         ],
       };
@@ -119,22 +127,26 @@ function build(name: PresetName): Preset {
         ],
       };
     case 'rotation': {
-      const firm = merge(firmFinger(5, 0.12), { FPL: 0.1, EPL: 0.06, OP: 0.1 });
+      // forearm rotation about its axis (radial head → ulnar head, i.e. near the little-finger side):
+      // pronation drops the thumb by several cm per 20°, the little finger barely moves (so a
+      // "rotation onto the 5th finger" needs the arm as well — not shown). Two pronation strokes
+      // onto the thumb, a soft one and a stronger one; between them supination lifts the thumb back.
+      const firm = { FPL: 0.1, EPL: 0.06, OP: 0.1 };
       return {
-        // forearm less pronated (≈ 57°) than at rest: the pronators of this MoBL-derived forearm lose
-        // their moment arm toward full pronation (see STATUS.md)
-        keys: C_G, lift: 0.012, duration: 1.6, shape: merge(lifted(2), lifted(3), lifted(4)), ik: { proSup: 1.0 },
+        keys: C_G, lift: 0.012, duration: 1.8, ik: { proSup: 1.0, tipDx: [-0.013, 0, 0, 0, 0] },
+        shape: merge(lifted(2), lifted(3), lifted(4), lifted(5)),
         steps: [
           { t: 0, excite: firm, ramp: 0.15 },
           { t: 0.2, release: ['pro_sup_r'] },
-          { t: 0.3, excite: { PT: 0.6, PQ: 0.7 } },
-          { t: 0.38, excite: { PT: 0.04, PQ: 0.04 } },
-          { t: 0.45, release: [] },
-          { t: 0.7, release: ['pro_sup_r'] },
-          { t: 0.75, excite: { PT: 0, PQ: 0, SUP: 0.7, BIClong: 0.3, BICshort: 0.3 } },
-          { t: 0.9, excite: { SUP: 0.06, BIClong: 0, BICshort: 0 } },
-          { t: 1.0, release: [] },
-          { t: 1.3, clear: true, release: [], posture: 'base' },
+          { t: 0.3, excite: { PT: 0.45, PQ: 0.5 } },
+          { t: 0.38, excite: { PT: 0.03, PQ: 0.03 } },
+          { t: 0.48, release: [] },
+          { t: 0.6, posture: 'base', glide: 0.25 },
+          { t: 0.95, release: ['pro_sup_r'] },
+          { t: 1.0, excite: { PT: 0.72, PQ: 0.82 } },
+          { t: 1.06, excite: { PT: 0.03, PQ: 0.03 } },
+          { t: 1.1, release: [] },
+          { t: 1.3, clear: true, release: [], posture: 'base', glide: 0.25 },
         ],
       };
     }
@@ -153,9 +165,10 @@ function build(name: PresetName): Preset {
         steps.push({ t: T + 0.46, posture: merge(waiting, own), plan: dg, glide: 0.2, absoluteShape: true });
         const t0 = T + 0.72;
         steps.push({ t: t0, release: [strokeJoint(dg)], excite: burst(dg) });
-        steps.push({ t: t0 + (dg === 1 ? 0.1 : 0.05), excite: zero(burst(dg)) });
-        // the finger stops on the key bed (antagonist braking): the knuckle is held where it is
-        steps.push({ t: t0 + (dg === 1 ? 0.13 : 0.08), release: [] });
+        // light tone keeps the finger on the bottomed key (no rebound re-strike), then the knuckle
+        // is held where it is
+        steps.push({ t: t0 + (dg === 1 ? 0.1 : 0.05), excite: tone(dg) });
+        steps.push({ t: t0 + 0.16, release: [], excite: zero(burst(dg)) });
         // back up slowly to the prepared shape (a quick lift lets the key rise under a fingertip that
         // is still pressing and strikes it again), then curl away
         steps.push({ t: t0 + 0.18, posture: merge(waiting, own), plan: dg, glide: 0.25, absoluteShape: true });
@@ -188,6 +201,8 @@ export type { IkOpts, Preset };
 
 export interface PresetRecord {
   name: PresetName | 'custom';
+  /** simulation time at which the recording starts (strike times are absolute) */
+  t0?: number;
   columns: string[];
   rows: number[][];
   strikes: StrikeEvent[];
@@ -295,7 +310,7 @@ export class Technique {
     if (dg === 1) {
       for (const a of [-0.35, -0.25, -0.15, -0.05]) for (const f of [-0.1, 0, 0.1, 0.2, 0.3]) for (const mp of [-0.2, 0, 0.2]) grid.push({ cmc_abduction: a, cmc_flexion: f, mp_flexion_r: mp });
     } else {
-      for (const dm of [-0.8, -0.6, -0.45, -0.3, -0.15, 0]) for (const dp of [-0.8, -0.6, -0.4, -0.2, 0, 0.2]) for (const da of [-0.4, -0.25, -0.15, -0.05, 0.05, 0.15, 0.25, 0.4])
+      for (const dm of [-0.8, -0.6, -0.45, -0.3, -0.15, 0]) for (const dp of [-0.8, -0.6, -0.4, -0.2, 0, 0.2]) for (let da = -0.4; da <= 0.401; da += 0.05)
         grid.push({ [`mcp${dg}_flexion_r`]: dm, [pipN(dg)]: dp, [dipN(dg)]: dp * 0.67, [`mcp${dg}_abduction_r`]: da });
     }
     if ((globalThis as { __planDebug?: boolean }).__planDebug) {
@@ -320,7 +335,10 @@ export class Technique {
           // key bed (the knuckle stroke also sweeps sideways), not just at first contact
           let tb = t;
           for (let b = a; b <= a + 0.6; b += 0.02) { tb = tipS({ ...q0, [stroke]: q0[stroke] + b }); if (tb[2] <= -0.0095) break; }
-          cost = 2000 * Math.max(Math.abs(t[0]), Math.abs(tb[0])) + 3000 * Math.max(0, 0.012 - Math.min(t[1], tb[1])) + 0.3 * a;
+          // (+ a measured per-finger landing correction: the real stroke lands slightly off the
+          //  kinematic prediction, consistently for a given finger)
+          const bias = Technique.LANDING_BIAS[dg] ?? 0;
+          cost = 2000 * Math.max(Math.abs(t[0] + bias), Math.abs(tb[0] + bias)) + 3000 * Math.max(0, 0.012 - Math.min(t[1], tb[1])) + 0.3 * a;
           why.ok++;
           break;
         }
@@ -373,6 +391,7 @@ export class Technique {
     const applyShape = () => { for (const k of Object.keys(q0)) q[k] = q0[k] + (P.shape?.[k] ?? 0); };
     applyShape();
     this.arm.servoGainScale = SIM.pianist.presetServoStiffening.v;
+    this.arm.servoGroupScale = { ...(P.servoGroups ?? {}) };
     onPosture(q);
     // re-aim once settled: the servo-held hand sags a few mm under gravity; the targets are shifted
     // by the measured fingertip sag and the IK solved again (as a player adjusts the hand)
@@ -390,7 +409,7 @@ export class Technique {
     this.t0 = this.core.time + Technique.SETTLE;
     this.running = name;
     const cols = ['t_s', ...P.keys.map((k) => `dip_${k}_mm`), ...P.keys.map((k) => `keyvel_${k}_mps`), 'force_thumb_N', 'force_f2_N', 'force_f3_N', 'force_f4_N', 'force_f5_N', 'wrist_flex_deg', 'elbow_flex_deg', 'pro_sup_deg', 'shoulder_elv_deg', ...FINGER_ANGLE_COLS, ...TIP_COLS, 'sum_activation', ...this.watchedMuscles.map((n) => `act_${n}`)];
-    this.rec = { name, columns: cols, rows: [], strikes: [], readouts: [] };
+    this.rec = { name, columns: cols, rows: [], strikes: [], readouts: [], t0: this.t0 };
     this.keyMidis = P.keys.map(midiFromName);
     const all = buildKeys();
     this.keyGeo = this.keyMidis.map((m) => { const k = all.find((x) => x.midi === m)!; return { x: k.xCenter, z: k.topZ }; });
@@ -450,6 +469,10 @@ export class Technique {
   private get allJoints() { return this.arm.joints.map((j) => j.name); }
 
   private seen = new WeakSet<object>();
+  /** lateral landing offset of each finger's real stroke relative to the planned one (m), measured
+   *  in the five-finger preset (the planner aims to cancel it) */
+  static LANDING_BIAS: Record<number, number> = { 2: 0.0065 };
+
   /** settling time after the preset's posture is set, before its timeline starts (s) */
   static SETTLE = 0.4;
 
@@ -489,6 +512,7 @@ export class Technique {
     this.running = null;
     this.muscles.clearManual();
     this.arm.servoGainScale = 1;
+    this.arm.servoGroupScale = {};
     this.arm.setServoFor(this.allJoints, true);
     this.onFinish?.();
     if (!r) return;

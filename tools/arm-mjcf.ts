@@ -339,7 +339,8 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
   // fingertip–key contact.
   {
     const P = PI.fingertipPad.v;
-    const pads = ['distph2_coll_r', 'distph3_coll_r', 'distph4_coll_r', '5distph_coll_r', 'distal_thumb_coll_r'];
+    // the capsule over the distal phalanx and the small ellipsoid at the very tip (what usually meets the key)
+    const pads = ['distph2_coll_r', 'distph3_coll_r', 'distph4_coll_r', '5distph_coll_r', 'distal_thumb_coll_r', 'distph2_coll_2_r', 'distph3_coll_2_r', 'distph4_coll_2_r', '5distph_coll_2_r', 'distal_thumb_coll_2_r'];
     for (const n of pads) {
       const g = byName('geom', n);
       if (!g) throw new Error(`pad geom ${n} not found`);

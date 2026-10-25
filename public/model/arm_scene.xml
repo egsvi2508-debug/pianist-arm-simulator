@@ -1409,9 +1409,9 @@
                                                           <body name="distal_thumb_r" pos="0.01638 -0.030303 -0.011817"><inertial pos="0.005175 -0.01035 -0.00414" mass="0.003087765" fullinertia="1.884704e-7 1.00194e-7 1.990636e-7 5.885094e-8 2.354038e-8 -4.708075e-8"/>
                                                             
                                                             <joint name="ip_flexion_r" range="-1.309 0.436332" axis="-0.050102 -0.479623 0.876043" damping="0.012" armature="0.000004" stiffness="0.045" springref="-0.2" solreflimit="0.004 1" solimplimit="0.95 0.99 0.002"/>
-                                                            <geom name="distal_thumb_coll_r" class="myohand_coll" size="0.0065 0.0108743" pos="0.005 -0.009 -0.0035" quat="0.812976 -0.509019 -0.282788 0" solref="-2500 -4" solimp="0.6 0.95 0.004 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
+                                                            <geom name="distal_thumb_coll_r" class="myohand_coll" size="0.0065 0.0108743" pos="0.005 -0.009 -0.0035" quat="0.812976 -0.509019 -0.282788 0" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <geom name="thumbdist_r" quat="1 0 0 0" type="mesh" mesh="thumbdist_r"/>
-                                                            <geom name="distal_thumb_coll_2_r" class="myohand_coll" size="0.007 0.0055 0.002" pos="0.015 -0.018 -0.007" quat="0.466903 0.531065 0.466454 0.531406" type="ellipsoid" rgba="1 1 1 0.8"/>
+                                                            <geom name="distal_thumb_coll_2_r" class="myohand_coll" size="0.007 0.0055 0.002" pos="0.015 -0.018 -0.007" quat="0.466903 0.531065 0.466454 0.531406" type="ellipsoid" rgba="1 1 1 0.8" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <site name="EPL-P12_r" pos="0.0054 -0.0071 -0.0046"/>
                                                             <site name="FPL-P11_r" pos="0.0024 -0.0113 -0.0041"/>
                                                             <site name="THtip_r" size="0.005" pos="0.01 -0.02 -0.008" rgba="0.8 0 0 1"/>
@@ -1499,9 +1499,9 @@
                                                           <body name="distph2_r" pos="0.00356631 -0.02663016 0.0013054"><inertial pos="0.001035 -0.009315 0" mass="0.00205851" fullinertia="9.102744e-8 3.532048e-8 9.172377e-8 6.267033e-9 0 0"/>
                                                             
                                                             <joint name="md2_flexion_r" range="-0.17 1.4" axis="0.995004 0.0998334 0" damping="0.012" armature="0.000004" stiffness="0.02" springref="0.15" solreflimit="0.004 1" solimplimit="0.95 0.99 0.002"/>
-                                                            <geom name="distph2_coll_r" class="myohand_coll" size="0.007 0.008" pos="0.001 -0.008 0" quat="0.72705 0.660674 0.168783 -0.0801334" solref="-2500 -4" solimp="0.6 0.95 0.004 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
+                                                            <geom name="distph2_coll_r" class="myohand_coll" size="0.007 0.008" pos="0.001 -0.008 0" quat="0.72705 0.660674 0.168783 -0.0801334" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <geom name="2distph_r" quat="1 0 0 0" type="mesh" mesh="2distph_r"/>
-                                                            <geom name="distph2_coll_2_r" class="myohand_coll" size="0.005 0.008 0.002" pos="0.003 -0.018 0.0055" quat="0.990593 0.103155 0.0421185 0.0794378" type="ellipsoid" rgba="1 1 1 0.8"/>
+                                                            <geom name="distph2_coll_2_r" class="myohand_coll" size="0.005 0.008 0.002" pos="0.003 -0.018 0.0055" quat="0.990593 0.103155 0.0421185 0.0794378" type="ellipsoid" rgba="1 1 1 0.8" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <site name="FDP2-P10_r" pos="0.0007 -0.0056 -0.004"/>
                                                             <site name="EDC2-P9_r" pos="0 -0.0056 0.0034"/>
                                                             <site name="EIP-P10_r" pos="0.001 -0.004 0.003"/>
@@ -1579,9 +1579,9 @@
                                                           <body name="distph3_r" pos="0.00146055 -0.03108029 0.00209078"><inertial pos="0.001035 -0.0098325 -0.0005175" mass="0.00205851" fullinertia="9.962639e-8 3.552196e-8 1.001651e-7 6.82344e-9 3.591284e-10 -3.41172e-9"/>
                                                             
                                                             <joint name="md3_flexion" range="-0.17 1.4" axis="1 0 0" damping="0.012" armature="0.000004" stiffness="0.02" springref="0.15" solreflimit="0.004 1" solimplimit="0.95 0.99 0.002"/>
-                                                            <geom name="distph3_coll_r" class="myohand_coll" size="0.007 0.008" pos="0.0013 -0.009 -0.002" quat="0.696489 0.717132 0.0174159 0.017932" solref="-2500 -4" solimp="0.6 0.95 0.004 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
+                                                            <geom name="distph3_coll_r" class="myohand_coll" size="0.007 0.008" pos="0.0013 -0.009 -0.002" quat="0.696489 0.717132 0.0174159 0.017932" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <geom name="3distph_r" quat="1 0 0 0" type="mesh" mesh="3distph_r"/>
-                                                            <geom name="distph3_coll_2_r" class="myohand_coll" size="0.0055 0.008 0.002" pos="0.002 -0.019 0.003" quat="0.995004 0.0998334 0 0" type="ellipsoid" rgba="1 1 1 0.8"/>
+                                                            <geom name="distph3_coll_2_r" class="myohand_coll" size="0.0055 0.008 0.002" pos="0.002 -0.019 0.003" quat="0.995004 0.0998334 0 0" type="ellipsoid" rgba="1 1 1 0.8" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <site name="FDP3-P10_r" pos="0.0008 -0.004 -0.002"/>
                                                             <site name="EDC3-P9_r" pos="0.0008 -0.0058 0.0041"/>
                                                             <site name="MFtip_r" size="0.005" pos="0.002 -0.019 -0.001" rgba="0 0 0.8 1"/>
@@ -1643,9 +1643,9 @@
                                                           <body name="distph4_r" pos="-0.00247919 -0.02652423 0.00060241"><inertial pos="-0.0005175 -0.009315 0.0005175" mass="0.00205851" fullinertia="9.109628e-8 3.497166e-8 9.109628e-8 -3.127688e-9 1.737604e-10 3.127688e-9"/>
                                                             
                                                             <joint name="md4_flexion_r" range="-0.17 1.4" axis="0.825336 0 0.564642" damping="0.012" armature="0.000004" stiffness="0.02" springref="0.15" solreflimit="0.004 1" solimplimit="0.95 0.99 0.002"/>
-                                                            <geom name="distph4_coll_r" class="myohand_coll" size="0.0068 0.008" pos="0 -0.01 -0.002" quat="0.695836 0.71646 -0.0348208 -0.0358529" solref="-2500 -4" solimp="0.6 0.95 0.004 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
+                                                            <geom name="distph4_coll_r" class="myohand_coll" size="0.0068 0.008" pos="0 -0.01 -0.002" quat="0.695836 0.71646 -0.0348208 -0.0358529" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <geom name="4distph_r" quat="1 0 0 0" type="mesh" mesh="4distph_r"/>
-                                                            <geom name="distph4_coll_2_r" class="myohand_coll" size="0.005 0.008 0.002" pos="-0.004 -0.019 0.003" quat="0.964072 0.0967298 -0.246168 -0.0246992" type="ellipsoid" rgba="1 1 1 0.8"/>
+                                                            <geom name="distph4_coll_2_r" class="myohand_coll" size="0.005 0.008 0.002" pos="-0.004 -0.019 0.003" quat="0.964072 0.0967298 -0.246168 -0.0246992" type="ellipsoid" rgba="1 1 1 0.8" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <site name="FDP4-P10_r" pos="0.0002 -0.014 -0.0022"/>
                                                             <site name="EDC4-P9_r" pos="-0.0009267588 -0.008026035 0.002155099"/>
                                                             <site name="RFtip_r" size="0.005" pos="-0.001 -0.018 0.001" rgba="0.8 0.8 0 1"/>
@@ -1713,9 +1713,9 @@
                                                           <body name="distph5_r" pos="-0.00307197 -0.02212439 -0.00240001"><inertial pos="-0.0005175 -0.0087975 -0.0015525" mass="0.001029255" fullinertia="4.248786e-8 1.815689e-8 4.1812e-8 -1.436203e-9 -2.534476e-10 -4.308609e-9"/>
                                                             
                                                             <joint name="md5_flexion_r" range="-0.17 1.4" axis="0.867728 -0.149438 0.474042" damping="0.012" armature="0.000004" stiffness="0.02" springref="0.15" solreflimit="0.004 1" solimplimit="0.95 0.99 0.002"/>
-                                                            <geom name="5distph_coll_r" class="myohand_coll" size="0.006 0.007" pos="-0.0002 -0.009 -0.002" quat="0.677709 0.73363 -0.0339137 -0.0367121" solref="-2500 -4" solimp="0.6 0.95 0.004 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
+                                                            <geom name="5distph_coll_r" class="myohand_coll" size="0.006 0.007" pos="-0.0002 -0.009 -0.002" quat="0.677709 0.73363 -0.0339137 -0.0367121" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <geom name="5distph" quat="1 0 0 0" type="mesh" mesh="5distph_r"/>
-                                                            <geom name="5distph_coll_2_r" class="myohand_coll" size="0.0045 0.006 0.002" pos="-0.005 -0.018 0" quat="0.91646 0.0919527 -0.387473 -0.038877" type="ellipsoid" rgba="1 1 1 0.8"/>
+                                                            <geom name="5distph_coll_2_r" class="myohand_coll" size="0.0045 0.006 0.002" pos="-0.005 -0.018 0" quat="0.91646 0.0919527 -0.387473 -0.038877" type="ellipsoid" rgba="1 1 1 0.8" solref="-14000 -35" solimp="0.5 0.97 0.003 0.5 2" friction="0.9 0.005 0.0001" priority="2" condim="3"/>
                                                             <site name="FDP5-P10_r" pos="-0.0003 -0.0139 -0.0048"/>
                                                             <site name="EDC5-P9_r" pos="-0.002 -0.007 0"/>
                                                             <site name="EDM-P9_r" pos="-0.0023 -0.0033 0.0006"/>

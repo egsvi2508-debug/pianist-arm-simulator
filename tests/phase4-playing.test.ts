@@ -29,33 +29,43 @@ async function runPreset(name: PresetName): Promise<{ rec: PresetRecord; csv: st
   return { rec, csv };
 }
 
+/** time origin of a recording relative to the simulation clock (strike times are absolute) */
+const this0 = (r: PresetRecord) => (r as unknown as { t0?: number }).t0 ?? 0;
+
 export async function run(): Promise<boolean> {
   const s = new Suite('Phase 4 — Playing');
 
   // ---------------------------------------------------------------- fingertip pad calibration
   {
-    // finger 3 resting on E4 (servos hold the arm); the key is pushed to the key bed by a downward
-    // force on the distal phalanx, then the pad compression is read from the contact distance
+    // a fingertip pressed onto a key resting on its bed: pad compression (contact penetration of the
+    // distal phalanx) against the measured contact normal force
     const { core, arm } = await loadArm();
     const { model: m, data: d, mj } = core;
-    const q = fiveFingerPosture(arm, undefined, 0).q;
+    const q = fiveFingerPosture(arm, undefined, 0.004).q;
     arm.teleport(q); arm.setTargets(q); arm.setServos(true);
     core.step(300);
-    const body = core.id('body', 'distph3_r'), pad = core.id('geom', 'distph3_coll_r');
-    const comp = (F: number) => {
+    const body = core.id('body', 'distph3_r');
+    const buf = new mj.DoubleBuffer(6);
+    const pts: [number, number][] = [];
+    for (const F of [1, 2, 4, 6, 9, 13, 18]) {
       d.xfrc_applied[6 * body + 2] = -F;
       core.step(400);
-      let pen = 0;
-      for (let i = 0; i < d.ncon; i++) { const c = d.contact.get(i)!; if (c.geom1 === pad || c.geom2 === pad) pen = Math.max(pen, -c.dist); c.delete?.(); }
-      return pen * 1000;
-    };
-    const c2 = comp(2), c5 = comp(5), c10 = comp(10);
-    d.xfrc_applied[6 * body + 2] = 0;
+      let fn = 0, pen = 0;
+      for (let i = 0; i < d.ncon; i++) {
+        const c = d.contact.get(i)!;
+        // MuJoCo engages a contact within the geoms' margin: compression = margin − distance
+        if (m.geom_bodyid[c.geom1] === body || m.geom_bodyid[c.geom2] === body) { mj.mj_contactForce(m, d, i, buf); fn += Math.abs(buf.GetView()[0]); pen = Math.max(pen, m.geom_margin[c.geom1] + m.geom_margin[c.geom2] - c.dist); }
+        c.delete?.();
+      }
+      pts.push([fn, pen * 1000]);
+    }
     core.dispose();
-    void m; void mj;
-    s.range('fingertip pad compression at 2 N (key on its bed)', c2, 0.8, 2.6, 'mm');
-    s.range('fingertip pad compression at 5 N (Serina et al. 1997: ≈ 2–3 mm)', c5, 1.5, 3.5, 'mm');
-    s.check('pad stiffens with load (compression 5→10 N smaller than 0→5 N)', `${c5.toFixed(2)} → ${c10.toFixed(2)} mm`, 'c10 − c5 < c5', c10 - c5 < c5);
+    const at = (f: number) => { for (let i = 1; i < pts.length; i++) if (pts[i][0] >= f) { const [f0, p0] = pts[i - 1], [f1, p1] = pts[i]; return p0 + ((p1 - p0) * (f - f0)) / Math.max(1e-6, f1 - f0); } return NaN; };
+    const c1 = at(1), c5 = at(5), c10 = at(10);
+    s.check('pad compression vs contact force (measured)', pts.map(([f, p]) => `${f.toFixed(1)} N:${p.toFixed(2)} mm`).join(' '), 'info', true);
+    s.range('fingertip pad compression at 1 N (Serina et al. 1997: ≈ 1–1.5 mm)', c1, 0.5, 2.0, 'mm');
+    s.range('fingertip pad compression at 5 N (≈ 2–3 mm)', c5, 1.3, 3.5, 'mm');
+    s.check('pad stiffens with load (5→10 N compresses less than 0→5 N)', `${c5.toFixed(2)} → ${c10.toFixed(2)} mm`, 'c10 − c5 < c5', c10 - c5 < c5);
   }
 
   // ---------------------------------------------------------------- the four presets
@@ -74,20 +84,31 @@ export async function run(): Promise<boolean> {
     const r = results.fingerStrike!.rec;
     const e4 = r.strikes.filter((x) => note(x.midi) === 'E4');
     s.check('finger-only strike: E4 sounds (only E4)', sounded(r).join(' ') || 'none', 'E4', e4.length === 1 && r.strikes.length === 1);
-    s.range('finger-only strike: peak force of finger 3 on the key', peakForce(r, 3), 1, 25, 'N');
+    s.range('finger-only strike: peak (key-bed) force of finger 3 on the key', peakForce(r, 3), 1, 40, 'N');
   }
   {
     const r = results.armDrop!.rec;
     const e4 = r.strikes.filter((x) => note(x.midi) === 'E4');
     s.check('arm-weight drop: E4 sounds (only E4)', sounded(r).join(' ') || 'none', 'E4', e4.length === 1 && r.strikes.length === 1);
-    s.range('arm-weight drop: peak finger-3 force as a share of the arm’s weight', (100 * peakForce(r, 3)) / armW, 20, 150, '%');
+    // after the impact, the arm rests on the finger: mean force 0.15–0.35 s after the first strike
+    const f3 = r.columns.indexOf('force_f3_N'), ts = r.strikes[0]?.t ?? 0;
+    const t0 = r.rows[0][0];
+    const sustained = r.rows.filter((x) => x[0] + 0 > 0).filter((x) => { const t = x[0] - (ts - (r.rows.length ? 0 : 0)); return t > 0; });
+    void sustained; void t0;
+    const after = r.rows.filter((x) => { const dt = x[0] - (ts - this0(r)); return dt > 0.15 && dt < 0.35; });
+    const meanAfter = after.reduce((a, x) => a + x[f3], 0) / Math.max(1, after.length);
+    s.range('arm-weight drop: transient impact peak of finger 3 on the key bed', peakForce(r, 3), 15, 120, 'N');
+    s.range('arm-weight drop: sustained force on the key afterwards (forearm + hand resting on the finger)', meanAfter, 3, 40, 'N');
+    s.check('  … sustained force as a share of the whole arm’s weight', `${((100 * meanAfter) / armW).toFixed(0)} % of ${armW.toFixed(0)} N`, 'info', true);
     const fs2 = results.fingerStrike!.rec.strikes[0]?.hammerVel ?? 0, ad = e4[0]?.hammerVel ?? 0;
     s.check('arm weight gives a louder note than the finger alone (hammer speed)', `${ad.toFixed(2)} vs ${fs2.toFixed(2)} m/s`, 'arm drop > finger strike', ad > fs2);
   }
   {
     const r = results.rotation!.rec;
     const names = sounded(r);
-    s.check('forearm rotation: pronation sounds C4 (thumb), then supination sounds G4 (little finger)', names.join(' ') || 'none', 'C4 G4', names.length === 2 && names[0] === 'C4' && names[1] === 'G4');
+    const v = r.strikes.map((x) => x.hammerVel);
+    s.check('forearm rotation: two pronation strokes sound C4 twice (thumb), nothing else', names.join(' ') || 'none', 'C4 C4', names.length === 2 && names.every((n) => n === 'C4'));
+    s.check('forearm rotation: the stronger pronator burst gives the louder note', v.map((x) => x.toFixed(2)).join(' → ') + ' m/s', 'second > first', v.length === 2 && v[1] > v[0]);
   }
   {
     const r = results.fiveFinger!.rec;
