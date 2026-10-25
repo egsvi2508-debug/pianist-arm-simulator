@@ -34,6 +34,15 @@ const PHASES: Record<string, Shot[]> = {
     { name: '08_front', query: 'view=front&ui=0' },
     { name: '11_interior', query: 'view=interior&ui=0' },
     {
+      name: '12_action_section', query: 'view=action&ui=0', steps: async (p) => {
+        await p.evaluate('window.sim.pause(true)');
+        await p.evaluate('window.sim.keyForce(76, 4)');
+        const t = (await p.evaluate('window.sim.time()')) as number;
+        await p.evaluate(`window.sim.seek(${t + 0.6})`);
+      },
+    },
+    { name: '13_action_rest', query: 'view=action&ui=0' },
+    {
       name: '10_under_pressed', query: 'view=under&ui=0', steps: async (p) => {
         await p.evaluate('window.sim.pause(true)');
         await p.evaluate('window.sim.keyForce(60, 6); window.sim.keyForce(62, 3); window.sim.keyForce(61, 6)');

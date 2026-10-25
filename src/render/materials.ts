@@ -93,15 +93,15 @@ export function createMaterials(): PianoMaterials {
     map: tex('/tex/fine_grained_wood_diff_2k.jpg', true, [2, 1]), color: 0xf0d9a8, roughness: 0.6,
     normalMap: tex('/tex/fine_grained_wood_nor_gl_2k.jpg', false, [2, 1]),
   });
-  const brass = new THREE.MeshPhysicalMaterial({ color: 0x8a6420, metalness: 1, roughness: 0.34, clearcoat: 0.3 });
-  const plate = new THREE.MeshPhysicalMaterial({ color: 0xc08a30, metalness: 0.9, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.2 });
+  const brass = new THREE.MeshPhysicalMaterial({ color: 0x6a4c1e, metalness: 1, roughness: 0.3, clearcoat: 0.2 });
+  const plate = new THREE.MeshPhysicalMaterial({ color: 0x8c6526, metalness: 0.65, roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.25 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, metalness: 1, roughness: 0.25 });
   const copper = new THREE.MeshStandardMaterial({ color: 0xb06a3a, metalness: 1, roughness: 0.35 });
   const floor = new THREE.MeshStandardMaterial({
     map: tex('/tex/herringbone_parquet_diff_2k.jpg', true, [9, 9]),
     normalMap: tex('/tex/herringbone_parquet_nor_gl_2k.jpg', false, [9, 9]),
     normalScale: new THREE.Vector2(0.5, 0.5),
-    color: 0xa08770, roughness: 0.62, transparent: true, envMapIntensity: 0.55,
+    color: 0x857464, roughness: 0.5, transparent: true, envMapIntensity: 0.7,
   });
   // break up the visible tiling of the parquet with a low-frequency brightness/roughness variation
   const macro = noiseTexture(256, 23, 4, 1.4);

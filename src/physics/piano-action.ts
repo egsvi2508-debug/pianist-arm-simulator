@@ -125,8 +125,12 @@ export class PianoAction {
       if (!k.escaped && th >= a.key.thetaLetoff) {
         k.escaped = true;
         range[2 * k.tJack] = DISABLED_LOWER;
-        const crownGap = this.A.crownTop(a.phiStrike) - this.A.crownTop(ph);
-        this.events.push({ type: 'letoff', midi: k.midi, t, hammerGap: crownGap, keyDip: a.key.frontLever * Math.sin(th), hammerVel: qvel[k.dHam] * a.rCrown, keyVel: qvel[k.dKey] * a.key.frontLever });
+        // the trip is detected at the end of the step; report the state interpolated back to the
+        // instant the key actually crossed the let-off depth
+        const w = Math.max(qvel[k.dKey], 1e-6), back = Math.min(this.dt, (th - a.key.thetaLetoff) / w);
+        const phAt = ph - qvel[k.dHam] * back, thAt = th - w * back;
+        const crownGap = this.A.crownTop(a.phiStrike) - this.A.crownTop(phAt);
+        this.events.push({ type: 'letoff', midi: k.midi, t: t - back, hammerGap: crownGap, keyDip: a.key.frontLever * Math.sin(thAt), hammerVel: qvel[k.dHam] * a.rCrown, keyVel: qvel[k.dKey] * a.key.frontLever });
       }
       // backcheck: catches the hammer while the key is (nearly) down; the hammer is released as
       // soon as the key rises ~1.5 mm because the backcheck moves away with the key's back end

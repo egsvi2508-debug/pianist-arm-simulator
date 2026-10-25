@@ -10,6 +10,7 @@ import { q } from './quantity';
 
 const STEINWAY_REG = 'Typical grand regulating spec (Steinway factory values as widely quoted in piano-technician literature, e.g. PTG guides; not checked against a primary Steinway document)';
 const STANWOOD = 'D. Stanwood, touchweight metrology articles, Piano Technicians Journal, 1990s (definitions: DW, UW, balance weight BW=(DW+UW)/2, friction F=(DW-UW)/2)';
+const DELEVA = 'P. de Leva, "Adjustments to Zatsiorsky–Seluyanov’s segment inertia parameters", J. Biomech. 29(9), 1996, Table 4 (male)';
 const ASKENFELT = 'A. Askenfelt & E. Jansson, "From touch to string vibrations I–III", J. Acoust. Soc. Am. 88(1), 1990 & 90(5), 1991';
 
 export const SIM = {
@@ -69,14 +70,14 @@ export const SIM = {
     knuckleDrop: q(0.007, 'm', 'ESTIMATE: knuckle centre below the shank centre line'),
     knuckleRadius: q(0.0055, 'm', 'ESTIMATE: grand knuckle radius ≈ 5–6 mm'),
     hammerRestRailGap: q(0.0005, 'm', 'ESTIMATE: shank clears the hammer rest rail by ≈ 0.5 mm when resting on the jack'),
-    jackContact: q([0.003, 1.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: buckskin knuckle on jack — compliant, well damped'),
+    jackContact: q([0.002, 1.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: buckskin knuckle on jack — firm and well damped (2 ms is the stiffest the 1 ms step allows); softer values let the jack "catapult" the hammer in hard blows'),
     stringContact: q([0.002, 0.35] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: soft limit used only as a backstop several mm beyond the string (the hammer–string impact itself is the felt law below)'),
     feltExponentBass: q(2.3, '-', 'A. Chaigne & A. Askenfelt, J. Acoust. Soc. Am. 95(2), 1994; A. Stulov 1995: hammer felt F = K·δ^p with p ≈ 2.2–2.5 in the bass'),
     feltExponentTreble: q(3.0, '-', 'Chaigne & Askenfelt 1994 / Stulov 1995: p rises to ≈ 3 (harder felt) in the treble'),
-    feltHysteresis: q(0.25, 's/m', 'ESTIMATE: Hunt–Crossley damping α in F = K·δ^p·(1+α·δ̇) giving velocity-dependent rebound (felt hysteresis, Stulov 1995)'),
+    feltHysteresis: q(0.45, 's/m', 'ESTIMATE: Hunt–Crossley damping α in F = K·δ^p·(1+α·δ̇) giving velocity-dependent rebound (felt hysteresis, Stulov 1995)'),
     contactTimeBass: q(0.004, 's', `${ASKENFELT}: hammer–string contact ≈ 4 ms in the bass at mf`),
     contactTimeTreble: q(0.0008, 's', `${ASKENFELT}: contact < 1 ms in the high treble`),
-    letoffBumpWeight: q(0.006, 'kg at the playing point', 'ESTIMATE: the jack tender meeting the let-off button adds a small "notch" of resistance (≈ 5–10 g) just before let-off'),
+    letoffBumpWeight: q(0.010, 'kg at the playing point', 'ESTIMATE: the jack tender meeting the let-off button adds a "notch" of resistance (≈ 8–15 g) just before let-off'),
     letoffBumpTravel: q(0.0006, 'm at the key front', 'ESTIMATE: key travel over which the let-off notch is felt'),
     backcheckContact: q([0.002, 3.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: leather/felt backcheck — overdamped so it absorbs the rebound instead of returning it (real backchecks hold the hammer tail by friction)'),
     repetitionSpringStiffness: q(4.0, 'N·m/rad (about the hammer flange)', 'ESTIMATE: initial stiffness of the preloaded repetition spring — holds the hammer within ≈ 0.5 mm of its drop height'),
@@ -89,7 +90,8 @@ export const SIM = {
 
     // ---------------- dampers ----------------
     damperLiftFraction: q(0.45, 'fraction of dip', `${STEINWAY_REG}: dampers begin lifting near half of the key stroke`),
-    damperEquivalentMass: q(0.012, 'kg at key front', 'ESTIMATE: damper pickup adds ≈ 10–15 g at the key front in the second half of the stroke'),
+    damperEquivalentMass: q(0.008, 'kg at key front', 'ESTIMATE: damper weight felt at the key front from pickup on (≈ 8 g); the underlever spring below adds a ramp'),
+    damperSpringRate: q(11, 'N/m (at the damper)', 'ESTIMATE: damper underlever spring — adds ≈ 5 g at the key front by the bottom of the stroke, so the pickup ramps rather than steps'),
     highestDampedMidi: q(89, 'MIDI note', 'ESTIMATE: grands have dampers up to about F6 (MIDI 89); keys above ring freely'),
     damperTravelLimit: q(0.012, 'm', 'ESTIMATE: damper lift travel limit (damper stop rail)'),
 
@@ -112,6 +114,46 @@ export const SIM = {
     keySlipHeight: q(0.045, 'm', 'ESTIMATE: key slip (front rail cover) height'),
     lidPropAngle: q(0.52, 'rad', 'ESTIMATE: lid on the long prop stick ≈ 30°'),
   },
+
+  // ======================================================================= PHASE 2: PIANIST
+  pianist: {
+    sex: q('male', '-', 'Matches the MoBL/Holzbaur upper-limb geometry used by MyoArm (50th-percentile adult male)'),
+    height: q(1.75, 'm', 'ESTIMATE: 50th-percentile adult male stature (ANSUR II, Gordon et al. 2014: ≈ 1.76 m)'),
+    bodyMass: q(75, 'kg', 'ESTIMATE: 50th-percentile adult male body mass (≈ 75–80 kg in NHANES/ANSUR)'),
+    // segment mass fractions (of body mass)
+    upperArmMassFraction: q(0.0271, '-', DELEVA),
+    forearmMassFraction: q(0.0162, '-', DELEVA),
+    handMassFraction: q(0.0061, '-', DELEVA),
+    // segment lengths of the MoBL/MyoArm skeleton (joint centre to joint centre)
+    upperArmLength: q(0.2907, 'm', 'Holzbaur, Murray & Delp 2005 (MoBL model, 50th-percentile male): shoulder (glenohumeral) to elbow centre; vendored MyoArm geometry'),
+    forearmLength: q(0.2441, 'm', 'Holzbaur et al. 2005 (MoBL): elbow centre to wrist (radiocarpal) centre; vendored MyoArm geometry'),
+    handLength: q(0.19, 'm', 'ESTIMATE: wrist crease to middle fingertip for a 50th-percentile male ≈ 19 cm (ANSUR II hand length 19.4 cm)'),
+    // seating
+    benchHeight: q(0.50, 'm', 'ESTIMATE: concert bench seat height, adjustable ≈ 0.47–0.55 m; 0.50 m puts the forearm roughly level with the keys for this body'),
+    shoulderX: q(0.17, 'm', 'ESTIMATE: right glenohumeral centre ≈ 17 cm right of the trunk midline (biacromial breadth ≈ 40 cm); trunk centred at the middle of the keyboard (E4/F4)'),
+    shoulderBehindKeys: q(0.36, 'm', 'ESTIMATE: shoulder ≈ 35–40 cm behind the key fronts so the elbows sit slightly in front of the trunk (piano pedagogy seating guidance)'),
+    shoulderHeight: q(1.085, 'm', 'ESTIMATE: bench 0.50 m + seated acromion height ≈ 0.59 m (ANSUR II acromial height, sitting, 50th-percentile male)'),
+    trunkLean: q(0.10, 'rad', 'ESTIMATE: pianists sit with the trunk inclined ≈ 5–10° forward'),
+    // joint range overrides (MyoArm's ranges are narrower than normal ROM at some joints)
+    wristFlexionRange: q([-1.22, 1.13] as [number, number], 'rad [ext, flex]', 'AAOS normal ROM (Greene & Heckman 1994): wrist extension 70°, flexion 65–80°'),
+    wristDeviationRange: q([-0.44, 0.61] as [number, number], 'rad [radial, ulnar] as modelled', 'AAOS normal ROM: radial deviation 20–25°, ulnar deviation 30–35° (sign follows the MyoArm joint axis)'),
+    mcpExtension: q(-0.35, 'rad', 'AAOS normal ROM: MCP hyperextension ≈ 20–45° in adults (passive); 20° used'),
+    pipFlexionMax: q(1.92, 'rad', 'AAOS normal ROM: PIP flexion ≈ 100–110°'),
+    dipFlexionMax: q(1.40, 'rad', 'AAOS normal ROM: DIP flexion ≈ 80–90°'),
+    // passive joint properties (overrides MyoSuite's numerically motivated values)
+    fingerArmature: q(4e-6, 'kg·m²', 'ESTIMATE/simplification: reflected inertia added to finger joints for numerical stability; ≈ the inertia of the distal finger chain itself (MyoSuite used 1e-4, which would make fingers ~20× too heavy)'),
+    wristArmature: q(2e-5, 'kg·m²', 'ESTIMATE/simplification: small armature for stability at the wrist'),
+    fingerDamping: q(0.004, 'N·m·s/rad', 'ESTIMATE: passive MCP/IP joint damping, order 10⁻³–10⁻² N·m·s/rad in pendulum/perturbation studies of relaxed fingers'),
+    wristDamping: q(0.03, 'N·m·s/rad', 'ESTIMATE: passive wrist viscosity ≈ 0.01–0.05 N·m·s/rad (wrist perturbation studies)'),
+    elbowDamping: q(0.25, 'N·m·s/rad', 'ESTIMATE: passive elbow damping ≈ 0.1–0.3 N·m·s/rad (pendulum tests in relaxed subjects)'),
+    shoulderDamping: q(0.5, 'N·m·s/rad', 'ESTIMATE: passive shoulder damping (MyoSuite uses 1.05; reduced so a relaxed arm can swing)'),
+    // pose-mode servos (only active in pose mode, Phase 2 sliders)
+    servoStiffnessShoulder: q(300, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness (not physiological)'),
+    servoStiffnessElbow: q(150, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness'),
+    servoStiffnessWrist: q(25, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness'),
+    servoStiffnessFinger: q(1.5, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness'),
+  },
+
 };
 
 export type SimConfig = typeof SIM;

@@ -273,7 +273,7 @@ export function pianoMjcf(lo: number, hi: number): PianoXml {
       bodies.push(`
     <body name="damper_${name}" pos="${v3(px, yBal + a.tailY, A.stringZ + 0.01)}" childclass="piano">
       <inertial pos="0 0 0" mass="${f(a.damperMass)}" diaginertia="2e-6 2e-6 1e-6"/>
-      <joint name="damper_${name}" class="damperjoint" type="slide" axis="0 0 1" range="0 ${f(P.damperTravelLimit.v)}"/>
+      <joint name="damper_${name}" class="damperjoint" type="slide" axis="0 0 1" range="0 ${f(P.damperTravelLimit.v)}" stiffness="${f(P.damperSpringRate.v)}" springref="0"/>
     </body>`);
       tendons.push(`<fixed name="damperlift_${name}" class="damperlift" range="${f(a.damperLower)} 10"><joint joint="damper_${name}" coef="1"/><joint joint="key_${name}" coef="${f(-a.damperC)}"/></fixed>`);
     }

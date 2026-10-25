@@ -14,7 +14,13 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 
 export type Quality = 'low' | 'medium' | 'high';
 
-export interface CameraPreset { pos: [number, number, number]; target: [number, number, number]; fov: number; cutaway?: boolean }
+export interface CameraPreset {
+  pos: [number, number, number]; target: [number, number, number]; fov: number;
+  /** hide the key slip / keybed (view from under the keys) */
+  cutaway?: boolean;
+  /** action view: hide the case and all keys/hammers/dampers right of this x */
+  actionX?: number;
+}
 /** Camera presets in MuJoCo world coordinates (z up). */
 export const CAMERA_PRESETS: Record<string, CameraPreset> = {
   pianist: { pos: [0.02, -0.52, 1.27], target: [0.06, 0.12, 0.74], fov: 55 },
@@ -25,6 +31,7 @@ export const CAMERA_PRESETS: Record<string, CameraPreset> = {
   overview: { pos: [3.3, -2.9, 2.0], target: [-0.05, 0.75, 0.75], fov: 30 },
   front: { pos: [0.0, -2.4, 1.25], target: [0.0, 0.4, 0.8], fov: 32 },
   interior: { pos: [1.25, 0.55, 1.62], target: [0.0, 0.75, 0.86], fov: 42 },
+  action: { pos: [0.5, 0.2, 0.81], target: [0.15, 0.27, 0.785], fov: 40, actionX: 0.1647 },
 };
 
 /** MuJoCo (z-up) → Three.js (y-up): x→x, y→−z, z→y */
@@ -54,8 +61,8 @@ export class Renderer {
   constructor(public canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.NeutralToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.toneMapping = THREE.AgXToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.01, 60);
@@ -79,16 +86,6 @@ export class Renderer {
     this.keyLight.shadow.normalBias = 0.002;
     this.keyLight.shadow.radius = 3;
     this.scene.add(this.keyLight, this.keyLight.target);
-    // stage softboxes: rectangular area lights give the lacquer its crisp, long highlights
-    RectAreaLightUniformsLib.init();
-    const box1 = new THREE.RectAreaLight(0xfff4e8, 6, 2.2, 0.5);
-    box1.position.copy(mjToThree([-0.6, -1.4, 2.7]));
-    box1.lookAt(mjToThree([0.1, 0.4, 0.9]));
-    const box2 = new THREE.RectAreaLight(0xe8f0ff, 3.5, 0.6, 1.8);
-    box2.position.copy(mjToThree([2.0, 0.6, 2.2]));
-    box2.lookAt(mjToThree([0.0, 0.6, 0.9]));
-    this.softboxes = [box1, box2];
-    this.scene.add(box1, box2);
     this.envLoaded = this.loadEnvironment();
     this.addFloor();
     this.setQuality('medium');
@@ -102,6 +99,7 @@ export class Renderer {
     const loader = new HDRLoader().setDataType(THREE.FloatType);
     const hdr = await loader.loadAsync(this.quality === 'low' ? '/env/music_hall_01_1k.hdr' : '/env/music_hall_01_2k.hdr');
     whiteBalance(hdr.image.data as Float32Array, 0.3);
+    paintStripLights(hdr.image.data as Float32Array, hdr.image.width, hdr.image.height, -Math.PI * 0.5);
     hdr.needsUpdate = true;
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const env = pmrem.fromEquirectangular(hdr).texture;
@@ -148,14 +146,15 @@ export class Renderer {
 
   setQuality(q: Quality) {
     this.quality = q;
-    for (const b of this.softboxes) b.visible = q !== 'low';
     this.renderScale = q === 'high' ? 1 : q === 'medium' ? 0.85 : 0.7;
     this.applyPixelRatio();
     const size = q === 'high' ? 4096 : q === 'medium' ? 2048 : 1024;
     this.keyLight.shadow.mapSize.set(size, size);
     this.keyLight.shadow.map?.dispose();
     this.keyLight.shadow.map = null as unknown as THREE.WebGLRenderTarget;
-    this.renderer.shadowMap.type = q === 'low' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap; // with shadow.radius → soft-edged PCF
+    this.keyLight.shadow.radius = q === 'low' ? 2 : 4;
+    this.keyLight.shadow.blurSamples = q === 'high' ? 16 : 8;
     this.buildComposer();
     this.resize();
   }
@@ -216,11 +215,13 @@ export class Renderer {
 
   /** called with true when a cutaway preset (view from under the keys) is selected */
   onCutaway: (on: boolean) => void = () => {};
+  onActionView: (maxX: number | null) => void = () => {};
 
   applyPreset(name: string, durationMs = 700) {
     const p = CAMERA_PRESETS[name];
     if (!p) return;
     this.onCutaway(!!p.cutaway);
+    this.onActionView(p.actionX ?? null);
     const from: CameraPreset = {
       pos: threeToMj(this.camera.position), target: threeToMj(this.controls.target), fov: this.camera.fov,
     };
@@ -266,4 +267,38 @@ function whiteBalance(data: Float32Array, keepWarmth: number) {
   const m = (r + g + b) / 3;
   const gain = [m / r, m / g, m / b].map((x) => Math.pow(x, 1 - keepWarmth));
   for (let i = 0; i < data.length; i += 4) { data[i] *= gain[0]; data[i + 1] *= gain[1]; data[i + 2] *= gain[2]; }
+}
+
+/**
+ * Paints large rectangular "stage softboxes" into the equirectangular HDR before it is
+ * prefiltered, so every glossy surface (above all the lacquer) shows crisp, long highlights.
+ * Directions are given in the MuJoCo frame (z up); envRotY is the scene.environmentRotation.y.
+ */
+function paintStripLights(data: Float32Array, W: number, H: number, envRotY: number) {
+  const strips: { dir: [number, number, number]; w: number; h: number; L: number; c: [number, number, number] }[] = [
+    { dir: [-0.25, -0.55, 0.8], w: 0.42, h: 0.1, L: 18, c: [1.0, 0.97, 0.92] }, // overhead, in front of the pianist
+    { dir: [-0.75, -0.45, 0.48], w: 0.12, h: 0.32, L: 12, c: [1.0, 0.96, 0.9] }, // high, behind-left of the pianist
+    { dir: [0.9, 0.25, 0.35], w: 0.1, h: 0.36, L: 8, c: [0.9, 0.95, 1.0] }, // tall window card on the right
+  ];
+  for (const st of strips) {
+    const n = Math.hypot(...st.dir);
+    // MuJoCo (x, y, z) → Three (x, z, −y), then undo the environment rotation about Y
+    let dx = st.dir[0] / n, dy = st.dir[2] / n, dz = -st.dir[1] / n;
+    const c = Math.cos(-envRotY), sn = Math.sin(-envRotY);
+    [dx, dz] = [c * dx + sn * dz, -sn * dx + c * dz];
+    const u0 = Math.atan2(dz, dx) / (2 * Math.PI) + 0.5;
+    const v0 = Math.asin(Math.max(-1, Math.min(1, dy))) / Math.PI + 0.5;
+    const hw = st.w / 2, hh = st.h / 2;
+    for (let y = 0; y < H; y++) {
+      const v = 1 - (y + 0.5) / H; // HDR rows are stored top-down
+      if (Math.abs(v - v0) > hh) continue;
+      for (let x = 0; x < W; x++) {
+        let du = (x + 0.5) / W - u0;
+        du -= Math.round(du);
+        if (Math.abs(du) * Math.cos((v0 - 0.5) * Math.PI) > hw / 2) continue;
+        const i = 4 * (y * W + x);
+        data[i] = st.L * st.c[0]; data[i + 1] = st.L * st.c[1]; data[i + 2] = st.L * st.c[2];
+      }
+    }
+  }
 }

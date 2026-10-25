@@ -20,6 +20,9 @@ export interface PianoVisual {
   keyPickMeshes: THREE.Mesh[];
   /** copies hammer/damper poses into their instanced meshes (call after posing) */
   updateInstances: () => void;
+  /** action (cross-section) view: hide the case and every key/hammer/damper right of maxX; null restores */
+  setActionView: (maxX: number | null) => void;
+  caseGroup: THREE.Group;
 }
 
 /** Outer outline of the case (x, y), from the front-left corner round the tail to the front-right. */
@@ -248,6 +251,20 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(2 * n), 2));
       return g.index ? g.toNonIndexed() : g;
     };
+    // capstan + wippen/jack stack on the key at the capstan line, up to the knuckle (hidden by the
+    // pinblock in normal views; visible in the action view)
+    {
+      const dCap = A.yCap - k.pivot[1];
+      const zTopRel = A.zF - A.hk - A.rho - A.pivotZ;
+      const h0 = P.keyStickHeight.v;
+      const stack = mergeGeometries([
+        new THREE.CylinderGeometry(0.003, 0.003, 0.008, 8).rotateX(Math.PI / 2).translate(0, dCap, h0 + 0.004),
+        new THREE.BoxGeometry(0.009, 0.05, 0.012).translate(0, dCap + 0.004, h0 + 0.014),
+        new THREE.BoxGeometry(0.006, 0.008, zTopRel - h0 - 0.02).translate(0, dCap, (zTopRel + h0 + 0.02) / 2),
+      ].map((g) => (g.index ? g.toNonIndexed() : g)))!;
+      for (const a of Object.keys(stack.attributes)) if (!['position', 'normal', 'uv'].includes(a)) stack.deleteAttribute(a);
+      geo.stick = mergeGeometries([geo.stick.index ? geo.stick.toNonIndexed() : geo.stick, stack])!;
+    }
     const topG = colorize(geo.top, new THREE.Color(1, 1, 1));
     const stickG = colorize(geo.stick, k.black ? new THREE.Color(0.9, 0.75, 0.55).multiplyScalar(6) : new THREE.Color(0.62, 0.5, 0.33));
     darkenSides(topG, k);
@@ -277,24 +294,29 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   const hg = hammerGeometries(A.rK, A.rH, A.crownAbove, A.crownR, A.hk);
   const hamWood = new THREE.InstancedMesh(hg.wood, mats.keyWood, keys.length);
   const hamFelt = new THREE.InstancedMesh(hg.felt, mats.hammerFelt, keys.length);
-  const dHead = new THREE.BoxGeometry(0.016, 0.03, 0.02); dHead.translate(0, 0, 0.016);
+  const dHead = mergeGeometries([
+    new THREE.BoxGeometry(0.016, 0.034, 0.026).translate(0, 0, 0.019),
+    new THREE.CylinderGeometry(0.0015, 0.0015, 0.06, 6).rotateX(Math.PI / 2).translate(0, 0, 0.06),
+  ].map((g) => (g.index ? g.toNonIndexed() : g)))!;
   const dFelt = new THREE.BoxGeometry(0.016, 0.03, 0.006); dFelt.translate(0, 0, 0.003);
   const nd = dampers.size;
   const damperHead = new THREE.InstancedMesh(dHead, mats.damperHead, nd);
   const damperFelt = new THREE.InstancedMesh(dFelt, mats.hammerFelt, nd);
   for (const im of [hamWood, hamFelt, damperHead, damperFelt]) { im.frustumCulled = false; im.userData.keep = true; group.add(im); }
   const tmpM = new THREE.Matrix4(), off = new THREE.Matrix4();
+  let hiddenAbove: number | null = null;
+  const zero = new THREE.Vector3(0, 0, 0);
   const updateInstances = () => {
     let i = 0;
     for (const k of keys) {
       const h = hammers.get(k.midi)!;
-      tmpM.compose(h.position, h.quaternion, h.scale);
+      tmpM.compose(h.position, h.quaternion, hiddenAbove !== null && (k.xCenter > hiddenAbove || k.xCenter <= hiddenAbove - 0.03) ? zero : h.scale);
       hamWood.setMatrixAt(i, tmpM); hamFelt.setMatrixAt(i, tmpM); i++;
     }
     let j = 0;
     for (const d of dampers.values()) {
       off.makeTranslation(0, d.userData.offsetY as number, 0);
-      tmpM.compose(d.position, d.quaternion, d.scale).multiply(off);
+      tmpM.compose(d.position, d.quaternion, hiddenAbove !== null && (d.position.x > hiddenAbove || d.position.x <= hiddenAbove - 0.03) ? zero : d.scale).multiply(off);
       damperHead.setMatrixAt(j, tmpM); damperFelt.setMatrixAt(j, tmpM); j++;
     }
     for (const im of [hamWood, hamFelt, damperHead, damperFelt]) im.instanceMatrix.needsUpdate = true;
@@ -325,10 +347,36 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   const sbPts = inn.filter((p) => p.y >= 0.5);
   sbPts.unshift(new THREE.Vector2(inn[0].x, 0.5)); sbPts.push(new THREE.Vector2(inn[inn.length - 1].x, 0.5));
   const sb = new THREE.Mesh(new THREE.ShapeGeometry(shapeFrom(sbPts)), mats.spruce);
-  sb.position.z = 0.79; sb.receiveShadow = true;
+  sb.position.z = 0.818; sb.receiveShadow = true; sb.userData.interior = true;
   group.add(sb);
+  // long bridge on the soundboard under the far ends of the speaking lengths
+  {
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40, x = 0.66 - 1.2 * u;
+      const yEnd = interiorYAt(inn, x) - 0.2;
+      pts.push(new THREE.Vector3(x, Math.max(0.55, yEnd), 0.845));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const bridge = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.012, 6, false), mats.wood);
+    bridge.scale.z = 1;
+    bridge.castShadow = true; bridge.userData.interior = true;
+    group.add(bridge);
+    // hitch pins along the far end of the strings
+    const hp = new THREE.CylinderGeometry(0.0018, 0.0018, 0.014, 6); hp.rotateX(Math.PI / 2);
+    const hpins = new THREE.InstancedMesh(hp, mats.steel, keys.length);
+    hpins.userData.pins = true;
+    const m = new THREE.Matrix4();
+    keys.forEach((k, i) => { const yE = Math.max(0.55, interiorYAt(inn, k.xCenter) - 0.09); m.makeTranslation(k.xCenter, yE, A.stringZ + 0.004); hpins.setMatrixAt(i, m); });
+    group.add(hpins);
+    // capo bar across the treble section
+    const capo = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.03), mats.plate);
+    capo.position.set(0.33, 0.375, A.stringZ + 0.016);
+    capo.castShadow = true; capo.userData.interior = true;
+    group.add(capo);
+  }
   // pinblock (wood, under the plate flange) covers the action between the fallboard and the agraffes
-  group.add(box(1.36, 0.2, 0.03, mats.wood, 0, 0.265, 0.826));
+  { const pb = box(1.36, 0.2, 0.03, mats.wood, 0, 0.265, 0.826); pb.userData.interior = true; group.add(pb); }
   const plateOutline = offsetPolyline(outer, 0.05).filter((p) => p.y > 0.2).map((p) => p.clone());
   plateOutline.unshift(new THREE.Vector2(-0.69, 0.17)); plateOutline.push(new THREE.Vector2(0.69, 0.17));
   const plateShape = shapeFrom(plateOutline);
@@ -338,42 +386,56 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   const plateG = new THREE.ExtrudeGeometry(plateShape, { depth: 0.014, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 16 });
   plateG.translate(0, 0, 0.835);
   const plate = new THREE.Mesh(plateG, mats.plate);
-  plate.castShadow = plate.receiveShadow = true;
+  plate.castShadow = plate.receiveShadow = true; plate.userData.interior = true;
   group.add(plate);
-  // strings: 1–3 per key, running from the capo line towards the hitch pins
-  const strGeo = new THREE.CylinderGeometry(1, 1, 1, 5, 1); // axis along y = string direction
-  const steelStrings: THREE.Matrix4[] = [], copperStrings: THREE.Matrix4[] = [];
-  const m4 = new THREE.Matrix4();
-  for (const k of keys) {
-    const n = k.midi < 29 ? 1 : k.midi < 41 ? 2 : 3;
-    const yEnd = Math.max(0.55, interiorYAt(inn, k.xCenter) - 0.09);
-    const y0 = 0.36, len = yEnd - y0;
-    // visual radii (slightly thickened so strings resolve on screen): wound bass ≈ 2–5 mm, plain steel ≈ 0.8–1.2 mm
-    const rad = k.midi < 41 ? 0.0012 + (41 - k.midi) * 0.00006 : 0.00062 - (k.midi - 41) * 0.0000015;
-    // overstringing: the wound bass strings fan out diagonally towards the bass side and cross
-    // above the tenor strings
-    const bass = k.midi < 41;
-    const yawB = bass ? 0.2 + 0.1 * (41 - k.midi) / 20 : 0;
-    const lenB = bass ? Math.max(0.9, interiorYAt(inn, k.xCenter - 0.25) - 0.15 - y0) / Math.cos(yawB) : len;
-    for (let i = 0; i < n; i++) {
-      const x0 = k.xCenter + (i - (n - 1) / 2) * 0.0026;
-      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), yawB);
-      const L = bass ? lenB : len;
-      const c = new THREE.Vector3(x0 - Math.sin(yawB) * L / 2, y0 + Math.cos(yawB) * L / 2, A.stringZ + 0.0006 + (bass ? 0.022 : 0));
-      m4.compose(c, q, new THREE.Vector3(rad, L, rad));
-      (bass ? copperStrings : steelStrings).push(m4.clone());
+  // strings: drawn into a mipmapped alpha texture on two planes (tenor/treble, and the overstrung
+  // bass 22 mm higher). Sub-millimetre cylinders alias badly; a texture filters cleanly at any distance.
+  {
+    const X0 = -0.72, X1 = 0.72, Y0 = 0.34, Y1 = 2.04;
+    const TW = 4096, TH = 2048;
+    const mk = () => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d')!; g.fillStyle = '#000'; g.fillRect(0, 0, TW, TH); g.strokeStyle = '#fff'; g.lineCap = 'round'; return { c, g }; };
+    const treble = mk(), bassC = mk();
+    const U = (x: number) => ((x - X0) / (X1 - X0)) * TW, V = (y: number) => (1 - (y - Y0) / (Y1 - Y0)) * TH;
+    const pxPerM = TW / (X1 - X0);
+    for (const k of keys) {
+      const n = k.midi < 29 ? 1 : k.midi < 41 ? 2 : 3;
+      const bass = k.midi < 41;
+      const y0 = 0.36;
+      const diam = bass ? 0.0024 + (41 - k.midi) * 0.00012 : 0.00125 - (k.midi - 41) * 0.000003;
+      const g = bass ? bassC.g : treble.g;
+      g.lineWidth = Math.max(1.2, diam * pxPerM);
+      for (let i = 0; i < n; i++) {
+        const x0 = k.xCenter + (i - (n - 1) / 2) * 0.0026;
+        if (bass) {
+          const yaw = 0.2 + 0.1 * (41 - k.midi) / 20;
+          const L = Math.max(0.9, interiorYAt(inn, k.xCenter - 0.25) - 0.15 - y0) / Math.cos(yaw);
+          g.beginPath(); g.moveTo(U(x0), V(y0)); g.lineTo(U(x0 - Math.sin(yaw) * L), V(y0 + Math.cos(yaw) * L)); g.stroke();
+        } else {
+          const yEnd = Math.max(0.55, interiorYAt(inn, k.xCenter) - 0.09);
+          g.beginPath(); g.moveTo(U(x0), V(y0)); g.lineTo(U(x0), V(yEnd)); g.stroke();
+        }
+      }
     }
-  }
-  for (const [list, mat] of [[steelStrings, mats.steel], [copperStrings, mats.copper]] as const) {
-    const im = new THREE.InstancedMesh(strGeo, mat, list.length);
-    list.forEach((m, i) => im.setMatrixAt(i, m));
-    im.castShadow = true;
-    group.add(im);
+    const plane = (cv: HTMLCanvasElement, mat: THREE.MeshStandardMaterial, z: number) => {
+      const t = new THREE.CanvasTexture(cv);
+      t.anisotropy = 16; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+      const m = mat.clone();
+      m.alphaMap = t; m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Y1 - Y0), m);
+      mesh.position.set((X0 + X1) / 2, (Y0 + Y1) / 2, z);
+      mesh.userData.keep = true;
+      mesh.renderOrder = 2;
+      group.add(mesh);
+    };
+    plane(treble.c, mats.steel, A.stringZ + 0.0006);
+    plane(bassC.c, mats.copper, A.stringZ + 0.0226);
   }
   // tuning pins row
   {
+    const m4 = new THREE.Matrix4();
     const pinG = new THREE.CylinderGeometry(0.0035, 0.0035, 0.02, 8); pinG.rotateX(Math.PI / 2);
     const pins = new THREE.InstancedMesh(pinG, mats.steel, keys.length * 2);
+    pins.userData.pins = true;
     let i = 0;
     for (const k of keys) for (let j = 0; j < 2; j++) { m4.makeTranslation(k.xCenter + (j - 0.5) * 0.008, 0.30 + j * 0.018, A.stringZ + 0.012); pins.setMatrixAt(i++, m4); }
     group.add(pins);
@@ -477,7 +539,7 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     group.add(cup, socket);
   }
   // legs with brass casters
-  const legProfile = [[0.0, 0.0], [0.045, 0.0], [0.05, 0.04], [0.042, 0.08], [0.036, 0.3], [0.042, 0.5], [0.06, 0.56], [0.06, caseBottom - 0.02], [0.0, caseBottom - 0.02]].map(([r, z]) => new THREE.Vector2(r, z));
+  const legProfile = [[0.0, 0.0], [0.05, 0.0], [0.062, 0.03], [0.058, 0.07], [0.046, 0.1], [0.044, 0.18], [0.05, 0.36], [0.058, 0.48], [0.075, 0.54], [0.08, caseBottom - 0.02], [0.0, caseBottom - 0.02]].map(([r, z]) => new THREE.Vector2(r, z));
   const legG = new THREE.LatheGeometry(legProfile, 24); legG.rotateX(Math.PI / 2);
   for (const [lx, ly] of [[-0.64, 0.12], [0.64, 0.12], [-0.42, 1.78]]) {
     const leg = new THREE.Mesh(legG, mats.lacquer);
@@ -500,8 +562,11 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     for (const sgn of [-1, 1]) { const p = new THREE.Mesh(postG, mats.lacquer); p.scale.set(1, 1, postH / 0.44); p.position.set(sgn * 0.11, 0, 0.1); p.castShadow = true; lyre.add(p); }
     for (const x of [-0.04, 0, 0.04]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, postH, 6), mats.brass); r.rotation.x = Math.PI / 2; r.position.set(x, 0.02, 0.1 + postH / 2); lyre.add(r); }
     for (const sgn of [-1, 0, 1]) {
-      const ped = roundedBox(0.032, 0.15, 0.012, 0.005, mats.brass);
-      ped.position.set(sgn * 0.065, -0.11, 0.078); ped.rotation.x = -0.12;
+      const ps = new THREE.Shape();
+      ps.moveTo(-0.011, 0.02); ps.lineTo(0.011, 0.02); ps.lineTo(0.019, -0.13); ps.quadraticCurveTo(0, -0.142, -0.019, -0.13); ps.closePath();
+      const pg = new THREE.ExtrudeGeometry(ps, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 8 });
+      const ped = new THREE.Mesh(pg, mats.brass);
+      ped.position.set(sgn * 0.065, -0.05, 0.074); ped.rotation.x = -0.1;
       lyre.add(ped);
     }
     const braceLen = 0.62;
@@ -517,7 +582,7 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, len, 0.03), mats.plate);
     bar.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0.862);
     bar.rotation.z = -Math.atan2(x1 - x0, y1 - y0);
-    bar.castShadow = true;
+    bar.castShadow = true; bar.userData.interior = true;
     group.add(bar);
   }
   // soft contact shadows on the floor under legs, lyre and case (cheap grounding)
@@ -540,9 +605,37 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     }
   }
   // merge everything static (case, plate, legs…) by material: a handful of draw calls instead of dozens
-  const staticRoot = new THREE.Group();
+  const caseRoot = new THREE.Group(), interiorRoot = new THREE.Group();
   const keep = new Set<THREE.Object3D>([...keyObjs.values()]);
-  for (const c of [...group.children]) if (!keep.has(c) && !(c as THREE.InstancedMesh).isInstancedMesh && !c.userData.cutaway && !c.userData.keep) { group.remove(c); staticRoot.add(c); }
-  for (const m of mergeStaticByMaterial(staticRoot)) group.add(m);
-  return { group, keys: keyObjs, hammers, dampers, keyPickMeshes: pick, updateInstances };
+  for (const c of [...group.children]) if (!keep.has(c) && !(c as THREE.InstancedMesh).isInstancedMesh && !c.userData.cutaway && !c.userData.keep) {
+    group.remove(c); (c.userData.interior ? interiorRoot : caseRoot).add(c);
+  }
+  const caseGroup = new THREE.Group(), interiorGroup = new THREE.Group();
+  for (const m of mergeStaticByMaterial(caseRoot)) caseGroup.add(m);
+  for (const m of mergeStaticByMaterial(interiorRoot)) interiorGroup.add(m);
+  group.add(caseGroup, interiorGroup);
+  // parts that the cutaway / action views hide
+  const actionHidden: THREE.Object3D[] = [];
+  group.traverse((o) => { if (o.userData.keep && (o as THREE.Mesh).isMesh && !(o as THREE.InstancedMesh).isInstancedMesh) actionHidden.push(o); });
+  group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh && o.userData.pins) actionHidden.push(o); });
+  // a single string drawn in the action view (the full string bed is hidden there)
+  const actionString = new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0007, 1.2, 6), mats.steel);
+  actionString.position.set(0, 0.36 + 0.6, A.stringZ + 0.0007);
+  actionString.visible = false;
+  group.add(actionString);
+  const cutawayParts: THREE.Object3D[] = [];
+  group.traverse((o) => { if (o.userData.cutaway) cutawayParts.push(o); });
+  /** Action view: show only the action of keys at or below maxX (seen in profile from the treble side). */
+  const setActionView = (maxX: number | null) => {
+    caseGroup.visible = interiorGroup.visible = maxX === null;
+    for (const o of cutawayParts) o.visible = maxX === null;
+    // show only the last two keys left of the cut, so the key/hammer/damper of E5 read in profile
+    for (const [m, o] of keyObjs) { const x = keys.find((k) => k.midi === m)!.xCenter; o.visible = maxX === null || (x <= maxX && x > maxX - 0.03); }
+    for (const o of actionHidden) o.visible = maxX === null;
+    actionString.visible = maxX !== null;
+    if (maxX !== null) actionString.position.x = maxX - 0.012;
+    hiddenAbove = maxX;
+    updateInstances();
+  };
+  return { group, keys: keyObjs, hammers, dampers, keyPickMeshes: pick, updateInstances, setActionView, caseGroup };
 }

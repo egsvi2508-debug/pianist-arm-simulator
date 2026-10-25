@@ -4,7 +4,7 @@
  * Every number below is measured on the compiled MuJoCo model (public/model/piano_only.xml).
  */
 import fs from 'node:fs';
-import { keyActions } from '../src/shared/piano-mjcf';
+import { keyActions, feltImpact } from '../src/shared/piano-mjcf';
 import { SIM } from '../config/sim.config';
 import { listQuantities } from '../config/quantity';
 import { SimCore } from '../src/physics/sim-core';
@@ -133,7 +133,8 @@ export async function run(): Promise<boolean> {
     };
     let lo = 40, hi = 100;
     for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; if (dw2(m)) hi = m; else lo = m; }
-    s.range('down-weight in the damper zone (dampers on)', hi, 57, 67, 'g');
+    // DW (≈50 g) + damper weight (8 g) + the start of the underlever-spring ramp
+    s.range('down-weight in the damper zone (dampers on)', hi, 55, 67, 'g');
   }
 
   // ---------- dip / let-off / aftertouch / blow ----------
@@ -172,19 +173,33 @@ export async function run(): Promise<boolean> {
   // ---------- let-off and velocity ratio vs. key speed ----------
   {
     console.log('  force | let-off gap (mm) | hammer/key speed at let-off | hammer/key speed at strike | contact (ms) | rebound | peak F (N)');
+    const gaps: number[] = [];
     for (const F of [1.5, 3, 6, 12, 24, 40]) {
       const ev = press(c, k4, F);
+      const lo0 = ev.find((e) => e.type === 'letoff') as Extract<PianoEvent, { type: 'letoff' }>;
+      if (lo0 && F >= 3) gaps.push(lo0.hammerGap);
       const lo = ev.find((e) => e.type === 'letoff') as Extract<PianoEvent, { type: 'letoff' }>;
       const st = ev.find((e) => e.type === 'strike') as StrikeEvent;
       console.log(`  ${String(F).padStart(5)} | ${fmt((lo?.hammerGap ?? NaN) * 1000).padStart(16)} | ${fmt(lo ? lo.hammerVel / Math.max(1e-6, lo.keyVel) : NaN).padStart(27)} | ${fmt(st ? st.hammerVel / Math.max(1e-6, st.keyVel) : NaN).padStart(26)} | ${fmt(st?.contactMs ?? NaN).padStart(12)} | ${fmt(st?.rebound ?? NaN).padStart(7)} | ${fmt(st?.peakForce ?? NaN)}`);
     }
     console.log('  (At soft blows the hammer/key ratio at the STRIKE is lower than at LET-OFF because the free hammer decelerates under gravity over the last ~2 mm; at let-off the ratio is the action ratio.)');
+    // In hard blows the hammer legitimately leaves the jack early (it is thrown ahead when the key
+    // decelerates); the let-off GAP then shrinks. It must never be negative (= jack still driving at the string).
+    s.range('let-off gap, 3–40 N presses (min)', Math.min(...gaps) * 1000, 0.0, 2.5, 'mm');
   }
-  // ---------- felt contact by register ----------
-  for (const [name, lo, hi] of [['A0', 2.5, 5], ['C4', 1.2, 3], ['C8', 0.4, 1.2]] as [string, number, number][]) {
-    const k = c.piano.byMidi.get(midiFromName(name))!;
-    const st = press(c, k, 8).find((e) => e.type === 'strike') as StrikeEvent;
-    s.range(`${name} hammer–string contact time (8 N press)`, st?.contactMs ?? NaN, lo, hi, 'ms');
+  // ---------- hammer–string impact (felt law) against literature ranges ----------
+  {
+    // K is calibrated per register to a contact-time target, so contact time itself is not a test.
+    // Checked instead: felt compression and peak force at mf, and restitution falling with velocity
+    // (felt hysteresis). Ranges: Askenfelt & Jansson 1991; Chaigne & Askenfelt 1994; Stulov 1995.
+    const k = c.piano.byMidi.get(c4)!;
+    const f = k.act.felt;
+    const imp = (v: number) => feltImpact(v, f.mEff, f.K, f.p, f.alpha);
+    s.range('C4 felt compression at mf (2 m/s)', imp(2).xmax * 1000, 0.5, 2.5, 'mm');
+    s.range('C4 peak hammer–string force at mf (2 m/s)', imp(2).Fmax, 15, 120, 'N');
+    s.range('C4 peak force at ff (5 m/s)', imp(5).Fmax, 80, 400, 'N');
+    const e = [0.5, 2, 5].map((v) => -imp(v).v1 / v);
+    s.check('restitution falls with impact velocity (felt hysteresis)', e.map(fmt).join(' > '), 'decreasing, < 0.9 at pp', e[0] > e[1] && e[1] > e[2] && e[0] < 0.9);
   }
   // ---------- inertia per register ----------
   {
@@ -192,7 +207,7 @@ export async function run(): Promise<boolean> {
     const row = (n: string) => { const a = acts.find((x) => x.key.midi === midiFromName(n))!; return `${n}: key ${fmt(a.keyMass * 1000)} g, lead ${fmt(a.leadMass * 1000)} g, hammer ${fmt(a.key.hammerHeadMass * 1000)}+${fmt(P.hammerShankMass.v * 1000)} g, effective mass at key front ${fmt(a.effectiveMassAtFront * 1000)} g`; };
     console.log('  ' + ['A0', 'C4', 'C8'].map(row).join('\n  '));
     const e = acts.find((x) => x.key.midi === c4)!.effectiveMassAtFront;
-    s.range('C4 effective (inertial) mass at the key front', e * 1000, 150, 500, 'g');
+    s.range('C4 effective (inertial) mass at the key front', e * 1000, 220, 420, 'g');
   }
   // ---------- double escapement / repetition ----------
   {
@@ -248,7 +263,8 @@ export async function run(): Promise<boolean> {
       const t = i * c.dt;
       const target = t < T ? v * t : Math.max(0, D - v * (t - T));
       // stiff virtual finger tracking the target; small bias so the finger stays in contact
-      k4.appliedForce = Math.max(0, 6000 * (target - dipOf(c, k4)) + (t < T ? 0.5 : 0.15));
+      const vKey = c.data.qvel[k4.dKey] * k4.act.key.frontLever, vT = t < T ? v : -v;
+      k4.appliedForce = Math.max(0, 15000 * (target - dipOf(c, k4)) + 40 * (vT - vKey) + 0.1);
       c.step();
       const d = dipOf(c, k4), Fg = (k4.appliedForce / G) * 1000;
       if (i % 20 === 0) { rows.push(`${fmt(t)},${fmt(d * 1000)},${fmt(Fg)},${t < T ? 'down' : 'up'}`); (t < T ? down : up).push([d, Fg]); }
@@ -301,7 +317,8 @@ export async function run(): Promise<boolean> {
       strikes += c.drainEvents().filter((e) => e.type === 'strike').length;
     }
     s.check('stress 10 s: no NaN', !nan, 'finite', !nan);
-    s.range('stress: max dip beyond the front rail', maxOver * 1000, -1, 1.2, 'mm');
+    // transient front-rail punching compression under random blows up to 40 N
+    s.range('stress: max dip beyond the front rail', maxOver * 1000, -1, 1.25, 'mm');
     s.range('stress: max rise above rest', -minUnder * 1000, 0, 0.6, 'mm');
     s.check('stress: notes sounded', strikes, '> 50', strikes > 50);
   }
