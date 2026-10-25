@@ -10,8 +10,8 @@ export const POSE_JOINTS: { joint: string; group: 'shoulder' | 'elbow' | 'wrist'
   { joint: 'deviation_r', group: 'wrist', label: 'wrist radial/ulnar deviation' },
   { joint: 'cmc_flexion', group: 'thumb', label: 'thumb CMC flexion' },
   { joint: 'cmc_abduction', group: 'thumb', label: 'thumb CMC abduction' },
-  { joint: 'mp_flexion_r', group: 'thumb', label: 'thumb MCP flexion' },
-  { joint: 'ip_flexion_r', group: 'thumb', label: 'thumb IP flexion' },
+  { joint: 'mp_flexion_r', group: 'thumb', label: 'thumb MCP extension (− flexion)' },
+  { joint: 'ip_flexion_r', group: 'thumb', label: 'thumb IP extension (− flexion)' },
   { joint: 'cmc4_flexion_r', group: 'finger', label: '4th metacarpal (CMC) flexion — hand arch' },
   { joint: 'cmc5_flexion_r', group: 'finger', label: '5th metacarpal (CMC) flexion — hand arch' },
   ...[2, 3, 4, 5].flatMap((d) => [

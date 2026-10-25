@@ -4,6 +4,7 @@
  */
 import { buildKeys, midiFromName } from '../shared/keyboard';
 import type { Arm, IKTarget } from './arm';
+import { SIM } from '../../config/sim.config';
 
 const keyTop = (name: string) => {
   const k = buildKeys().find((x) => x.midi === midiFromName(name))!;
@@ -44,8 +45,10 @@ export function fiveFingerPosture(arm: Arm, keys = ['C4', 'D4', 'E4', 'F4', 'G4'
     mcp2_abduction_r: [0, 0.0005], mcp3_abduction_r: [0, 0.0005], mcp4_abduction_r: [0, 0.0005], mcp5_abduction_r: [0, 0.0005],
     // arched hand: knuckles flexed ~25°, not collapsed
     mcp2_flexion_r: [0.45, 0.02], mcp3_flexion_r: [0.45, 0.02], mcp4_flexion_r: [0.45, 0.02], mcp5_flexion_r: [0.45, 0.02],
-
-    md2_flexion_r: [0.35, 0.005], md3_flexion: [0.35, 0.005], md4_flexion_r: [0.35, 0.005], md5_flexion_r: [0.35, 0.005],
   };
-  return arm.solveIK(targets, PIANO_SEED, reg, 400);
+  // DIP follows the PIP through the oblique retinacular ligament (soft DIP–PIP coupling of the model)
+  const c = SIM.pianist.dipPipCoupling.v;
+  const soft = [['md2_flexion_r', 'pm2_flexion_r'], ['md3_flexion', 'pm3_flexion_r'], ['md4_flexion_r', 'pm4_flexion'], ['md5_flexion_r', 'pm5_flexion_r']]
+    .map(([a, b]) => ({ a, b, c, w: 0.05 }));
+  return arm.solveIK(targets, PIANO_SEED, reg, 400, soft);
 }

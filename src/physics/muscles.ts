@@ -1,0 +1,244 @@
+/**
+ * All 63 muscles of the arm:
+ *  - "native": MuJoCo's Hill-type muscle (rigid tendon, MyoArm parameters) — shoulder, elbow,
+ *    forearm rotators, intrinsic hand muscles; excitation = ctrl, MuJoCo does activation dynamics.
+ *  - "compliant": long-tendon wrist/finger muscles driven by our Hill model with an elastic tendon
+ *    (src/physics/hill.ts); the tendon force is applied through MuJoCo's wrapped tendon path.
+ * Excitation of each muscle = manual (UI sliders / presets) + "hold" (posture optimizer), with the
+ * shared FDP belly of fingers 3–5 spreading excitation to neighbouring slips. The juncturae tendinum
+ * are springs between the EDC tendon excursions (fingers 3–4 and 5–4).
+ *
+ * Extensor hood (SIMPLIFIED): the long extensors (EDC2–5, EIP, EDM) pull on the MCP and wrist through
+ * their full tendon path, but only a fraction of their tension reaches the PIP (central slip) and the
+ * DIP (lateral bands → terminal tendon). The fraction grows as the MCP flexes and the hood glides
+ * distally (Garcia-Elias et al. 1991; Valero-Cuevas et al. 1998). Their forces are therefore applied
+ * as generalised forces with those joints' moment arms scaled, and the fibre sees the matching
+ * (scaled) excursion.
+ */
+import { SIM } from '../../config/sim.config';
+import { HillMuscle, HillParams } from './hill';
+import type { SimCore } from './sim-core';
+
+export interface HillSpecJson extends HillParams { tendon: string }
+
+export interface MuscleInfo {
+  name: string;
+  act: number; // actuator id
+  kind: 'native' | 'compliant';
+  tendon: number; // tendon id
+  hill?: HillMuscle;
+  F0: number;
+  region: string;
+}
+
+/** Regions for the UI and reports. */
+export function regionOf(name: string): string {
+  if (/^(DELT|SUPSP|INFSP|SUBSC|TMIN|TMAJ|PECM|LAT|CORB)/.test(name)) return 'shoulder';
+  if (/^(BIC|BRA|BRD|TRI|ANC)/.test(name)) return 'elbow';
+  if (/^(SUP|PT|PQ)$/.test(name)) return 'forearm rotation';
+  if (/^(FCR|FCU|ECRL|ECRB|ECU|PL)$/.test(name)) return 'wrist';
+  if (/^(FDS|FDP|EDC|EIP|EDM)/.test(name)) return 'extrinsic finger';
+  if (/^(FPL|EPL|EPB|APL|OP|APB|FPB|ADP)/.test(name)) return 'thumb';
+  return 'intrinsic hand';
+}
+
+export class MuscleSystem {
+  muscles: MuscleInfo[] = [];
+  byName = new Map<string, MuscleInfo>();
+  manual: Float64Array;
+  hold: Float64Array;
+  excitation: Float64Array;
+  /** hold tool: force per unit excitation of compliant muscles (NaN = off). Their tendon force then
+   *  tracks gain·u + passive, compensating the activation and tendon-stretch lag. */
+  holdGain: Float64Array;
+  /** current juncturae band forces (N), EDC3–EDC4 and EDC5–EDC4 */
+  juncturae = [0, 0];
+  private junc: { k: number; four: number; len0k: number; len04: number }[] = [];
+  enabled = true;
+  /** extensor-hood muscles: muscle index → digit dofs */
+  private hood = new Map<number, { mcpQ: number; pip: number; dip: number; pipQ: number; dipQ: number }>();
+  /** effective musculotendon length used by each compliant muscle's fibre (m) */
+  effLength: Float64Array;
+  private armDofs: number[] = [];
+
+  constructor(public core: SimCore, hillSpecs: HillSpecJson[]) {
+    const { model: m, mj } = core;
+    const hillByName = new Map(hillSpecs.map((h) => [h.name, h]));
+    for (let a = 0; a < m.nu; a++) {
+      const name = mj.mj_id2name(m, mj.mjtObj.mjOBJ_ACTUATOR.value, a) ?? '';
+      if (name.startsWith('servo_')) continue;
+      const tendon = m.actuator_trnid[2 * a];
+      const native = m.actuator_biastype[a] === mj.mjtBias.mjBIAS_MUSCLE.value;
+      const hs = hillByName.get(name);
+      if (!native && !hs) continue;
+      const info: MuscleInfo = {
+        name, act: a, tendon, kind: native ? 'native' : 'compliant',
+        F0: native ? m.actuator_gainprm[10 * a + 2] : hs!.F0, region: regionOf(name),
+      };
+      if (hs) info.hill = new HillMuscle(hs);
+      this.muscles.push(info);
+      this.byName.set(name, info);
+    }
+    const n = this.muscles.length;
+    this.manual = new Float64Array(n);
+    this.hold = new Float64Array(n);
+    this.excitation = new Float64Array(n);
+    this.holdGain = new Float64Array(n).fill(NaN);
+    this.effLength = new Float64Array(n);
+    const jq = (nm: string) => m.jnt_qposadr[core.id('joint', nm)], jd = (nm: string) => m.jnt_dofadr[core.id('joint', nm)];
+    const pipN = (dg: number) => (dg === 4 ? 'pm4_flexion' : `pm${dg}_flexion_r`), dipN = (dg: number) => (dg === 3 ? 'md3_flexion' : `md${dg}_flexion_r`);
+    this.muscles.forEach((mu, i) => {
+      const mm = /^(?:EDC([2-5])|(EIP)|(EDM))$/.exec(mu.name);
+      if (!mm || mu.kind !== 'compliant') return;
+      const dg = mm[1] ? Number(mm[1]) : mm[2] ? 2 : 5;
+      this.hood.set(i, { mcpQ: jq(`mcp${dg}_flexion_r`), pip: jd(pipN(dg)), dip: jd(dipN(dg)), pipQ: jq(pipN(dg)), dipQ: jq(dipN(dg)) });
+    });
+    // juncturae reference: slack in the relaxed hand (finger joints at their rest cascade, wrist neutral)
+    const ref = this.relaxedHandLengths();
+    for (const nm of ['EDC3', 'EDC5']) {
+      const k = this.muscles.findIndex((x) => x.name === nm), four = this.muscles.findIndex((x) => x.name === 'EDC4');
+      if (k >= 0 && four >= 0) this.junc.push({ k, four, len0k: ref[k], len04: ref[four] });
+    }
+    this.equilibrate();
+    core.preStep.push(() => this.apply());
+  }
+
+  private relaxedHandLengths(): Float64Array {
+    const { model: m, data: d, mj } = this.core;
+    const save = Float64Array.from(d.qpos);
+    const R = SIM.pianist.fingerJointRest.v;
+    for (let j = 0; j < m.njnt; j++) {
+      const nm = mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, j) ?? '';
+      const v = /^mcp[2-5]_flexion/.test(nm) ? R.mcp : /^pm[2-5]_flexion/.test(nm) ? R.pip : /^md[2-5]_flexion/.test(nm) ? R.dip
+        : /^(flexion_r|deviation_r|mcp[2-5]_abduction_r)$/.test(nm) ? 0 : null;
+      if (v !== null) d.qpos[m.jnt_qposadr[j]] = v;
+    }
+    mj.mj_fwdPosition(m, d);
+    this.updateEffLength();
+    const out = Float64Array.from(this.effLength);
+    d.qpos.set(save);
+    mj.mj_fwdPosition(m, d);
+    return out;
+  }
+
+  /** Hood transmission to the PIP and DIP for the current MCP flexion. */
+  static hoodFactors(mcp: number): [number, number] {
+    const H = SIM.muscles.extensorHood.v;
+    const s = Math.sin(Math.min(Math.PI / 2, Math.max(0, mcp)));
+    return [H.pip0 + H.pip1 * s, H.dip0 + H.dip1 * s];
+  }
+
+  /** Moment-arm row of muscle i (MuJoCo convention dL/dq, generalised force = row·(−F)), hood applied. */
+  momentRow(i: number): { cols: number[]; vals: number[] } {
+    const { data: d } = this.core;
+    const a = this.muscles[i].act, adr = d.moment_rowadr[a], nnz = d.moment_rownnz[a];
+    const cols: number[] = [], vals: number[] = [];
+    const h = this.hood.get(i);
+    const [cp, cd] = h ? MuscleSystem.hoodFactors(d.qpos[h.mcpQ]) : [1, 1];
+    for (let k = adr; k < adr + nnz; k++) {
+      const c = d.moment_colind[k];
+      cols.push(c);
+      vals.push(d.actuator_moment[k] * (h && c === h.pip ? cp : h && c === h.dip ? cd : 1));
+    }
+    return { cols, vals };
+  }
+
+  /** Effective musculotendon length: the hood takes up part of the IP excursion of the extensors. */
+  updateEffLength() {
+    const { data: d } = this.core;
+    const H = SIM.muscles.extensorHood.v;
+    this.muscles.forEach((mu, i) => {
+      let L = d.ten_length[mu.tendon];
+      const h = this.hood.get(i);
+      if (h) {
+        const [cp, cd] = MuscleSystem.hoodFactors(d.qpos[h.mcpQ]);
+        const a = mu.act, adr = d.moment_rowadr[a], nnz = d.moment_rownnz[a];
+        for (let k = adr; k < adr + nnz; k++) {
+          const c = d.moment_colind[k];
+          if (c === h.pip) L -= (1 - cp) * d.actuator_moment[k] * (d.qpos[h.pipQ] - H.pipRef);
+          if (c === h.dip) L -= (1 - cd) * d.actuator_moment[k] * (d.qpos[h.dipQ] - H.dipRef);
+        }
+      }
+      this.effLength[i] = L;
+    });
+  }
+
+  /** Puts every compliant fibre in static equilibrium with the current tendon length. */
+  equilibrate() {
+    this.updateEffLength();
+    this.muscles.forEach((mu, i) => { if (mu.hill) mu.hill.equilibrate(this.effLength[i]); });
+  }
+
+  setManual(name: string, u: number) { const i = this.muscles.findIndex((m) => m.name === name); if (i >= 0) this.manual[i] = u; }
+  clearManual() { this.manual.fill(0); }
+
+  /** Excitations → MuJoCo controls (native) and tendon forces (compliant). Runs before every step. */
+  apply() {
+    const { data, dt } = this.core;
+    const n = this.muscles.length;
+    for (let i = 0; i < n; i++) this.excitation[i] = Math.min(1, Math.max(0, this.manual[i] + this.hold[i]));
+    // shared FDP belly (fingers 3–5): VOLUNTARY (manual) excitation of one slip spreads to its
+    // neighbours (the posture tool's background tone is applied per slip)
+    const c = SIM.muscles.fdpCommonBelly.v;
+    const idx = ['FDP3', 'FDP4', 'FDP5'].map((nm) => this.muscles.findIndex((m) => m.name === nm));
+    if (idx.every((k) => k >= 0)) {
+      const man = idx.map((k) => this.manual[k]);
+      idx.forEach((k, j) => {
+        const others = man.filter((_, q) => q !== j);
+        const spread = Math.max(man[j], c * Math.max(...others));
+        this.excitation[k] = Math.min(1, Math.max(0, spread + this.hold[k]));
+      });
+    }
+    const ctrl = data.ctrl, qfrc = data.qfrc_applied;
+    this.updateEffLength();
+    const L = this.effLength;
+    const kF = SIM.muscles.holdForceGain.v;
+    for (const dof of this.armDofs) qfrc[dof] = 0;
+    this.armDofs.length = 0;
+    for (let i = 0; i < n; i++) {
+      const mu = this.muscles[i];
+      let u = this.enabled ? this.excitation[i] : 0;
+      if (mu.kind === 'native') { ctrl[mu.act] = u; continue; }
+      const G = this.holdGain[i];
+      if (this.enabled && G === G) u = Math.min(1, Math.max(0, u + (kF * (G * u + mu.hill!.passiveForce() - mu.hill!.F)) / mu.F0));
+      const F = mu.hill!.step(dt, u, L[i]);
+      if (!this.hood.has(i)) { ctrl[mu.act] = -F; continue; }
+      // extensor hood: generalised force with the hood-scaled moment arms
+      ctrl[mu.act] = 0;
+      const row = this.momentRow(i);
+      row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * F; this.armDofs.push(c); });
+    }
+    // juncturae tendinum: E = ½k(Δe − slack)², Δe = excursion difference; tension +F on the more
+    // lengthened tendon, −F (relief) on the other
+    const kJ = SIM.muscles.juncturaeStiffness.v, slack = SIM.muscles.juncturaeSlack.v;
+    this.junc.forEach((j, q) => {
+      const de = (L[j.k] - j.len0k) - (L[j.four] - j.len04);
+      const s = Math.abs(de) > slack ? de - Math.sign(de) * slack : 0;
+      const F = kJ * s;
+      this.juncturae[q] = F;
+      // tension +F on tendon k, relief on EDC4 (never below slack): through the hood rows
+      const Fk = this.muscles[j.k].hill!.F, F4 = this.muscles[j.four].hill!.F;
+      const addK = Math.max(-Fk, F), add4 = Math.max(-F4, -F);
+      for (const [idx, add] of [[j.k, addK], [j.four, add4]] as [number, number][]) {
+        const row = this.momentRow(idx);
+        row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * add; this.armDofs.push(c); });
+      }
+    });
+  }
+
+  /** Current muscle forces (N, positive = pulling). */
+  forces(): Float64Array {
+    const out = new Float64Array(this.muscles.length);
+    const f = this.core.data.actuator_force;
+    this.muscles.forEach((mu, i) => { out[i] = mu.kind === 'native' ? -f[mu.act] : mu.hill!.F; });
+    return out;
+  }
+
+  /** Current activations (0–1): MuJoCo's activation state for native muscles, ours for compliant. */
+  activations(): Float64Array {
+    const { model: m, data: d } = this.core;
+    const out = new Float64Array(this.muscles.length);
+    this.muscles.forEach((mu, i) => { out[i] = mu.kind === 'native' ? d.act[m.actuator_actadr[mu.act]] : mu.hill!.a; });
+    return out;
+  }
+}

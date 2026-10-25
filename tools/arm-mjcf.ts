@@ -37,9 +37,9 @@ export interface CompiledMuscle { biasprm: number[]; gainprm: number[] }
  * call again with the compiled per-body inertias so masses can be scaled to de Leva exactly —
  * several MyoArm bodies have no <inertial> and get their mass from their bone mesh volume.
  */
-export interface HillSpec { name: string; tendon: string; F0: number; L0: number; alpha0: number; Ls: number }
+export interface HillSpec { name: string; tendon: string; F0: number; L0: number; alpha0: number; Ls: number; Lrange: [number, number] }
 
-export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?: Map<string, CompiledMuscle>): { xml: string; meshes: string[]; hill: HillSpec[] } {
+export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?: Map<string, CompiledMuscle>, mtuRange?: Map<string, [number, number]>): { xml: string; meshes: string[]; hill: HillSpec[] } {
   const src = fs.readFileSync('vendor/myoarm/myoarm_r.xml', 'utf8');
   const doc = new DOMParser().parseFromString(src, 'text/xml');
   const root = doc.documentElement as unknown as XElement;
@@ -75,12 +75,19 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
   for (const j of ['elv_angle_r', 'shoulder_elv_r', 'shoulder_rot_r', 'shoulder1_r2_r']) setJ(j, { damping: fmt(PI.shoulderDamping.v) });
   const fingerJ = { damping: fmt(PI.fingerDamping.v), armature: fmt(PI.fingerArmature.v) };
   for (const d of [2, 3, 4, 5]) {
-    setJ(`mcp${d}_flexion_r`, { ...fingerJ, range: `${fmt(PI.mcpExtension.v)} 1.5708` });
-    setJ(`mcp${d}_abduction_r`, { ...fingerJ, range: r2(PI.mcpAbductionRange.v) });
-    setJ(d === 4 ? 'pm4_flexion' : `pm${d}_flexion_r`, { ...fingerJ, range: `0 ${fmt(PI.pipFlexionMax.v)}` });
-    setJ(d === 3 ? 'md3_flexion' : `md${d}_flexion_r`, { ...fingerJ, range: `-0.17 ${fmt(PI.dipFlexionMax.v)}` });
+    // passive joint (capsule/ligament) elasticity toward the relaxed-hand cascade
+    const js = PI.fingerJointStiffness.v, jr = PI.fingerJointRest.v;
+    setJ(`mcp${d}_flexion_r`, { ...fingerJ, range: `${fmt(PI.mcpExtension.v)} 1.5708`, stiffness: fmt(js.mcp), springref: fmt(jr.mcp) });
+    setJ(`mcp${d}_abduction_r`, { ...fingerJ, range: r2(PI.mcpAbductionRange.v), stiffness: fmt(js.mcp) });
+    setJ(d === 4 ? 'pm4_flexion' : `pm${d}_flexion_r`, { ...fingerJ, range: `0 ${fmt(PI.pipFlexionMax.v)}`, stiffness: fmt(js.pip), springref: fmt(jr.pip) });
+    setJ(d === 3 ? 'md3_flexion' : `md${d}_flexion_r`, { ...fingerJ, range: `-0.17 ${fmt(PI.dipFlexionMax.v)}`, stiffness: fmt(js.dip), springref: fmt(jr.dip) });
   }
-  for (const j of ['cmc_flexion', 'cmc_abduction', 'mp_flexion_r', 'ip_flexion_r']) setJ(j, fingerJ);
+  for (const j of ['cmc_flexion', 'cmc_abduction']) setJ(j, fingerJ);
+  {
+    const js = PI.fingerJointStiffness.v, jr = PI.fingerJointRest.v;
+    setJ('mp_flexion_r', { ...fingerJ, stiffness: fmt(js.mcp), springref: fmt(jr.thumbMp) });
+    setJ('ip_flexion_r', { ...fingerJ, stiffness: fmt(js.pip), springref: fmt(jr.thumbIp) });
+  }
 
   // ---------------------------------------------------------------- segment masses (de Leva 1996)
   const M = PI.bodyMass.v;
@@ -208,12 +215,73 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
   // ---------------------------------------------------------------- passive muscle force calibration
   if (muscles) {
     const sc = SIM.muscles.passiveForceScale.v;
+    const widened: string[] = [];
     for (const g of all('general')) {
       const mm = muscles.get(g.getAttribute('name') ?? '');
       if (!mm) continue;
       const b = [...mm.biasprm]; b[7] *= sc;
       g.setAttribute('biasprm', b.slice(0, 9).map(fmt).join(' '));
       g.setAttribute('gainprm', mm.gainprm.slice(0, 9).map(fmt).join(' '));
+      // MuJoCo normalises muscle length by the actuator length range. MyoArm's ranges were computed
+      // for its own hand geometry; after the segment scaling and the added CMC joints some muscles
+      // (notably the lumbricals: 3.4 mm range) leave them and their passive force saturates. The range
+      // is widened to cover the length envelope sampled on THIS model (union with MyoArm's range).
+      const name = g.getAttribute('name') ?? '';
+      const smp = mtuRange?.get(name), lr = (g.getAttribute('lengthrange') ?? '').split(' ').map(Number);
+      // (hand intrinsics only: the upper-arm sampling envelope includes non-physiological combined
+      // extremes, and MyoArm's shoulder/elbow ranges match its validated geometry)
+      if (smp && lr.length === 2 && /^(RI|LU_RB|UI_UB|OP)/.test(name)) {
+        const nl = [Math.min(lr[0], smp[0]), Math.max(lr[1], smp[1])];
+        if (nl[0] < lr[0] - 1e-4 || nl[1] > lr[1] + 1e-4) {
+          widened.push(`${name} ${(1000 * (lr[1] - lr[0])).toFixed(1)}→${(1000 * (nl[1] - nl[0])).toFixed(1)} mm`);
+          g.setAttribute('lengthrange', nl.map(fmt).join(' '));
+          // gainprm/biasprm[2] (peak force) stay; MuJoCo's L0 follows the new range
+        }
+      }
+    }
+    if (widened.length) console.log(`muscle length ranges widened: ${widened.join(', ')}`);
+  }
+
+  // ---------------------------------------------------------------- extensor routing at the DIP
+  // MyoHand's terminal-tendon path gives some fingers twice the DIP extension moment arm measured
+  // by An et al. 1983; the path points around the DIP (wrap cylinder, its side site, and the
+  // extensor via-points on the middle/distal phalanx next to the joint) are moved toward the bone
+  // axis by a per-finger factor.
+  {
+    const ord = ['', '', 'Second', 'Third', 'Fourth', 'Fifth'];
+    const fac = PI.extensorDipRoutingScale.v;
+    const v3 = (e: XElement, a: string) => (e.getAttribute(a) ?? '0 0 0').split(' ').map(Number);
+    for (const dg of [2, 3, 4, 5]) {
+      const sc = fac[dg];
+      const dist = byName('body', `distph${dg}_r`)!;
+      const jp = v3(dist, 'pos'); // DIP position in the middle-phalanx frame
+      const n = Math.hypot(...jp), ax = jp.map((x) => x / n);
+      // scale the component perpendicular to the bone axis through point o
+      const squeeze = (e: XElement, o: number[]) => {
+        const p = v3(e, 'pos'), rel = p.map((x, i) => x - o[i]);
+        const along = rel[0] * ax[0] + rel[1] * ax[1] + rel[2] * ax[2];
+        e.setAttribute('pos', rel.map((x, i) => o[i] + ax[i] * along + (x - ax[i] * along) * sc).map(fmt).join(' '));
+      };
+      const wrap = byName('geom', `${ord[dg]}md_wrap`)!;
+      squeeze(wrap, jp);
+      const sz = v3(wrap, 'size'); wrap.setAttribute('size', `${fmt(sz[0] * sc)} ${fmt(sz[1])}`);
+      const tendons = dg === 5 ? ['EDC5', 'EDM'] : dg === 2 ? ['EDC2', 'EIP'] : [`EDC${dg}`];
+      const done = new Set<XElement>();
+      for (const t of tendons) {
+        const ten = byName('spatial', `${t}_tendon`)!;
+        const kids = Array.from(ten.childNodes).filter((c) => (c as XElement).tagName) as XElement[];
+        const wi = kids.findIndex((c) => c.getAttribute('geom') === `${ord[dg]}md_wrap`);
+        const side = kids[wi]?.getAttribute('sidesite');
+        // the via-point just before the wrap (middle phalanx) and every point after it (distal phalanx)
+        const pts = [kids[wi - 1], ...kids.slice(wi + 1)].map((c) => c?.getAttribute('site')).filter(Boolean) as string[];
+        if (side) pts.push(side);
+        for (const sn of pts) {
+          const se = byName('site', sn)!;
+          if (done.has(se)) continue; done.add(se);
+          const body = (se.parentNode as XElement).getAttribute('name');
+          squeeze(se, body === `distph${dg}_r` ? [0, 0, 0] : jp);
+        }
+      }
     }
   }
 
@@ -228,25 +296,17 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
     const [L0, alpha0] = comp[name];
     const mm = muscles?.get(name);
     const F0 = mm ? mm.gainprm[2] : Number((g.getAttribute('gainprm') ?? '0 0 100').split(' ')[2]);
-    const lr = (g.getAttribute('lengthrange') ?? '0.3 0.35').split(' ').map(Number);
-    // tendon slack length: fibres at optimal length at mid excursion of the muscle–tendon unit
-    const Ls = 0.5 * (lr[0] + lr[1]) - L0 * Math.cos(alpha0);
-    hill.push({ name, tendon: g.getAttribute('tendon')!, F0, L0, alpha0, Ls });
+    // muscle–tendon length range sampled on THIS model's geometry and joint ranges (pass 1)
+    const lr = mtuRange?.get(name) ?? (g.getAttribute('lengthrange') ?? '0.3 0.35').split(' ').map(Number);
+    // tendon slack length: fibres at optimal length at a set fraction of the MTU excursion
+    const fr = SIM.muscles.optimalAtExcursion.v;
+    const Ls = lr[0] + fr * (lr[1] - lr[0]) - L0 * Math.cos(alpha0);
+    hill.push({ name, tendon: g.getAttribute('tendon')!, F0, L0, alpha0, Ls, Lrange: [lr[0], lr[1]] });
     for (const a of ['gainprm', 'biasprm', 'lengthrange', 'dynprm']) g.removeAttribute(a);
     g.setAttribute('dyntype', 'none'); g.setAttribute('gaintype', 'fixed'); g.setAttribute('biastype', 'none');
     g.setAttribute('gainprm', '1'); g.setAttribute('ctrllimited', 'true'); g.setAttribute('ctrlrange', `${fmt(-4 * F0)} 0`);
   }
-  // juncturae tendinum: soft coupling of the extensor digitorum tendons of fingers 3–5
-  {
-    const eqEl = Array.from(root.childNodes).find((n) => (n as XElement).tagName === 'equality') as XElement;
-    for (const other of ['EDC3_tendon', 'EDC5_tendon']) {
-      const e = doc.createElement('tendon');
-      e.setAttribute('name', `juncturae_${other}`); e.setAttribute('tendon1', other); e.setAttribute('tendon2', 'EDC4_tendon');
-      e.setAttribute('polycoef', `0 ${fmt(SIM.muscles.juncturaeCoupling.v)} 0 0 0`);
-      e.setAttribute('solref', '0.04 1');
-      eqEl.appendChild(e);
-    }
-  }
+  // juncturae tendinum: springs between EDC tendon excursions, applied in src/physics/muscles.ts
 
   // ---------------------------------------------------------------- pose-mode servos
   const act = Array.from(root.childNodes).find((n) => (n as XElement).tagName === 'actuator') as XElement;

@@ -120,7 +120,7 @@ export class Arm {
    * Damped least-squares IK on the independent joints, done on a scratch MjData (does not
    * disturb the running simulation). `reg` pulls joints toward preferred angles (weight per joint).
    */
-  solveIK(targets: IKTarget[], seed: Record<string, number>, reg: Record<string, [number, number]> = {}, iters = 300): { q: Record<string, number>; err: number } {
+  solveIK(targets: IKTarget[], seed: Record<string, number>, reg: Record<string, [number, number]> = {}, iters = 300, soft: { a: string; b: string; c: number; w: number }[] = []): { q: Record<string, number>; err: number } {
     const { mj, core } = this;
     const m = core.model;
     const d = new mj.MjData(m);
@@ -192,6 +192,14 @@ export class Arm {
         const rg = reg[j.name];
         if (rg) { A[i][i] += rg[1]; b[i] += rg[1] * (rg[0] - q[i]); }
       });
+      // soft linear couplings q_a ≈ c·q_b (e.g. DIP–PIP)
+      for (const sc of soft) {
+        const ia = this.joints.findIndex((j) => j.name === sc.a), ib = this.joints.findIndex((j) => j.name === sc.b);
+        if (ia < 0 || ib < 0) continue;
+        const r = q[ia] - sc.c * q[ib];
+        A[ia][ia] += sc.w; A[ia][ib] -= sc.w * sc.c; A[ib][ia] -= sc.w * sc.c; A[ib][ib] += sc.w * sc.c * sc.c;
+        b[ia] -= sc.w * r; b[ib] += sc.w * sc.c * r;
+      }
       const dq = solveSym(A, b);
       let step = 0;
       for (let i = 0; i < n; i++) {

@@ -10,6 +10,7 @@ import { SIM } from '../config/sim.config';
 import { pianoMjcf } from '../src/shared/piano-mjcf';
 import { buildArmScene, CompiledInertia, CompiledMuscle } from './arm-mjcf';
 import { getMujoco } from '../src/physics/mujoco-loader';
+import { SIM as SIMCFG } from '../config/sim.config';
 
 const OUT = path.resolve('public/model');
 fs.mkdirSync(OUT, { recursive: true });
@@ -66,9 +67,34 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       biasprm: Array.from(model.actuator_biasprm.slice(10 * a, 10 * a + 10)), gainprm: Array.from(model.actuator_gainprm.slice(10 * a, 10 * a + 10)),
     });
   }
+  // muscle–tendon length ranges of the compliant muscles: deterministic random sampling of the
+  // arm joints within their ranges (girdle couplings applied), tendon lengths via mj_tendon
+  const mtuRange = new Map<string, [number, number]>();
+  {
+    const d = new mj.MjData(model);
+    // every muscle (compliant: tendon slack lengths; native: length ranges for MuJoCo's normalisation)
+    const names: string[] = [], tid: number[] = [];
+    for (let a = 0; a < model.nu; a++) {
+      const n = mj.mj_id2name(model, mj.mjtObj.mjOBJ_ACTUATOR.value, a);
+      if (n.startsWith('servo_') || model.actuator_trntype[a] !== mj.mjtTrn.mjTRN_TENDON.value) continue;
+      names.push(n); tid.push(model.actuator_trnid[2 * a]);
+    }
+    const lo = names.map(() => Infinity), hi = names.map(() => -Infinity);
+    const armJ: number[] = [];
+    const first = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, 'humerus_r');
+    for (let j = 0; j < model.njnt; j++) { let b = model.jnt_bodyid[j]; while (b > 0 && b !== first) b = model.body_parentid[b]; if (b === first) armJ.push(j); }
+    let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    for (let s = 0; s < 4000; s++) {
+      for (const j of armJ) { const a = model.jnt_range[2 * j], b2 = model.jnt_range[2 * j + 1]; d.qpos[model.jnt_qposadr[j]] = a + (b2 - a) * (s < 8 ? (s % 2) : rnd()); }
+      mj.mj_kinematics(model, d); mj.mj_comPos(model, d); mj.mj_tendon(model, d);
+      tid.forEach((t, k) => { const L = d.ten_length[t]; lo[k] = Math.min(lo[k], L); hi[k] = Math.max(hi[k], L); });
+    }
+    names.forEach((n, k) => mtuRange.set(n, [lo[k], hi[k]]));
+    d.delete();
+  }
   model.delete();
   // pass 2: scaled to de Leva with explicit inertials, calibrated passive muscle forces
-  const arm = buildArmScene(compiled, muscles);
+  const arm = buildArmScene(compiled, muscles, mtuRange);
   fs.writeFileSync(path.join(OUT, 'arm_scene.xml'), arm.xml);
   fs.mkdirSync(path.join(OUT, 'meshes'), { recursive: true });
   for (const m of arm.meshes) fs.copyFileSync(path.join('vendor/myoarm', m), path.join(OUT, m));
