@@ -321,6 +321,19 @@ export async function run(): Promise<boolean> {
     const dw0 = dwAt(L), dwB = dwAt(L - back);
     s.range(`DW pressed ${back * 1000} mm further back / at the playing point`, dwB / dw0, 1.08, 1.2, '×');
   }
+  // ---------- key-bottom (front-rail punching) compliance: how "pressing into the keybed" feels ----------
+  {
+    const comp: string[] = [];
+    let prev = 0, mono = true;
+    for (const F of [5, 10, 20, 40]) {
+      c.reset(); c.settle(0.2); k4.appliedForce = F; c.step(600);
+      const over = (dipOf(c, k4) - k4.act.key.dip) * 1000;
+      comp.push(`${F} N→${fmt(over)} mm`);
+      if (over < prev - 1e-4) mono = false; prev = over;
+    }
+    console.log('  key-bottom felt compression beyond the 10 mm dip (static): ' + comp.join(', '));
+    s.check('key-bottom felt: firm, compresses more under more force', comp.join(', '), 'monotonic, ≤ 1 mm at 40 N', mono && prev <= 1.0);
+  }
   // ---------- release ----------
   {
     c.reset(); c.settle(0.2);

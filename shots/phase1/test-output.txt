@@ -17,6 +17,7 @@ wrote public/model/arm_scene.xml (+54 meshes)
   repetition (12 N strokes, 30 % duty, 1 s): 6 Hz: 6/6, 8 Hz: 8/8, 10 Hz: 10/10, 12 Hz: 12/12, 14 Hz: 2/14, 16 Hz: 2/16
   touch curve (2 mm/s, force on key, g): down@2mm 48.93, @6mm 56.36, before notch @8.3mm 56.8, let-off peak 66.24, after let-off @9.5mm 57.51; up@6mm 33.94, @2mm 26.51 → docs/touch-curve-C4.csv
   soft blows: 0.9N→0  1N→0  1.1N→0.1826  1.2N→0.2539  1.3N→0.2933  1.4N→0.3523  1.5N→0.4191  1.6N→0.4756  1.7N→0.5306  1.8N→0.5749  1.9N→0.6179  2N→0.67
+  key-bottom felt compression beyond the 10 mm dip (static): 5 N→0.01813 mm, 10 N→0.03484 mm, 20 N→0.05499 mm, 40 N→0.07352 mm
 
 === Phase 1 — Piano ===
  PASS  every config value has a source                           109 values              expected all sourced
@@ -65,6 +66,7 @@ wrote public/model/arm_scene.xml (+54 meshes)
  PASS  touch curve: key returns to rest                          -0.001448 mm            expected < 0.5 mm
  PASS  soft blows: velocity rises smoothly once sounding         0.1826,0.2539,0.2933,0.3523,0.4191,0.4756,0.5306,0.5749,0.6179,0.67  expected monotonic, steps < 0.15 m/s
  PASS  DW pressed 30 mm further back / at the playing point      1.147 ×                 expected [1.08, 1.2] ×
+ PASS  key-bottom felt: firm, compresses more under more force   5 N→0.01813 mm, 10 N→0.03484 mm, 20 N→0.05499 mm, 40 N→0.07352 mm  expected monotonic, ≤ 1 mm at 40 N
  PASS  key return time to < 0.2 mm                               103 ms                  expected [10, 250] ms
  PASS  overshoot above rest on return                            0.07289 mm              expected [0, 0.3] mm
  PASS  damper falls back → note off event                        true                    expected damp event
@@ -74,8 +76,8 @@ wrote public/model/arm_scene.xml (+54 meshes)
  PASS  stress: max rise above rest                               0.09537 mm              expected [0, 0.6] mm
  PASS  stress: notes sounded                                     188                     expected > 50
  PASS  determinism: identical event logs                         21 events               expected identical
- PASS  piano-only model cost (88 keys)                           0.4797 ms/step          expected informational
---- 56/56 passed
-(phase1: 356.0 s)
+ PASS  piano-only model cost (88 keys)                           0.4504 ms/step          expected informational
+--- 57/57 passed
+(phase1: 359.1 s)
 
 ALL SUITES PASSED

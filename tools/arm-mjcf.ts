@@ -119,7 +119,7 @@ export function buildArmScene(): { xml: string; meshes: string[] } {
   for (const n of handBodies) scaleBody(n, fH);
 
   // ---------------------------------------------------------------- pose-mode servos
-  const act = all('actuator')[0];
+  const act = Array.from(root.childNodes).find((n) => (n as XElement).tagName === 'actuator') as XElement;
   const stiff = { shoulder: PI.servoStiffnessShoulder.v, elbow: PI.servoStiffnessElbow.v, wrist: PI.servoStiffnessWrist.v, finger: PI.servoStiffnessFinger.v, thumb: PI.servoStiffnessFinger.v };
   for (const pj of POSE_JOINTS) {
     const j = byName('joint', pj.joint)!;
@@ -140,8 +140,9 @@ export function buildArmScene(): { xml: string; meshes: string[] } {
   // ---------------------------------------------------------------- piano keys within reach + bench
   const piano = pianoMjcf(SIM.piano.armSimulatedLowMidi.v, SIM.piano.armSimulatedHighMidi.v);
   const ser = new XMLSerializer();
+  const top = (tag: string) => Array.from(root.childNodes).find((n) => (n as XElement).tagName === tag) as XElement | undefined;
   const inner = (tag: string) => {
-    const e = all(tag)[0];
+    const e = top(tag);
     return e ? Array.from(e.childNodes).map((n) => ser.serializeToString(n)).join('') : '';
   };
   const benchTop = PI.benchHeight.v;
