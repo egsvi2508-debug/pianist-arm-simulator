@@ -285,6 +285,36 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
     }
   }
 
+  // ---------------------------------------------------------------- flexor / lumbrical routing
+  // Via-points next to a finger joint moved toward (factor < 1) or away from (> 1) the bone axis, to
+  // bring MyoHand's moment arms to An et al. 1983: FDP at the PIP (too large) and the lumbricals at
+  // the MCP (too small: their path ran almost through the joint instead of palmar to the deep
+  // transverse metacarpal ligament).
+  {
+    const v3 = (e: XElement, a: string) => (e.getAttribute(a) ?? '0 0 0').split(' ').map(Number);
+    const mcName = ['', '', 'secondmc_r', 'thirdmc_r', 'fourthmc_r', 'fifthmc_r'];
+    for (const corr of PI.fingerRoutingCorrections.v) {
+      for (const [dgS, fac] of Object.entries(corr.factors)) {
+        const dg = Number(dgS);
+        const parent = corr.joint === 'pip' ? `${dg}proxph_r` : mcName[dg];
+        const child = corr.joint === 'pip' ? `midph${dg}_r` : `${dg}proxph_r`;
+        const jp = v3(byName('body', child)!, 'pos');
+        const n = Math.hypot(...jp), ax = jp.map((x) => x / n);
+        const ten = byName('spatial', `${corr.muscle}${dg}_tendon`)!;
+        const sites = (Array.from(ten.childNodes).filter((c) => (c as XElement).tagName === 'site') as XElement[]).map((c) => byName('site', c.getAttribute('site')!)!);
+        for (const se of sites) {
+          const body = (se.parentNode as XElement).getAttribute('name');
+          const o = body === parent ? jp : body === child ? [0, 0, 0] : null;
+          if (!o) continue;
+          const p = v3(se, 'pos'), rel = p.map((x, i) => x - o[i]);
+          if (Math.hypot(...rel) > corr.radius) continue;
+          const along = rel[0] * ax[0] + rel[1] * ax[1] + rel[2] * ax[2];
+          se.setAttribute('pos', rel.map((x, i) => o[i] + ax[i] * along + (x - ax[i] * along) * fac).map(fmt).join(' '));
+        }
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- compliant-tendon muscles
   // The long-tendon wrist/finger muscles become plain force actuators along their (wrapped) MyoArm
   // tendon paths; the force comes from the Hill model with an elastic tendon (src/physics/hill.ts).

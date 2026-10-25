@@ -84,6 +84,24 @@ PHASES.phase2 = [
   armShot('14_cg_side_close', 'arm-side', 'C–G position'),
 ];
 
+const clickBtn = (p: Page, text: string) => p.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent === ${JSON.stringify(text)}).click()`);
+const settle = async (p: Page, sec: number) => { const t = (await p.evaluate('window.sim.time()')) as number; await p.evaluate('window.sim.pause(true)'); await p.evaluate(`window.sim.seek(${t + sec})`); };
+const muscleShot = (name: string, view: string, preset: string | null, sec = 1.0, ui = false): Shot => ({
+  name, query: `view=${view}${ui ? '' : '&ui=0'}`, steps: async (p) => { if (preset) await clickBtn(p, preset); await settle(p, sec); },
+});
+PHASES.phase3 = [
+  muscleShot('01_hold_front', 'arm-front', null, 1.5),
+  muscleShot('02_hold_side', 'arm-side', null, 1.5),
+  muscleShot('03_hold_hand', 'hand', null, 1.5),
+  muscleShot('04_biceps40_side', 'arm-side', 'biceps 40 %', 0.8),
+  muscleShot('05_edc4_hand', 'hand', 'lift finger 4 (EDC4)', 0.6),
+  muscleShot('06_claw_hand', 'hand', 'claw (EDC + FDP)', 0.6),
+  muscleShot('07_intrinsic_plus_hand', 'hand', 'intrinsic plus (lumbricals)', 0.6),
+  muscleShot('08_pianist', 'pianist', null, 1.0),
+  { name: '09_limp_front', query: 'view=arm-front&ui=0', steps: async (p) => { await clickBtn(p, 'limp'); await settle(p, 2.0); } },
+  muscleShot('10_with_ui', 'arm-front', 'wrist co-contraction', 0.6, true),
+];
+
 async function main() {
   const phase = process.argv[2] ?? 'phase1';
   const shots = PHASES[phase];

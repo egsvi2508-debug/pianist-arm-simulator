@@ -186,7 +186,11 @@ export const SIM = {
     // hand arch: 4th/5th carpometacarpal flexion (MyoArm keeps the metacarpals rigid)
     cmc4Range: q([0, 0.26] as [number, number], 'rad', 'Normal 4th CMC flexion ≈ 10–15° (El-Shennawy et al. 2001; anatomist review)'),
     cmc5Range: q([0, 0.44] as [number, number], 'rad', 'Normal 5th CMC flexion ≈ 20–30° (El-Shennawy et al. 2001)'),
-    extensorDipRoutingScale: q({ 2: 0.76, 3: 0.85, 4: 0.49, 5: 0.83 } as Record<number, number>, '× offset from bone axis', 'CALIBRATED: brings the terminal-tendon (EDC/EDM/EIP) DIP extension moment arm of the MyoHand routing to An et al. 1983 (≈ 2 mm index, scaled by digit size); MyoHand had 2.3–4.3 mm'),
+    extensorDipRoutingScale: q({ 2: 1, 3: 1, 4: 0.7, 5: 1 } as Record<number, number>, '× offset from bone axis', 'CALIBRATED: brings the terminal-tendon (EDC/EDM/EIP) DIP extension moment arm of the MyoHand routing to An et al. 1983 (≈ 2 mm index, scaled by digit size); MyoHand had 2.3–4.3 mm'),
+    fingerRoutingCorrections: q([
+      { muscle: 'FDP', joint: 'pip', radius: 0.016, factors: { 2: 0.75, 3: 0.35, 4: 0.55, 5: 0.84 } },
+      { muscle: 'LU_RB', joint: 'mcp', radius: 0.016, factors: { 2: 2.5, 3: 1.85, 4: 2.9, 5: 1 } },
+    ] as { muscle: string; joint: 'pip' | 'mcp'; radius: number; factors: Record<number, number> }[], '× offset from bone axis', 'CALIBRATED toward An et al. 1983 (index finger, scaled by digit size): FDP PIP flexion ≈ 7.5 mm (MyoHand 7.6–12.7) and lumbrical MCP flexion ≈ 9 mm (MyoHand 2.9–5.1); via-points within `radius` of the joint are moved relative to the bone axis'),
     fingerJointStiffness: q({ mcp: 0.03, pip: 0.02, dip: 0.01 } as Record<string, number>, 'N·m/rad', 'ESTIMATE: mid-range passive stiffness of the finger joint capsules and ligaments (non-muscular part of the passive moment; total passive MCP moment ≈ 0.05–0.1 N·m at ±40° from rest, Esteki & Mansour 1996; Kamper et al. 2002)'),
     fingerJointRest: q({ mcp: 0.5, pip: 0.6, dip: 0.25, thumbMp: -0.25, thumbIp: -0.2 } as Record<string, number>, 'rad', 'Relaxed-hand cascade (MCP ≈ 30°, PIP ≈ 35°, DIP ≈ 15°, thumb MP ≈ 15°, IP ≈ 10° flexion with the wrist neutral; resting hand posture, e.g. Kapandji). spring reference of the passive joint elasticity. NB MyoHand thumb MP/IP joints are positive in EXTENSION'),
     cmcStiffness: q(0.6, 'N·m/rad', 'ESTIMATE: ligamentous stiffness of the 4th/5th CMC joints (≈ 10–15° of motion under muscle loads of a few N·m⁻¹; the joints are held by their ligaments, not by muscle control)'),

@@ -67,6 +67,13 @@ export class SimCore {
     return e;
   }
 
+  /** Frees the WASM model and data (tests create many simulations in one process). */
+  dispose() {
+    this.preStep.length = 0;
+    this.data.delete();
+    this.model.delete();
+  }
+
   reset() {
     this.mj.mj_resetData(this.model, this.data);
     this.piano.resetState();

@@ -5,6 +5,8 @@ export interface SceneSpec {
   xmlUrl: string;
   /** files to place next to the model in MuJoCo's VFS: { vfsPath: url } */
   files: Record<string, string>;
+  /** muscle parameters of the elastic-tendon muscles (arm scene) */
+  hillUrl?: string;
 }
 
 export type ToWorker =

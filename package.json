@@ -10,7 +10,8 @@
     "build:model": "tsx tools/build-model.ts",
     "test": "tsx tests/run-all.ts",
     "shots": "tsx scripts/shots.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "moment-arms": "tsx tools/moment-arms.ts"
   },
   "dependencies": {
     "@mujoco/mujoco": "3.17.0",

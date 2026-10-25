@@ -5,7 +5,7 @@
 | 0 Spikes | done | n/a |
 | 1 Piano | done (mechanics pass; visuals carried into Phase 5) | Piano technician — mechanics: 7 → 7 → 7.5 → **8.0**; visual: 6.5 → 6 → 5.5 → 6.5. Art director — 4.5 → 5.5 → 5.5 → **6.0** |
 | 2 Skeleton | done | Anatomist/biomechanist: 7 → 7.5 → **8.0** |
-| 3 Muscles | in progress | |
+| 3 Muscles | in progress (49/56 checks pass; see Phase 3 notes) | |
 | 4 Playing | not started | |
 | 5 Visuals | not started | |
 | 6 Polish | not started | |
@@ -52,3 +52,12 @@ Official MuJoCo WASM (`@mujoco/mujoco` 3.17.0) works in browser and Node; headle
 **Approximated:** single carpal block (no midcarpal joint / dart-thrower axis); linear scapulohumeral rhythm without scapulothoracic contact (the scapula can leave the rib cage); no MCP flexion–abduction coupling; no pelvis or thighs in the skeleton (the trunk is a fixed scaffold); global passive-force calibration (forearm muscles get literature passive curves in Phase 3); bone meshes keep MyoArm's joint spaces (no cartilage).
 
 **Known issues:** a disc artifact baked into the vendored rib-cage mesh is visible in front views.
+
+## Phase 3 — Muscles (in progress)
+**Done:** 63 muscles (24 Hill models with elastic tendons, 39 native MuJoCo); extensor hood (force-distribution model); juncturae springs; shared FDP belly; hold-posture optimiser (rms 4.8°, proximal joints < 2.5°, worst finger 17°); relaxed-hand cascade and tenodesis; moment-arm report `npm run moment-arms` → docs/moment-arms.svg/.csv (43 of 58 within An 1983 / Murray 1995); muscle panel (sliders, readouts, presets, hold release); spindle-shaped muscle rendering with an activation glow; tests/phase3-muscles.test.ts (49/56 pass).
+
+**Open (resume here):**
+1. Hand-excited extensor tests fail (EDC3 → finger flexes instead of lifting; claw test). The hood forces go through `qfrc_applied` in MuscleSystem.apply. The piano only writes key dofs, so check that the hood force survives, that the excitation reaches the hill model (holdGain feedback with u), and the sign of `momentRow`.
+2. 60 s stress test: limits violated by up to 147° and 419 rad/s. Find the joint (print the worst one) and check the stability of the hood qfrc and juncturae under random activation.
+3. Brachialis test: release only the elbow (forearm rotation swings freely under gravity when released).
+4. Then: anatomist review rounds, commit, Phases 4–6, README, clean reinstall.

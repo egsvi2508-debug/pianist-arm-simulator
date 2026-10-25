@@ -4,6 +4,7 @@
  */
 import type { SimCore } from './sim-core';
 import type { Arm } from './arm';
+import { MuscleSystem } from './muscles';
 
 export function momentArm(core: SimCore, arm: Arm, base: Record<string, number>, muscle: string, joint: string, angle: number): number {
   const { model: m, mj } = core;
@@ -18,7 +19,14 @@ export function momentArm(core: SimCore, arm: Arm, base: Record<string, number>,
     return d.ten_length[ten];
   };
   const h = 0.01;
-  const r = -(len(angle + h) - len(angle - h)) / (2 * h);
+  let r = -(len(angle + h) - len(angle - h)) / (2 * h);
+  // long extensors: only the hood's share of the tendon excursion reaches the IP joints
+  const dg = /^(?:EDC([2-5])|(EIP)|(EDM))$/.exec(muscle);
+  if (dg && /^(pm|md)/.test(joint)) {
+    const digit = dg[1] ? Number(dg[1]) : dg[2] ? 2 : 5;
+    const [cp, cd] = MuscleSystem.hoodFactors(base[`mcp${digit}_flexion_r`] ?? 0);
+    r *= joint.startsWith('pm') ? cp : cd;
+  }
   d.delete();
   return r;
 }

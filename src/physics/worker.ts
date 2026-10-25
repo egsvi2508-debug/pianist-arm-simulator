@@ -44,7 +44,8 @@ async function init(msg: Extract<ToWorker, { type: 'init' }>) {
   }));
   post({ type: 'progress', msg: 'Compiling MuJoCo model…', frac: 0.55 });
   core = await SimCore.create({ xml, files, wasmUrl: msg.wasmUrl });
-  commands = core.id('body', 'humerus_r') >= 0 ? new ArmCommands(core) : new WorkerCommands(core);
+  const hill = msg.scene.hillUrl ? await (await fetch(msg.scene.hillUrl)).json() : undefined;
+  commands = core.id('body', 'humerus_r') >= 0 ? new ArmCommands(core, hill) : new WorkerCommands(core);
   core.settle(0.3);
   post({ type: 'progress', msg: 'Computing the resting posture (inverse kinematics)…', frac: 0.8 });
   commands.afterInit();

@@ -61,6 +61,9 @@ export class HoldPosture {
   private softEq = new Map<number, { md: number; pm: number; c: number }>();
 
   setTarget(q: Record<string, number>) { this.target = { ...q }; this.integ.clear(); }
+  /** joints the tool lets go of (e.g. those moved by manually excited muscles): no target, no weight */
+  released = new Set<string>();
+  setReleased(names: Iterable<string>) { this.released = new Set(names); for (const dof of this.dofs) this.integ.delete(dof); }
   private integ = new Map<number, number>();
 
   /** Effective inertia felt at a dof (MuJoCo's inverse weight at the reference pose). */
@@ -117,7 +120,7 @@ export class HoldPosture {
       const pose = arm.byName.get(mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, jid));
       if (!pose) return;
       const tgt = this.target[pose.name];
-      if (tgt === undefined || /^cmc[45]_/.test(pose.name)) return;
+      if (tgt === undefined || /^cmc[45]_/.test(pose.name) || this.released.has(pose.name)) return;
       const k = K[pose.group] ?? 1;
       const I = this.inertia(dof);
       const e = tgt - d.qpos[m.jnt_qposadr[jid]];
@@ -203,7 +206,7 @@ export class HoldPosture {
       const row = muscles.momentRow(i);
       row.cols.forEach((c, k) => project(c, row.vals[k], R[i]));
     });
-    const wIndep = indep.map((dof) => this.w[this.dofs.indexOf(dof)]);
+    const wIndep = indep.map((dof) => (this.released.has(mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, m.dof_jntid[dof])) ? 0 : this.w[this.dofs.indexOf(dof)]));
     // A_di = R_di g_i ; r_d = τ_d − Σ_i R_di b_i
     const r = new Float64Array(D);
     for (let k = 0; k < D; k++) { let sum = tau[k]; for (let i = 0; i < N; i++) sum -= R[i][k] * b[i]; r[k] = sum; }

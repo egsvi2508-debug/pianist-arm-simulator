@@ -12,8 +12,10 @@ import type { FrameMsg } from './physics/protocol';
 import type { PianoEvent, StrikeEvent } from './physics/piano-action';
 import { noteName } from './shared/keyboard';
 import { buildArmVisual, buildBench } from './render/arm-view';
-import type { MeshGeomInfo } from './physics/arm-commands';
+import type { MeshGeomInfo, MuscleMeta } from './physics/arm-commands';
 import { buildPosePanel } from './ui/pose-panel';
+import { buildMusclePanel } from './ui/muscle-panel';
+import { MuscleView } from './render/muscle-view';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -51,7 +53,7 @@ const sceneName = params.get('scene') ?? 'arm';
 async function sceneSpec() {
   if (sceneName === 'piano') return { xmlUrl: '/model/piano_only.xml', files: {} };
   const list = (await (await fetch('/model/arm_scene.files.json')).json()) as string[];
-  return { xmlUrl: '/model/arm_scene.xml', files: Object.fromEntries(list.map((f) => [f, `/model/${f}`])) };
+  return { xmlUrl: '/model/arm_scene.xml', files: Object.fromEntries(list.map((f) => [f, `/model/${f}`])), hillUrl: '/model/hill_muscles.json' };
 }
 const client = new SimClient(await sceneSpec());
 client.onProgress = (m, f) => setLoading(m, 0.1 + 0.8 * f);
@@ -65,7 +67,10 @@ let frameCount = 0;
 let totalFrames = 0;
 let fpsT0 = performance.now(), fps = 0;
 
+let muscleView: MuscleView | null = null;
 function applyFrame(f: FrameMsg) {
+  const mx = f.extra as { paths?: { num: Uint8Array; pts: Float32Array }; act?: Float32Array } | undefined;
+  if (muscleView && mx?.paths && mx.act) muscleView.update(mx.paths.num, mx.paths.pts, mx.act);
   for (const [id, o] of posed) {
     o.position.set(f.xpos[3 * id], f.xpos[3 * id + 1], f.xpos[3 * id + 2]);
     o.quaternion.set(f.xquat[4 * id + 1], f.xquat[4 * id + 2], f.xquat[4 * id + 3], f.xquat[4 * id]);
@@ -184,7 +189,7 @@ window.addEventListener('keydown', (e) => {
 // ------------------------------------------------------------------ boot
 client.onFrame = applyFrame;
 client.ready.then(async (info) => {
-  const extra = info.extra as { meshes?: MeshGeomInfo[]; joints?: { name: string; lo: number; hi: number; group: string; label: string }[]; rest?: Record<string, number> };
+  const extra = info.extra as { meshes?: MeshGeomInfo[]; muscles?: MuscleMeta[]; joints?: { name: string; lo: number; hi: number; group: string; label: string }[]; rest?: Record<string, number> };
   if (extra?.meshes) {
     const armV = buildArmVisual(extra.meshes, info.bodies);
     R.mjRoot.add(armV.group);
@@ -198,6 +203,11 @@ client.ready.then(async (info) => {
     R.onEyes = (on) => headParts.forEach((o) => { o.visible = !on; });
     R.onEyes(R.camera.fov === CAMERA_PRESETS.pianist.fov);
     if (extra.joints && extra.rest) buildPosePanel(client, extra.joints, extra.rest);
+    if (extra.muscles?.length) {
+      muscleView = new MuscleView(extra.muscles);
+      R.mjRoot.add(muscleView.group);
+      buildMusclePanel(client, extra.muscles, muscleView);
+    }
   }
   info.keys.forEach((k) => {
     const ko = piano.keys.get(k.midi); if (ko && k.key >= 0) posed.set(k.key, ko);

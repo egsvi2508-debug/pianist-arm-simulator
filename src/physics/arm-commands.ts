@@ -1,7 +1,12 @@
-/** Worker commands for the arm scene (pose servos, posture tools, mesh export for rendering). */
+/**
+ * Worker commands for the arm scene: control mode (muscles + hold-posture tool, or pose servos),
+ * per-muscle excitations, posture targets, mesh export and per-frame muscle state for rendering.
+ */
 import { WorkerCommands } from './worker-commands';
 import { Arm } from './arm';
 import { fiveFingerPosture } from './postures';
+import { MuscleSystem, type HillSpecJson } from './muscles';
+import { HoldPosture } from './posture';
 import type { SimCore } from './sim-core';
 
 export interface MeshGeomInfo {
@@ -9,27 +14,68 @@ export interface MeshGeomInfo {
   vert: Float32Array; face: Uint32Array; rgba: number[]; group: number;
 }
 
+export interface MuscleMeta {
+  name: string; region: string; kind: 'native' | 'compliant'; F0: number;
+  /** fraction of the path (from the origin) drawn as muscle belly at rest */
+  belly: number;
+}
+
+export type ControlMode = 'muscles' | 'servos';
+
 export class ArmCommands extends WorkerCommands {
   arm: Arm;
+  muscles: MuscleSystem | null = null;
+  hold: HoldPosture | null = null;
+  mode: ControlMode = 'servos';
   restPosture: Record<string, number> = {};
-  constructor(core: SimCore) {
+  /** posture target shared by the servos and the hold-posture tool */
+  target: Record<string, number> = {};
+
+  constructor(core: SimCore, hill?: HillSpecJson[]) {
     super(core);
     this.arm = new Arm(core);
+    if (hill) {
+      this.muscles = new MuscleSystem(core, hill);
+      this.hold = new HoldPosture(core, this.arm, this.muscles);
+    }
   }
 
   afterInit() {
-    // default: pose servos hold the five-finger position on C–G (computed by IK on this model)
+    // default: the five-finger position on C–G (computed by IK on this model), held by the muscles
     this.restPosture = fiveFingerPosture(this.arm).q;
+    this.target = { ...this.restPosture };
     this.arm.teleport(this.restPosture);
     this.arm.setTargets(this.restPosture);
-    this.arm.setServos(true);
+    if (this.muscles) this.setMode('muscles'); else this.arm.setServos(true);
     this.core.settle(0.3);
   }
   afterReset() {
     super.afterReset();
+    this.muscles?.clearManual();
+    this.hold?.setReleased([]);
+    this.target = { ...this.restPosture };
     this.arm.teleport(this.restPosture);
     this.arm.setTargets(this.restPosture);
-    this.arm.setServos(this.arm.servosOn);
+    this.setMode(this.mode);
+  }
+
+  setMode(mode: ControlMode) {
+    this.mode = mode;
+    if (mode === 'muscles' && this.hold) {
+      this.arm.setServos(false);
+      this.hold.setTarget(this.target);
+      this.hold.prime();
+    } else {
+      if (this.hold) this.hold.active = false;
+      this.arm.setTargets(this.target);
+      this.arm.setServos(true);
+    }
+  }
+
+  private setTarget(q: Record<string, number>) {
+    Object.assign(this.target, q);
+    this.arm.setTargets(q);
+    if (this.hold?.active) this.hold.target = { ...this.target };
   }
 
   readyExtra() {
@@ -50,25 +96,110 @@ export class ArmCommands extends WorkerCommands {
         rgba: Array.from(m.geom_rgba.slice(4 * g, 4 * g + 4)), group: m.geom_group[g],
       });
     }
+    const muscles: MuscleMeta[] = (this.muscles?.muscles ?? []).map((mu, i) => {
+      let belly = 0.85;
+      if (mu.hill) belly = Math.min(0.9, Math.max(0.12, (mu.hill.lM * Math.cos(mu.hill.pennation(mu.hill.lM))) / this.muscles!.effLength[i]));
+      else if (/^(RI|LU_RB|UI_UB|OP)/.test(mu.name)) belly = 0.6;
+      return { name: mu.name, region: mu.region, kind: mu.kind, F0: mu.F0, belly };
+    });
     return {
-      meshes,
+      meshes, muscles,
       joints: this.arm.joints.map((j) => ({ name: j.name, lo: j.lo, hi: j.hi, group: j.group, label: j.label })),
       rest: this.restPosture,
+      mode: this.mode,
     };
   }
 
+  /** Tendon path points of every muscle (MuJoCo wrap points: sites and wrap tangent points). */
+  private musclePaths(): { num: Uint8Array; pts: Float32Array } | null {
+    const ms = this.muscles;
+    if (!ms) return null;
+    const { data: d } = this.core;
+    const num = new Uint8Array(ms.muscles.length);
+    let total = 0;
+    ms.muscles.forEach((mu, i) => { num[i] = d.ten_wrapnum[mu.tendon]; total += num[i]; });
+    const pts = new Float32Array(3 * total);
+    let o = 0;
+    ms.muscles.forEach((mu, i) => {
+      const adr = d.ten_wrapadr[mu.tendon];
+      for (let k = 0; k < num[i]; k++) {
+        if (d.wrap_obj[adr + k] === -2) { // pulley: repeat the previous point (keeps the count fixed)
+          for (let c = 0; c < 3; c++) pts[o + c] = o >= 3 ? pts[o - 3 + c] : 0;
+        } else for (let c = 0; c < 3; c++) pts[o + c] = d.wrap_xpos[3 * (adr + k) + c];
+        o += 3;
+      }
+    });
+    return { num, pts };
+  }
+
   frameExtra() {
-    return { ...super.frameExtra(), angles: this.arm.angles(), servos: this.arm.servosOn };
+    const base = { ...super.frameExtra(), angles: this.arm.angles(), servos: this.arm.servosOn, mode: this.mode };
+    if (!this.muscles) return base;
+    const act = Float32Array.from(this.muscles.activations());
+    const force = Float32Array.from(this.muscles.forces());
+    return { ...base, act, force, paths: this.musclePaths(), holdResidual: this.hold?.lastResidual ?? 0 };
+  }
+
+  /**
+   * Joints the hold tool releases while muscles are excited by hand, so the hand-driven muscle's
+   * action is visible instead of being cancelled by the posture tool. Shoulder muscles release
+   * nothing (the tool co-contracts against them, as postural tone does).
+   */
+  private updateRelease() {
+    const ms = this.muscles, hold = this.hold;
+    if (!ms || !hold) return;
+    const rel = new Set<string>();
+    const fingerJ = (dg: number) => [`mcp${dg}_flexion_r`, `mcp${dg}_abduction_r`, dg === 4 ? 'pm4_flexion' : `pm${dg}_flexion_r`, dg === 3 ? 'md3_flexion' : `md${dg}_flexion_r`];
+    ms.muscles.forEach((mu, i) => {
+      if (ms.manual[i] <= 0.02) return;
+      const dgm = /([2-5])$/.exec(mu.name);
+      switch (mu.region) {
+        case 'elbow': rel.add('elbow_flexion_r'); rel.add('pro_sup_r'); break;
+        case 'forearm rotation': rel.add('pro_sup_r'); break;
+        case 'wrist': rel.add('flexion_r'); rel.add('deviation_r'); break;
+        case 'thumb': for (const j of ['cmc_flexion', 'cmc_abduction', 'mp_flexion_r', 'ip_flexion_r']) rel.add(j); break;
+        case 'extrinsic finger': case 'intrinsic hand': {
+          const dg = mu.name === 'EIP' ? 2 : mu.name === 'EDM' ? 5 : dgm ? Number(dgm[1]) : 0;
+          if (dg) fingerJ(dg).forEach((j) => rel.add(j));
+          break;
+        }
+      }
+    });
+    hold.setReleased(rel);
   }
 
   protected extended(name: string, args: unknown[]): unknown {
+    const ms = this.muscles;
     switch (name) {
-      case 'setTargets': this.arm.setTargets(args[0] as Record<string, number>); return true;
-      case 'servos': this.arm.setServos(args[0] as boolean); return true;
-      case 'teleport': this.arm.teleport(args[0] as Record<string, number>); this.arm.setTargets(args[0] as Record<string, number>); return true;
+      case 'setTargets': this.setTarget(args[0] as Record<string, number>); return true;
+      case 'servos': this.setMode((args[0] as boolean) ? 'servos' : 'muscles'); return true;
+      case 'mode': this.setMode(args[0] as ControlMode); return this.mode;
+      case 'limp': // everything off: no servos, no posture tool (manual excitations still apply)
+        if (this.hold) this.hold.active = false;
+        this.arm.setServos(false); return true;
+      case 'teleport': {
+        const q = args[0] as Record<string, number>;
+        this.arm.teleport(q); Object.assign(this.target, q); this.arm.setTargets(q);
+        if (this.mode === 'muscles') this.setMode('muscles');
+        return true;
+      }
       case 'angles': return this.arm.angles();
       case 'girdle': this.arm.setGirdle(args[0] as number, args[1] as number); return true;
       case 'rest': return this.restPosture;
+      case 'excite': ms?.setManual(args[0] as string, args[1] as number); this.updateRelease(); return true;
+      case 'excitations': {
+        const rec = args[0] as Record<string, number>;
+        for (const [k, v] of Object.entries(rec)) ms?.setManual(k, v);
+        this.updateRelease();
+        return true;
+      }
+      case 'clearExcitations': ms?.clearManual(); this.updateRelease(); return true;
+      case 'holdFreeze': if (this.hold) this.hold.frozen = args[0] as boolean; return true;
+      case 'muscleState': {
+        if (!ms) return null;
+        const f = ms.forces(), a = ms.activations();
+        return ms.muscles.map((mu, i) => ({ name: mu.name, region: mu.region, u: ms.excitation[i], manual: ms.manual[i], hold: ms.hold[i], act: a[i], force: f[i], F0: mu.F0 }));
+      }
       default: throw new Error(`unknown worker command ${name}`);
     }
   }
