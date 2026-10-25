@@ -82,7 +82,7 @@ export const SIM = {
     backcheckContact: q([0.002, 3.0] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: leather/felt backcheck — overdamped so it absorbs the rebound instead of returning it (real backchecks hold the hammer tail by friction)'),
     repetitionSpringStiffness: q(4.0, 'N·m/rad (about the hammer flange)', 'ESTIMATE: initial stiffness of the preloaded repetition spring — holds the hammer within ≈ 0.5 mm of its drop height'),
     repetitionSpringMaxFactor: q(1.3, '× hammer weight torque', 'ESTIMATE: preloaded repetition spring saturates at ≈ 1.3× the hammer weight, so a checked hammer rises slowly when the key is partly released (regulating practice)'),
-    repetitionSpringDamping: q(0.004, 'N·m·s/rad', 'ESTIMATE: small damping of the repetition lever'),
+    repetitionSpringDamping: q(0.03, 'N·m·s/rad', 'ESTIMATE: repetition lever felt + spring damping, ≈ 0.6 of critical for a hammer on the 4 N·m/rad spring, so the hammer does not bounce on the lever'),
     repetitionLeverHeight: q(0.0008, 'm (at the hammer crown)', 'ESTIMATE: repetition lever regulated slightly above the jack top so the jack can slip back under the knuckle; expressed as hammer-crown height'),
     repetitionDrop: q(0.0010, 'm', 'ESTIMATE: hammer drop after let-off before the repetition lever supports it ≈ 1–2 mm (regulating spec "drop")'),
     backcheckFriction: q(0.03, 'N·m (about the hammer flange)', 'ESTIMATE: friction of the hammer tail wedged in the backcheck leather; ≈ 2× the hammer weight torque so the checked hammer is held'),

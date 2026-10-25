@@ -50,6 +50,8 @@ export interface PianoMaterials {
   keyWood: THREE.MeshStandardMaterial;
   felt: THREE.MeshPhysicalMaterial;
   hammerFelt: THREE.MeshStandardMaterial;
+  moulding: THREE.MeshStandardMaterial;
+  buckskin: THREE.MeshStandardMaterial;
   damperHead: THREE.MeshStandardMaterial;
   wood: THREE.MeshStandardMaterial;
   spruce: THREE.MeshStandardMaterial;
@@ -72,16 +74,18 @@ export function createMaterials(): PianoMaterials {
   const lacquerInner = lacquer.clone();
   lacquerInner.clearcoatRoughness = 0.08;
   const ivory = new THREE.MeshPhysicalMaterial({
-    color: 0xf3ecdc, roughness: 0.3, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.18, vertexColors: true,
+    color: 0xe2d9c6, roughness: 0.34, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.2, vertexColors: true,
     roughnessMap: ivoryGrain, sheen: 0.25, sheenColor: new THREE.Color(0xfff6e6), sheenRoughness: 0.6,
     specularIntensity: 0.6,
   });
   const ebony = new THREE.MeshPhysicalMaterial({
-    color: 0x050505, roughness: 0.5, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.35, roughnessMap: micro, vertexColors: true,
+    color: 0x060606, roughness: 0.55, metalness: 0, clearcoat: 0.05, clearcoatRoughness: 0.4, roughnessMap: micro, vertexColors: true,
   });
   const keyWood = new THREE.MeshStandardMaterial({ color: 0xd9c49f, roughness: 0.8 });
   const felt = new THREE.MeshPhysicalMaterial({ color: 0x3a0d11, roughness: 1, sheen: 0.8, sheenColor: new THREE.Color(0x6a2a30), sheenRoughness: 0.8 });
-  const hammerFelt = new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 1 });
+  const hammerFelt = new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 1 });
+  const moulding = new THREE.MeshStandardMaterial({ color: 0xb98955, roughness: 0.55 });
+  const buckskin = new THREE.MeshStandardMaterial({ color: 0x6e5236, roughness: 0.95 });
   const damperHead = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.45 });
   const wood = new THREE.MeshStandardMaterial({
     map: tex('/tex/fine_grained_wood_diff_2k.jpg', true, [1, 1]),
@@ -94,7 +98,7 @@ export function createMaterials(): PianoMaterials {
     normalMap: tex('/tex/fine_grained_wood_nor_gl_2k.jpg', false, [2, 1]),
   });
   const brass = new THREE.MeshPhysicalMaterial({ color: 0x6a4c1e, metalness: 1, roughness: 0.3, clearcoat: 0.2 });
-  const plate = new THREE.MeshPhysicalMaterial({ color: 0x8c6526, metalness: 0.65, roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.25 });
+  const plate = new THREE.MeshPhysicalMaterial({ color: 0x8f6a2c, metalness: 0.8, roughness: 0.36, clearcoat: 0.4, clearcoatRoughness: 0.25 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, metalness: 1, roughness: 0.25 });
   const copper = new THREE.MeshStandardMaterial({ color: 0xb06a3a, metalness: 1, roughness: 0.35 });
   const floor = new THREE.MeshStandardMaterial({
@@ -114,5 +118,5 @@ export function createMaterials(): PianoMaterials {
   };
   const bench = new THREE.MeshPhysicalMaterial({ color: 0x050505, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 });
   const benchTop = new THREE.MeshPhysicalMaterial({ color: 0x111111, roughness: 0.7, sheen: 0.6, sheenColor: new THREE.Color(0x333333), sheenRoughness: 0.5 });
-  return { lacquer, lacquerInner, ivory, ebony, keyWood, felt, hammerFelt, damperHead, wood, spruce, brass, plate, steel, copper, floor, bench, benchTop };
+  return { lacquer, lacquerInner, ivory, ebony, keyWood, felt, hammerFelt, moulding, buckskin, damperHead, wood, spruce, brass, plate, steel, copper, floor, bench, benchTop };
 }

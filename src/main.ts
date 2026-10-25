@@ -22,13 +22,13 @@ const R = new Renderer(canvas);
 // photographic finishing done in CSS (costs no GPU time): a soft vignette and a fine film grain
 {
   const v = document.createElement('div');
-  v.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35) 100%)';
+  v.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.22) 100%)';
   const g = document.createElement('canvas'); g.width = g.height = 128;
   const gx = g.getContext('2d')!; const im = gx.createImageData(128, 128);
   let sd = 1; for (let i = 0; i < im.data.length; i += 4) { sd = (sd * 16807) % 2147483647; const n = sd % 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = n; im.data[i + 3] = 255; }
   gx.putImageData(im, 0, 0);
   const grain = document.createElement('div');
-  grain.style.cssText = `position:fixed;inset:-50%;pointer-events:none;opacity:0.035;mix-blend-mode:overlay;background-image:url(${g.toDataURL()});animation:grain 0.8s steps(4) infinite`;
+  grain.style.cssText = `position:fixed;inset:-50%;pointer-events:none;opacity:0.02;mix-blend-mode:overlay;background-image:url(${g.toDataURL()});animation:grain 0.8s steps(4) infinite`;
   const st = document.createElement('style');
   st.textContent = '@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}100%{transform:translate(0,0)}}';
   document.head.append(st);

@@ -100,11 +100,16 @@ export class PianoAction {
       // line (φ = k_j·θ + ε) until the drop screw stops it at φ_letoff − drop. The preloaded spring pushes
       // the knuckle up whenever the hammer is below that support, saturating at ~1.3× the hammer
       // weight; the reaction goes into the key through the same lever ratio (virtual work).
-      const phiRep = Math.min(a.kJack * qpos[k.qKey] + a.repHeight, a.phiLetoff - a.repDrop);
+      const free = a.kJack * qpos[k.qKey] + a.repHeight < a.phiLetoff - a.repDrop; // lever not yet on its drop screw
+      const phiRep = free ? a.kJack * qpos[k.qKey] + a.repHeight : a.phiLetoff - a.repDrop;
       const comp = phiRep - qpos[k.qHam];
       if (comp > 0) {
-        const Ld = qvel[k.dHam] - a.kJack * qvel[k.dKey];
-        const t = Math.max(0, Math.min(R.repetitionSpringMaxFactor.v * a.hammerWeightTorque, kS * comp) - cS * Ld);
+        // velocity of the hammer relative to the lever (the lever is stationary while on the drop screw)
+        const Ld = qvel[k.dHam] - (free ? a.kJack * qvel[k.dKey] : 0);
+        const tMax = R.repetitionSpringMaxFactor.v * a.hammerWeightTorque;
+        // spring + lever felt damping; the total is bounded (a soft lever cannot kick the hammer back up)
+        // lever felt damping (lossy both ways; stronger while the hammer comes down onto the lever)
+        const t = Math.max(0, Math.min(1.5 * tMax, Math.min(tMax, kS * comp) - cS * (Ld < 0 ? Ld : 0.35 * Ld)));
         tauHam += t;
         tauKey -= a.kJack * t;
       }

@@ -180,20 +180,38 @@ function darkenSides(g: THREE.BufferGeometry, k: KeyGeom) {
 // ---------------------------------------------------------------- hammers & dampers
 /** Hammer parts merged by material, in the hammer-body frame (origin at the flange centre). */
 function hammerGeometries(rK: number, rH: number, crownAbove: number, crownR: number, hk: number) {
-  const shank = new THREE.CylinderGeometry(0.0028, 0.0028, rH, 8); // axis along y = along the shank
-  shank.translate(0, rH / 2, 0);
-  const moulding = new THREE.BoxGeometry(0.011, 0.016, 0.02);
-  moulding.translate(0, rH, crownAbove - 0.012);
-  const knuckle = new THREE.CylinderGeometry(0.0055, 0.0055, 0.012, 12);
-  knuckle.rotateZ(Math.PI / 2); knuckle.translate(0, rK, -hk);
-  const felt = new THREE.CapsuleGeometry(crownR, 0.004, 4, 10);
-  felt.rotateZ(Math.PI / 2); felt.scale(1, 1, 1.25); felt.translate(0, rH, crownAbove - 0.002);
-  const under = new THREE.BoxGeometry(0.011, 0.012, 0.016);
-  under.translate(0, rH, crownAbove - 0.004);
   const ni = (g: THREE.BufferGeometry) => (g.index ? g.toNonIndexed() : g);
+  // shape drawn in the hammer's side plane (s = along the shank = y, t = up = z), extruded across x
+  const sideExtrude = (sh: THREE.Shape, width: number) => {
+    const g = new THREE.ExtrudeGeometry(sh, { depth: width, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 2, curveSegments: 14 });
+    g.translate(0, 0, -width / 2);
+    g.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); // (X,Y,Z) → (y,z,x)
+    return ni(g);
+  };
+  // felt: rounded crown on top, flanks tapering into the moulding
+  const top = crownAbove + crownR;
+  const felt = new THREE.Shape();
+  felt.moveTo(rH - 0.0085, crownAbove - 0.017);
+  felt.quadraticCurveTo(rH - 0.009, crownAbove - 0.002, rH - crownR * 0.9, crownAbove + crownR * 0.45);
+  felt.quadraticCurveTo(rH, top + 0.0012, rH + crownR * 0.9, crownAbove + crownR * 0.45);
+  felt.quadraticCurveTo(rH + 0.009, crownAbove - 0.002, rH + 0.0085, crownAbove - 0.017);
+  felt.closePath();
+  const moulding = new THREE.Shape();
+  moulding.moveTo(rH - 0.0075, crownAbove - 0.017);
+  moulding.lineTo(rH + 0.0075, crownAbove - 0.017);
+  moulding.lineTo(rH + 0.006, -0.006);
+  moulding.quadraticCurveTo(rH, -0.009, rH - 0.0065, -0.004);
+  moulding.closePath();
+  const shank = new THREE.CylinderGeometry(0.0026, 0.0028, rH - 0.004, 10); // axis along y = along the shank
+  shank.translate(0, (rH - 0.004) / 2, 0);
+  const flange = new THREE.BoxGeometry(0.009, 0.014, 0.016);
+  flange.translate(0, -0.003, -0.002);
+  const knuckle = new THREE.CylinderGeometry(0.0055, 0.0055, 0.011, 14);
+  knuckle.rotateZ(Math.PI / 2); knuckle.translate(0, rK, -hk);
   return {
-    wood: mergeGeometries([ni(shank), ni(moulding)])!,
-    felt: mergeGeometries([ni(knuckle), ni(felt), ni(under)])!,
+    wood: mergeGeometries([ni(shank), sideExtrude(moulding, 0.0105), ni(flange)])!,
+    felt: sideExtrude(felt, 0.0115),
+    knuckle: ni(knuckle),
   };
 }
 
@@ -265,7 +283,9 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
       for (const a of Object.keys(stack.attributes)) if (!['position', 'normal', 'uv'].includes(a)) stack.deleteAttribute(a);
       geo.stick = mergeGeometries([geo.stick.index ? geo.stick.toNonIndexed() : geo.stick, stack])!;
     }
-    const topG = colorize(geo.top, new THREE.Color(1, 1, 1));
+    const hash = Math.sin(k.midi * 12.9898) * 43758.5453;
+    const tint = 0.975 + 0.035 * (hash - Math.floor(hash));
+    const topG = colorize(geo.top, new THREE.Color(tint, tint, tint * 0.995));
     const stickG = colorize(geo.stick, k.black ? new THREE.Color(0.9, 0.75, 0.55).multiplyScalar(6) : new THREE.Color(0.62, 0.5, 0.33));
     darkenSides(topG, k);
     for (const g of [topG, stickG]) for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) g.deleteAttribute(a);
@@ -292,8 +312,9 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     }
   }
   const hg = hammerGeometries(A.rK, A.rH, A.crownAbove, A.crownR, A.hk);
-  const hamWood = new THREE.InstancedMesh(hg.wood, mats.keyWood, keys.length);
+  const hamWood = new THREE.InstancedMesh(hg.wood, mats.moulding, keys.length);
   const hamFelt = new THREE.InstancedMesh(hg.felt, mats.hammerFelt, keys.length);
+  const hamKnuckle = new THREE.InstancedMesh(hg.knuckle, mats.buckskin, keys.length);
   const dHead = mergeGeometries([
     new THREE.BoxGeometry(0.016, 0.034, 0.026).translate(0, 0, 0.019),
     new THREE.CylinderGeometry(0.0015, 0.0015, 0.06, 6).rotateX(Math.PI / 2).translate(0, 0, 0.06),
@@ -302,7 +323,7 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   const nd = dampers.size;
   const damperHead = new THREE.InstancedMesh(dHead, mats.damperHead, nd);
   const damperFelt = new THREE.InstancedMesh(dFelt, mats.hammerFelt, nd);
-  for (const im of [hamWood, hamFelt, damperHead, damperFelt]) { im.frustumCulled = false; im.userData.keep = true; group.add(im); }
+  for (const im of [hamWood, hamFelt, hamKnuckle, damperHead, damperFelt]) { im.frustumCulled = false; im.userData.keep = true; im.castShadow = true; group.add(im); }
   const tmpM = new THREE.Matrix4(), off = new THREE.Matrix4();
   let hiddenAbove: number | null = null;
   const zero = new THREE.Vector3(0, 0, 0);
@@ -310,16 +331,16 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     let i = 0;
     for (const k of keys) {
       const h = hammers.get(k.midi)!;
-      tmpM.compose(h.position, h.quaternion, hiddenAbove !== null && (k.xCenter > hiddenAbove || k.xCenter <= hiddenAbove - 0.03) ? zero : h.scale);
-      hamWood.setMatrixAt(i, tmpM); hamFelt.setMatrixAt(i, tmpM); i++;
+      tmpM.compose(h.position, h.quaternion, hiddenAbove !== null && (k.xCenter > hiddenAbove || k.xCenter <= hiddenAbove - 0.0125) ? zero : h.scale);
+      hamWood.setMatrixAt(i, tmpM); hamFelt.setMatrixAt(i, tmpM); hamKnuckle.setMatrixAt(i, tmpM); i++;
     }
     let j = 0;
     for (const d of dampers.values()) {
       off.makeTranslation(0, d.userData.offsetY as number, 0);
-      tmpM.compose(d.position, d.quaternion, hiddenAbove !== null && (d.position.x > hiddenAbove || d.position.x <= hiddenAbove - 0.03) ? zero : d.scale).multiply(off);
+      tmpM.compose(d.position, d.quaternion, hiddenAbove !== null && (d.position.x > hiddenAbove || d.position.x <= hiddenAbove - 0.0125) ? zero : d.scale).multiply(off);
       damperHead.setMatrixAt(j, tmpM); damperFelt.setMatrixAt(j, tmpM); j++;
     }
-    for (const im of [hamWood, hamFelt, damperHead, damperFelt]) im.instanceMatrix.needsUpdate = true;
+    for (const im of [hamWood, hamFelt, hamKnuckle, damperHead, damperFelt]) im.instanceMatrix.needsUpdate = true;
   };
   updateInstances();
 
@@ -619,6 +640,11 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   group.traverse((o) => { if (o.userData.keep && (o as THREE.Mesh).isMesh && !(o as THREE.InstancedMesh).isInstancedMesh) actionHidden.push(o); });
   group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh && o.userData.pins) actionHidden.push(o); });
   // a single string drawn in the action view (the full string bed is hidden there)
+  // short section of the hammer flange rail, shown only in the action view
+  const hammerRail = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.022, 0.014), mats.moulding);
+  hammerRail.position.set(0, A.yF - 0.004, A.zF - 0.016);
+  hammerRail.visible = false;
+  group.add(hammerRail);
   const actionString = new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0007, 1.2, 6), mats.steel);
   actionString.position.set(0, 0.36 + 0.6, A.stringZ + 0.0007);
   actionString.visible = false;
@@ -630,10 +656,10 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
     caseGroup.visible = interiorGroup.visible = maxX === null;
     for (const o of cutawayParts) o.visible = maxX === null;
     // show only the last two keys left of the cut, so the key/hammer/damper of E5 read in profile
-    for (const [m, o] of keyObjs) { const x = keys.find((k) => k.midi === m)!.xCenter; o.visible = maxX === null || (x <= maxX && x > maxX - 0.03); }
+    for (const [m, o] of keyObjs) { const x = keys.find((k) => k.midi === m)!.xCenter; o.visible = maxX === null || (x <= maxX && x > maxX - 0.0125); }
     for (const o of actionHidden) o.visible = maxX === null;
-    actionString.visible = maxX !== null;
-    if (maxX !== null) actionString.position.x = maxX - 0.012;
+    actionString.visible = hammerRail.visible = maxX !== null;
+    if (maxX !== null) { actionString.position.x = maxX - 0.012; hammerRail.position.x = maxX - 0.012; }
     hiddenAbove = maxX;
     updateInstances();
   };

@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SIM } from '../config/sim.config';
 import { pianoMjcf } from '../src/shared/piano-mjcf';
+import { buildArmScene } from './arm-mjcf';
 
 const OUT = path.resolve('public/model');
 fs.mkdirSync(OUT, { recursive: true });
@@ -40,4 +41,10 @@ export function buildPianoOnly(): string {
 if (import.meta.url === `file://${process.argv[1]}`) {
   fs.writeFileSync(path.join(OUT, 'piano_only.xml'), buildPianoOnly());
   console.log('wrote public/model/piano_only.xml');
+  const arm = buildArmScene();
+  fs.writeFileSync(path.join(OUT, 'arm_scene.xml'), arm.xml);
+  fs.mkdirSync(path.join(OUT, 'meshes'), { recursive: true });
+  for (const m of arm.meshes) fs.copyFileSync(path.join('vendor/myoarm', m), path.join(OUT, m));
+  fs.writeFileSync(path.join(OUT, 'arm_scene.files.json'), JSON.stringify(arm.meshes));
+  console.log(`wrote public/model/arm_scene.xml (+${arm.meshes.length} meshes)`);
 }

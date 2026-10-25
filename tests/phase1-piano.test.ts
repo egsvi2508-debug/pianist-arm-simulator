@@ -207,7 +207,12 @@ export async function run(): Promise<boolean> {
     const row = (n: string) => { const a = acts.find((x) => x.key.midi === midiFromName(n))!; return `${n}: key ${fmt(a.keyMass * 1000)} g, lead ${fmt(a.leadMass * 1000)} g, hammer ${fmt(a.key.hammerHeadMass * 1000)}+${fmt(P.hammerShankMass.v * 1000)} g, effective mass at key front ${fmt(a.effectiveMassAtFront * 1000)} g`; };
     console.log('  ' + ['A0', 'C4', 'C8'].map(row).join('\n  '));
     const e = acts.find((x) => x.key.midi === c4)!.effectiveMassAtFront;
-    s.range('C4 effective (inertial) mass at the key front', e * 1000, 220, 420, 'g');
+    // Stanwood's estimate: m_eff ≈ (key+leads inertia at the front) + strike weight × (hammer/key travel ratio)²
+    const a4 = acts.find((x) => x.key.midi === c4)!;
+    const R = (a4.kJack * a4.rCrown) / a4.key.frontLever;
+    const est = a4.keyInertiaAboutPivot / a4.key.frontLever ** 2 + (a4.key.hammerHeadMass + P.hammerShankMass.v / 3) * R * R;
+    console.log(`  C4 action ratio (crown/key travel) ${fmt(R)}; Stanwood estimate key-front mass + SW·R² = ${fmt(est * 1000)} g`);
+    s.range('C4 effective (inertial) mass at the key front', e * 1000, 240, 360, 'g');
   }
   // ---------- double escapement / repetition ----------
   {
@@ -253,28 +258,68 @@ export async function run(): Promise<boolean> {
     const n = c.drainEvents().filter((e) => e.type === 'strike').length;
     s.check('fast release after ff: no double strike', n, '1 strike', n === 1);
   }
-  // ---------- force–displacement curve (C4), slow continuous press and release at 5 mm/s ----------
+  // ---------- force–displacement curve (C4): slow press and release at 2 mm/s, sampled every 0.05 mm ----------
   {
     c.reset(); c.settle(0.2);
-    const v = 0.005, D = k4.act.key.dip * 1.02, T = D / v;
-    const rows: string[] = ['t_s,dip_mm,force_g,phase'];
+    const v = 0.002, D = k4.act.key.dip * 1.02, T = D / v;
+    const cf = P.testFingerDamping.v;
+    const rows: string[] = ['t_s,dip_mm,force_on_key_g,phase'];
     const down: [number, number][] = [], up: [number, number][] = [];
     for (let i = 0; i < Math.round((2 * T + 0.3) / c.dt); i++) {
       const t = i * c.dt;
       const target = t < T ? v * t : Math.max(0, D - v * (t - T));
-      // stiff virtual finger tracking the target; small bias so the finger stays in contact
       const vKey = c.data.qvel[k4.dKey] * k4.act.key.frontLever, vT = t < T ? v : -v;
       k4.appliedForce = Math.max(0, 15000 * (target - dipOf(c, k4)) + 40 * (vT - vKey) + 0.1);
       c.step();
-      const d = dipOf(c, k4), Fg = (k4.appliedForce / G) * 1000;
-      if (i % 20 === 0) { rows.push(`${fmt(t)},${fmt(d * 1000)},${fmt(Fg)},${t < T ? 'down' : 'up'}`); (t < T ? down : up).push([d, Fg]); }
+      // force actually transmitted to the key: the virtual finger's own damping is subtracted
+      const Feff = Math.max(0, k4.appliedForce - cf * c.data.qvel[k4.dKey] * k4.act.key.playingLever);
+      const d = dipOf(c, k4), Fg = (Feff / G) * 1000;
+      if (i % 25 === 0) { rows.push(`${fmt(t)},${fmt(d * 1000)},${fmt(Fg)},${t < T ? 'down' : 'up'}`); (t < T ? down : up).push([d, Fg]); }
     }
     fs.mkdirSync('docs', { recursive: true });
     fs.writeFileSync('docs/touch-curve-C4.csv', rows.join('\n'));
-    const at = (arr: [number, number][], mm: number) => { let best = arr[0]; for (const p of arr) if (Math.abs(p[0] * 1000 - mm) < Math.abs(best[0] * 1000 - mm)) best = p; return best[1]; };
-    console.log(`  touch curve (5 mm/s), grams: down@2mm ${fmt(at(down, 2))}, @6mm ${fmt(at(down, 6))}, @8.8mm ${fmt(at(down, 8.8))}; up@6mm ${fmt(at(up, 6))}, @2mm ${fmt(at(up, 2))} → docs/touch-curve-C4.csv`);
-    s.check('touch curve: damper pickup, let-off notch, key returns', `${fmt(at(down, 2))}→${fmt(at(down, 6))}→${fmt(at(down, 8.8))} g; back to ${fmt(dipOf(c, k4) * 1000)} mm`,
-      'rises in damper zone and at let-off; returns', at(down, 6) > at(down, 2) + 5 && at(down, 8.8) > at(down, 6) && dipOf(c, k4) < 0.0005);
+    const at = (arr: [number, number][], mm: number) => { const near = arr.filter((p) => Math.abs(p[0] * 1000 - mm) < 0.15).map((p) => p[1]); return near.length ? near.reduce((x, y) => x + y) / near.length : NaN; };
+    const peak = Math.max(...down.filter((p) => p[0] < k4.act.key.frontLever * Math.sin(k4.act.key.thetaLetoff) - 0.00002).map((p) => p[1]));
+    const afterLo = at(down, 9.5);
+    console.log(`  touch curve (2 mm/s, force on key, g): down@2mm ${fmt(at(down, 2))}, @6mm ${fmt(at(down, 6))}, before notch @8.3mm ${fmt(at(down, 8.3))}, let-off peak ${fmt(peak)}, after let-off @9.5mm ${fmt(afterLo)}; up@6mm ${fmt(at(up, 6))}, @2mm ${fmt(at(up, 2))} → docs/touch-curve-C4.csv`);
+    // while the key is moving, MuJoCo's regularised Coulomb friction is a little below its static
+    // limit, so the moving down/up weights sit ≈ 2–3 g inside the static DW/UW measured above
+    s.range('touch curve: moving down-weight @2 mm (≈ DW − 3 g)', at(down, 2), 45, 54, 'g');
+    s.range('touch curve: damper pickup (6 mm − 2 mm)', at(down, 6) - at(down, 2), 4, 14, 'g');
+    s.range('touch curve: let-off notch (peak − 8.3 mm)', peak - at(down, 8.3), 5, 15, 'g');
+    s.range('touch curve: force drop after let-off', peak - afterLo, 5, 25, 'g');
+    s.range('touch curve: moving up-weight @2 mm (≈ UW + 3 g)', at(up, 2), 18, 31, 'g');
+    s.check('touch curve: key returns to rest', fmt(dipOf(c, k4) * 1000) + ' mm', '< 0.5 mm', dipOf(c, k4) < 0.0005);
+  }
+  // ---------- soft-blow velocity map (constant force, 0.1 N steps) ----------
+  {
+    const forces: number[] = [], vels: number[] = [];
+    for (let F = 0.9; F <= 2.01; F += 0.1) {
+      const st = press(c, k4, F).find((e) => e.type === 'strike') as StrikeEvent | undefined;
+      forces.push(F); vels.push(st && st.keyVel > 0 ? st.hammerVel : 0);
+    }
+    console.log('  soft blows: ' + forces.map((F, i) => `${fmt(F)}N→${fmt(vels[i])}`).join('  '));
+    const sounding = vels.filter((x) => x > 0);
+    const steps = sounding.slice(1).map((x, i) => x - sounding[i]);
+    s.check('soft blows: velocity rises smoothly once sounding', sounding.map(fmt).join(','), 'monotonic, steps < 0.15 m/s', steps.every((d) => d > 0 && d < 0.15));
+  }
+  // ---------- pressing further back on the key needs more force (lever law) ----------
+  {
+    const k = k4, L = k.act.key.playingLever, back = 0.03;
+    const dwAt = (lever: number) => {
+      let lo = 20, hi = 120;
+      for (let i = 0; i < 11; i++) {
+        const m = (lo + hi) / 2;
+        c.reset(); c.settle(0.2); c.piano.setDampersEnabled(false);
+        k.appliedForce = (m / 1000) * G * (lever / L); // same torque as m grams at `lever`
+        c.step(5000);
+        if (dipOf(c, k) > 0.5 * k.act.key.dip) hi = m; else lo = m;
+      }
+      c.piano.setDampersEnabled(true);
+      return hi;
+    };
+    const dw0 = dwAt(L), dwB = dwAt(L - back);
+    s.range(`DW pressed ${back * 1000} mm further back / at the playing point`, dwB / dw0, 1.08, 1.2, '×');
   }
   // ---------- release ----------
   {

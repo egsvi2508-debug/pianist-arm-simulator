@@ -23,7 +23,7 @@ export interface CameraPreset {
 }
 /** Camera presets in MuJoCo world coordinates (z up). */
 export const CAMERA_PRESETS: Record<string, CameraPreset> = {
-  pianist: { pos: [0.02, -0.52, 1.27], target: [0.06, 0.12, 0.74], fov: 55 },
+  pianist: { pos: [0.02, -0.52, 1.27], target: [0.06, 0.14, 0.8], fov: 58 },
   side: { pos: [0.95, -0.12, 0.98], target: [0.12, 0.02, 0.8], fov: 34 },
   hand: { pos: [0.28, -0.16, 0.86], target: [0.02, 0.06, 0.74], fov: 38 },
   under: { pos: [0.12, -0.3, 0.665], target: [0.02, 0.1, 0.73], fov: 38, cutaway: true },
@@ -222,6 +222,9 @@ export class Renderer {
     if (!p) return;
     this.onCutaway(!!p.cutaway);
     this.onActionView(p.actionX ?? null);
+    // neutral, dim surround for the technical action view
+    this.scene.backgroundIntensity = p.actionX !== undefined ? 0.12 : 0.7;
+    if (this.floor) this.floor.visible = p.actionX === undefined;
     const from: CameraPreset = {
       pos: threeToMj(this.camera.position), target: threeToMj(this.controls.target), fov: this.camera.fov,
     };
@@ -295,9 +298,13 @@ function paintStripLights(data: Float32Array, W: number, H: number, envRotY: num
       for (let x = 0; x < W; x++) {
         let du = (x + 0.5) / W - u0;
         du -= Math.round(du);
-        if (Math.abs(du) * Math.cos((v0 - 0.5) * Math.PI) > hw / 2) continue;
+        const ex = Math.abs(du) * Math.cos((v0 - 0.5) * Math.PI) / (hw / 2), ey = Math.abs(v - v0) / hh;
+        if (ex > 1) continue;
+        // soft-edged softbox: flat centre, smooth falloff over the outer 25 %
+        const fx = ex < 0.75 ? 1 : 1 - (ex - 0.75) / 0.25, fy = ey < 0.75 ? 1 : 1 - (ey - 0.75) / 0.25;
+        const w = Math.max(0, fx * fy) ** 1.5;
         const i = 4 * (y * W + x);
-        data[i] = st.L * st.c[0]; data[i + 1] = st.L * st.c[1]; data[i + 2] = st.L * st.c[2];
+        data[i] = data[i] * (1 - w) + st.L * st.c[0] * w; data[i + 1] = data[i + 1] * (1 - w) + st.L * st.c[1] * w; data[i + 2] = data[i + 2] * (1 - w) + st.L * st.c[2] * w;
       }
     }
   }
