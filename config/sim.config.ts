@@ -115,6 +115,11 @@ export const SIM = {
     lidPropAngle: q(0.52, 'rad', 'ESTIMATE: lid on the long prop stick ≈ 30°'),
   },
 
+  // ======================================================================= PHASE 3: MUSCLES
+  muscles: {
+    passiveForceScale: q(0.3, '× MyoArm fpmax', 'CALIBRATED: MyoArm\'s passive force–length curves hold a relaxed arm ≈ 20° forward with the elbow 42° flexed (deltoid 315 N passive). Scaled so a fully relaxed seated arm hangs with ≈ 15° elbow flexion and < 5° shoulder elevation, as observed in relaxed subjects; relative passive properties between muscles are kept'),
+  },
+
   // ======================================================================= PHASE 2: PIANIST
   pianist: {
     sex: q('male', '-', 'Matches the MoBL/Holzbaur upper-limb geometry used by MyoArm (50th-percentile adult male)'),
@@ -133,7 +138,7 @@ export const SIM = {
     shoulderX: q(0.17, 'm', 'ESTIMATE: right glenohumeral centre ≈ 17 cm right of the trunk midline (biacromial breadth ≈ 40 cm); trunk centred at the middle of the keyboard (E4/F4)'),
     shoulderBehindKeys: q(0.36, 'm', 'ESTIMATE: shoulder ≈ 35–40 cm behind the key fronts so the elbows sit slightly in front of the trunk (piano pedagogy seating guidance)'),
     shoulderHeight: q(1.085, 'm', 'ESTIMATE: bench 0.50 m + seated acromion height ≈ 0.59 m (ANSUR II acromial height, sitting, 50th-percentile male)'),
-    trunkLean: q(0.10, 'rad', 'ESTIMATE: pianists sit with the trunk inclined ≈ 5–10° forward'),
+    trunkLean: q(0.2, 'rad', 'ESTIMATE: pianists sit with the trunk inclined ≈ 10–15° forward (piano pedagogy; anatomist review)'),
     // joint range overrides (MyoArm's ranges are narrower than normal ROM at some joints)
     wristFlexionRange: q([-1.22, 1.13] as [number, number], 'rad [ext, flex]', 'AAOS normal ROM (Greene & Heckman 1994): wrist extension 70°, flexion 65–80°'),
     wristDeviationRange: q([-0.61, 0.44] as [number, number], 'rad [ulnar, radial] (MyoArm axis: + = radial)', 'AAOS normal ROM: ulnar deviation 30–35°, radial deviation 20–25°'),
@@ -148,11 +153,22 @@ export const SIM = {
     wristDamping: q(0.03, 'N·m·s/rad', 'ESTIMATE: passive wrist viscosity ≈ 0.01–0.05 N·m·s/rad (wrist perturbation studies)'),
     elbowDamping: q(0.25, 'N·m·s/rad', 'ESTIMATE: passive elbow damping ≈ 0.1–0.3 N·m·s/rad (pendulum tests in relaxed subjects)'),
     shoulderDamping: q(0.5, 'N·m·s/rad', 'ESTIMATE: passive shoulder damping (MyoSuite uses 1.05; reduced so a relaxed arm can swing)'),
+    // hand segment inertia (MyoArm uses a 1e-4 kg·m² numerical floor with the centre of mass at the joint)
+    fingerSegmentRadius: q([0.0075, 0.0065, 0.0058] as [number, number, number], 'm [proximal, middle, distal]', 'ESTIMATE: finger segments modelled as uniform cylinders of these radii (finger breadth ≈ 15–20 mm) for inertia; centre of mass at 45 % of segment length (Chao et al., biomechanics of the hand)'),
+    metacarpalRadius: q(0.008, 'm', 'ESTIMATE: metacarpal shaft + soft tissue modelled as a cylinder for inertia'),
+    // hand arch: 4th/5th carpometacarpal flexion (MyoArm keeps the metacarpals rigid)
+    cmc4Range: q([0, 0.26] as [number, number], 'rad', 'Normal 4th CMC flexion ≈ 10–15° (El-Shennawy et al. 2001; anatomist review)'),
+    cmc5Range: q([0, 0.44] as [number, number], 'rad', 'Normal 5th CMC flexion ≈ 20–30° (El-Shennawy et al. 2001)'),
+    cmcStiffness: q(0.15, 'N·m/rad', 'ESTIMATE: passive stiffness holding the 4th/5th CMC joints near neutral (ligaments)'),
+    thumbCmcAxisOffset: q(0.006, 'm', 'Hollister et al. 1992: the thumb CMC flexion–extension and abduction–adduction axes are non-intersecting, ≈ 5–10 mm apart (F–E axis in the trapezium, proximal to the AB–AD axis)'),
+    trunkArmContact: q([0.02, 1.5] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: arm resting against the trunk is soft tissue on soft tissue — a soft, over-damped contact (MuJoCo default chatters)'),
+    thumbMetacarpalScale: q(1.3, '×', 'Buchholz et al. 1992: thumb metacarpal ≈ 0.251 × hand length; MyoArm\'s is ≈ 0.19 × hand length, so it is lengthened (mesh, muscle attachments and distal joint scaled along the bone)'),
     // pose-mode servos (only active in pose mode, Phase 2 sliders)
     servoStiffnessShoulder: q(300, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness (not physiological)'),
     servoStiffnessElbow: q(150, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness'),
     servoStiffnessWrist: q(25, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness'),
     servoStiffnessFinger: q(1.5, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness'),
+    servoStiffnessThumb: q(3.5, 'N·m/rad', 'tool parameter: pose-mode joint servo stiffness (thumb works against larger passive loads)'),
   },
 
 };

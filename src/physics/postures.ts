@@ -40,7 +40,7 @@ export function fiveFingerPosture(arm: Arm, keys = ['C4', 'D4', 'E4', 'F4', 'G4'
   targets.push({ kind: 'body', name: 'lunate_r', pos: [0, -0.075, zKnuckle - 0.002], weight: [0, 0.2, 0.4] });
   void kx;
   const reg: Record<string, [number, number]> = {
-    deviation_r: [0, 0.02], flexion_r: [0, 0.01], shoulder_rot_r: [0.3, 0.002], elv_angle_r: [1.0, 0.002],
+    deviation_r: [0, 0.02], flexion_r: [0, 0.01], pro_sup_r: [1.25, 0.01], cmc4_flexion_r: [0.05, 0.01], cmc5_flexion_r: [0.08, 0.01], shoulder_rot_r: [0.3, 0.002], elv_angle_r: [1.0, 0.002],
     mcp2_abduction_r: [0, 0.0005], mcp3_abduction_r: [0, 0.0005], mcp4_abduction_r: [0, 0.0005], mcp5_abduction_r: [0, 0.0005],
     // arched hand: knuckles flexed ~25°, not collapsed
     mcp2_flexion_r: [0.45, 0.02], mcp3_flexion_r: [0.45, 0.02], mcp4_flexion_r: [0.45, 0.02], mcp5_flexion_r: [0.45, 0.02],

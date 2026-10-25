@@ -10,7 +10,7 @@ import type { SimCore } from './sim-core';
 import type { MJ } from './mujoco-loader';
 
 export interface PoseJoint { name: string; jid: number; qadr: number; dadr: number; lo: number; hi: number; servo: number; group: string; label: string }
-interface Coupling { dep: number; indep: number; coef: number[] } // q_dep = Σ coef[i]·q_indep^i (joint ids)
+interface Coupling { eq: number; dep: number; indep: number; coef: number[] } // q_dep = Σ coef[i]·q_indep^i (joint ids)
 
 export interface IKTarget {
   kind: 'site' | 'body';
@@ -48,9 +48,28 @@ export class Arm {
     for (let e = 0; e < m.neq; e++) {
       if (m.eq_type[e] !== EQ_JOINT) continue;
       const d = Array.from(m.eq_data.slice(e * this.mj.mjNEQDATA, e * this.mj.mjNEQDATA + 5)) as number[];
-      this.couplings.push({ dep: m.eq_obj1id[e], indep: m.eq_obj2id[e], coef: d });
+      this.couplings.push({ eq: e, dep: m.eq_obj1id[e], indep: m.eq_obj2id[e], coef: d });
     }
   }
+
+  /**
+   * Shoulder girdle offsets on top of the scapulohumeral rhythm: `shrug` elevates the clavicle
+   * (and carries the scapula up with it), `protraction` swings it forward. Implemented as offsets
+   * of the constant term of the clavicle couplings, with the opposite offset on MoBL's phantom
+   * "unrot" joints so the scapula keeps its orientation while it translates.
+   */
+  setGirdle(shrug: number, protraction: number) {
+    const m = this.core.model, N = this.mj.mjNEQDATA;
+    const set = (eqName: string, v: number) => {
+      const c = this.couplings.find((cc) => this.mj.mj_id2name(m, this.mj.mjtObj.mjOBJ_EQUALITY.value, cc.eq) === eqName);
+      if (!c) return;
+      m.eq_data[c.eq * N] = v; c.coef[0] = v;
+    };
+    set('sternoclavicular_r3_con_r', shrug); set('unrotscap_r3_con_r', -shrug);
+    set('sternoclavicular_r2_con_r', protraction); set('unrotscap_r2_con_r', -protraction);
+    this.girdle = { shrug, protraction };
+  }
+  girdle = { shrug: 0, protraction: 0 };
 
   /** Enables/disables all pose servos (position actuators): kp and kv are zeroed when off. */
   setServos(on: boolean) {

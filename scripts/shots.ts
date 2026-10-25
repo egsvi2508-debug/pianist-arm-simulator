@@ -75,6 +75,13 @@ PHASES.phase2 = [
   armShot('10_spread_hand', 'arm-top', 'spread hand'),
   armShot('11_neutral_side', 'arm-side', 'neutral (anatomical)'),
   { name: '12_with_ui', query: 'view=arm-front' },
+  {
+    name: '13_shrug_front', query: 'view=arm-front&ui=0', steps: async (p) => {
+      await p.evaluate('window.sim.cmd("girdle", 0.2, 0)');
+      const t = (await p.evaluate('window.sim.time()')) as number; await p.evaluate('window.sim.pause(true)'); await p.evaluate(`window.sim.seek(${t + 1.0})`);
+    },
+  },
+  armShot('14_cg_side_close', 'arm-side', 'C–G position'),
 ];
 
 async function main() {

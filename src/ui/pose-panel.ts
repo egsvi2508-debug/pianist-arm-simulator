@@ -31,6 +31,11 @@ export function buildPosePanel(client: SimClient, joints: J[], rest: Record<stri
     { label: 'neutral (anatomical)', onClick: () => apply(Object.fromEntries(joints.map((j) => [j.name, Math.min(j.hi, Math.max(j.lo, 0))]))) },
   ]);
   ctl.note('Sliders set servo targets; joint limits are enforced by the physics (soft limits). "Servos OFF" lets the arm fall under gravity (passive muscle and joint properties only).');
+  const gir = panel.section('Shoulder girdle');
+  const girdle = { shrug: 0, protraction: 0 };
+  gir.slider('shrug (clavicle elevation)', -0.05, 0.25, 0.005, 0, (v) => { girdle.shrug = v; client.cmd('girdle', girdle.shrug, girdle.protraction); }, deg);
+  gir.slider('protraction (shoulder forward)', -0.2, 0.3, 0.005, 0, (v) => { girdle.protraction = v; client.cmd('girdle', girdle.shrug, girdle.protraction); }, deg);
+  gir.note('Added on top of the scapulohumeral rhythm (the clavicle/scapula already follow humeral elevation). A raised shoulder is a classic tension habit.');
   const groups: [string, string][] = [['shoulder', 'Shoulder'], ['elbow', 'Elbow & forearm'], ['wrist', 'Wrist'], ['thumb', 'Thumb'], ['finger', 'Fingers']];
   for (const [g, title] of groups) {
     const sec = panel.section(title, g === 'finger' || g === 'thumb');

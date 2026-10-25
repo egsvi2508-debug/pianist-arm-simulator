@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SIM } from '../config/sim.config';
 import { pianoMjcf } from '../src/shared/piano-mjcf';
-import { buildArmScene, CompiledInertia } from './arm-mjcf';
+import { buildArmScene, CompiledInertia, CompiledMuscle } from './arm-mjcf';
 import { getMujoco } from '../src/physics/mujoco-loader';
 
 const OUT = path.resolve('public/model');
@@ -59,9 +59,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       iquat: Array.from(model.body_iquat.slice(4 * b, 4 * b + 4)), inertia: Array.from(model.body_inertia.slice(3 * b, 3 * b + 3)),
     });
   }
+  const muscles = new Map<string, CompiledMuscle>();
+  for (let a = 0; a < model.nu; a++) {
+    if (model.actuator_biastype[a] !== mj.mjtBias.mjBIAS_MUSCLE.value) continue;
+    muscles.set(mj.mj_id2name(model, mj.mjtObj.mjOBJ_ACTUATOR.value, a), {
+      biasprm: Array.from(model.actuator_biasprm.slice(10 * a, 10 * a + 10)), gainprm: Array.from(model.actuator_gainprm.slice(10 * a, 10 * a + 10)),
+    });
+  }
   model.delete();
-  // pass 2: scaled to de Leva with explicit inertials
-  const arm = buildArmScene(compiled);
+  // pass 2: scaled to de Leva with explicit inertials, calibrated passive muscle forces
+  const arm = buildArmScene(compiled, muscles);
   fs.writeFileSync(path.join(OUT, 'arm_scene.xml'), arm.xml);
   fs.mkdirSync(path.join(OUT, 'meshes'), { recursive: true });
   for (const m of arm.meshes) fs.copyFileSync(path.join('vendor/myoarm', m), path.join(OUT, m));

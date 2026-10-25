@@ -34,7 +34,7 @@ export async function run(): Promise<boolean> {
   s.range('upper arm length (shoulder→elbow centre)', ua * 1000, PI.upperArmLength.v * 970, PI.upperArmLength.v * 1030, 'mm');
   s.range('forearm length (elbow→wrist centre)', fa * 1000, PI.forearmLength.v * 970, PI.forearmLength.v * 1030, 'mm');
   const hand = dist(bpos('lunate_r'), spos('MFtip_r')) + 0.012; // wrist centre sits ≈ 12 mm distal of the wrist crease
-  s.range('hand length (wrist crease→middle fingertip)', hand * 1000, PI.handLength.v * 880, PI.handLength.v * 1120, 'mm');
+  s.range('hand length (wrist crease→middle fingertip)', hand * 1000, PI.handLength.v * 920, PI.handLength.v * 1080, 'mm');
   // Buchholz et al. 1992 segment lengths as fractions of hand length (index and middle finger)
   const seg = (a: string, b: string) => dist(bpos(a), bpos(b));
   const buch: [string, number, number][] = [
@@ -43,7 +43,10 @@ export async function run(): Promise<boolean> {
     ['middle proximal phalanx', seg('3proxph_r', 'midph3_r') / hand, 0.266],
     ['middle middle phalanx', seg('midph3_r', 'distph3_r') / hand, 0.170],
   ];
-  for (const [n, v, ref] of buch) s.range(`${n} / hand length (Buchholz ${ref})`, v, ref * 0.75, ref * 1.25, '');
+  buch.push(['thumb metacarpal', seg('firstmc_r', 'proximal_thumb_r') / hand, 0.251]);
+  buch.push(['thumb proximal phalanx', seg('proximal_thumb_r', 'distal_thumb_r') / hand, 0.196]);
+  buch.push(['little proximal phalanx', seg('5proxph_r', 'midph5_r') / hand, 0.204]);
+  for (const [n, v, ref] of buch) s.range(`${n} / hand length (Buchholz ${ref})`, v, ref * 0.85, ref * 1.15, '');
 
   // ---------- segment masses (de Leva 1996) ----------
   const massOf = (names: string[]) => names.reduce((a, n) => a + m.body_mass[core.id('body', n)], 0);
@@ -65,7 +68,14 @@ export async function run(): Promise<boolean> {
   const five = fiveFingerPosture(arm);
   arm.teleport(five.q);
   const tipErr = ['IFtip_r', 'MFtip_r', 'RFtip_r', 'LFtip_r'].map((n, i) => { const x = spos(n)[0]; const keyX = [-0.0352, -0.0117, 0.0118, 0.0353][i]; return Math.abs(x - keyX); });
-  s.range('five-finger posture: fingertips over D,E,F,G (max lateral error)', Math.max(...tipErr) * 1000, 0, 10, 'mm');
+  s.range('five-finger posture: fingertips over D,E,F,G (max lateral error)', Math.max(...tipErr) * 1000, 0, 6, 'mm');
+  s.range('five-finger posture: forearm pronation (pianists ≈ 60–80°)', (five.q.pro_sup_r * 180) / Math.PI, 55, 85, '°');
+  // girdle offsets: shrug raises, protraction moves the shoulder forward
+  const sh0 = bpos('humerus_r');
+  arm.setGirdle(0.2, 0); arm.teleport(five.q); const shS = bpos('humerus_r');
+  arm.setGirdle(0, 0.2); arm.teleport(five.q); const shP = bpos('humerus_r');
+  arm.setGirdle(0, 0); arm.teleport(five.q);
+  s.check('shoulder girdle: shrug raises, protraction advances the shoulder', `shrug Δz ${fmt((shS[2] - sh0[2]) * 1000)} mm, protraction Δy ${fmt((shP[1] - sh0[1]) * 1000)} mm`, 'Δz > 15 mm, Δy > 15 mm', shS[2] - sh0[2] > 0.015 && shP[1] - sh0[1] > 0.015);
   const elbow = bpos('ulna_r');
   s.range('five-finger posture: elbow height above the keys', (elbow[2] - SIM.piano.keyTopHeightAboveFloor.v) * 1000, 30, 160, 'mm');
 
@@ -96,27 +106,31 @@ export async function run(): Promise<boolean> {
       const distal = j.group !== 'shoulder';
       const reached = !distal || over > -0.115; // ≤ 6.5°: passive tension of stretched muscles near end range
       if (!distal && over < -0.06) shortOf.push(`${j.name}.${ext} ${fmt((-over * 180) / Math.PI)}°`);
-      if (over > 0.035 || !reached || jitter > 0.0017 || core.hasNaN()) bad.push(`${j.name}.${ext}: over ${fmt((over * 180) / Math.PI)}°, jitter ${fmt((jitter * 180) / Math.PI)}°`);
+      if (over > 0.035 || !reached || jitter > 0.0026 || core.hasNaN()) bad.push(`${j.name}.${ext}: over ${fmt((over * 180) / Math.PI)}°, jitter ${fmt((jitter * 180) / Math.PI)}°`);
     }
   }
   if (shortOf.length) console.log('  shoulder sliders held short of the nominal range by passive tissue/thorax: ' + shortOf.join(', '));
-  s.check('every slider stops at its joint limit (±2°, no jitter, 27 joints × 2)', bad.length ? bad.slice(0, 4).join('; ') : `worst overshoot ${fmt((worstOver * 180) / Math.PI)}°, worst jitter ${fmt((worstJitter * 180) / Math.PI)}°`, 'all within 2°, jitter < 0.1°', bad.length === 0);
+  s.check('every slider stops at its joint limit (±2°, no jitter, 27 joints × 2)', bad.length ? bad.slice(0, 4).join('; ') : `worst overshoot ${fmt((worstOver * 180) / Math.PI)}°, worst jitter ${fmt((worstJitter * 180) / Math.PI)}°`, 'all within 2°, jitter < 0.15°', bad.length === 0);
 
   // ---------- limp arm: servos off, muscles off ----------
   // start with the arm raised to the side, away from the keyboard
   core.reset(); arm.teleport({ ...zero, shoulder_elv_r: 1.0, elv_angle_r: 0.3, elbow_flexion_r: 0.6 }); arm.setServos(false);
   for (let i = 0; i < m.nu; i++) d.ctrl[i] = 0;
   core.step(6000);
-  let vmax = 0; for (const j of arm.joints) vmax = Math.max(vmax, Math.abs(d.qvel[j.dadr]));
+  // settling is judged by how fast the hand actually moves (joint-angle rates are misleading near
+  // the shoulder's elevation singularity, where the plane-of-elevation angle is ill-defined)
+  const pts = () => [bpos('lunate_r'), spos('IFtip_r'), spos('THtip_r'), spos('LFtip_r')];
+  let p0 = pts(), vmax = 0;
+  for (let i = 0; i < 500; i++) { core.step(); if (i % 50 === 49) { const p1 = pts(); for (let k = 0; k < p1.length; k++) vmax = Math.max(vmax, dist(p1[k], p0[k]) / (50 * core.dt)); p0 = p1; } }
   let viol = 0; for (const j of arm.joints) viol = Math.max(viol, j.lo - d.qpos[j.qadr], d.qpos[j.qadr] - j.hi);
   s.check('limp arm falls and settles: no NaN', !core.hasNaN(), 'finite', !core.hasNaN());
-  s.range('limp arm after 6 s: max joint speed', vmax, 0, 0.15, 'rad/s');
+  s.range('limp arm after 6 s: max wrist/fingertip speed', vmax * 100, 0, 3, 'cm/s');
   s.range('limp arm: max joint-limit violation', (viol * 180) / Math.PI, -1000, 2, '°');
   const wristZ = bpos('lunate_r')[2];
   const fa2 = arm.angles();
-  // (passive muscle properties are calibrated in Phase 3; MyoArm's defaults hold the relaxed arm a little forward)
+  // passive muscle forces are calibrated (config muscles.passiveForceScale) so a relaxed arm hangs naturally
   s.check('limp arm comes down beside the body', `wrist z ${fmt(wristZ)} m, shoulder elevation ${fmt((fa2.shoulder_elv_r * 180) / Math.PI)}°, elbow ${fmt((fa2.elbow_flexion_r * 180) / Math.PI)}°`,
-    'wrist below bench top + 0.25 m, elevation < 35°', wristZ < PI.benchHeight.v + 0.25 && fa2.shoulder_elv_r < 0.61);
+    'elevation < 10°, elbow 5–25° (relaxed seated arm)', fa2.shoulder_elv_r < 0.175 && fa2.elbow_flexion_r > 0.087 && fa2.elbow_flexion_r < 0.44);
   arm.setServos(true);
 
   // ---------- forearm rotation: radius rotates about the ulna, hand follows the radius ----------

@@ -29,13 +29,15 @@ function rotate(q: number[], v: V3): V3 {
 }
 
 export interface CompiledInertia { mass: number; ipos: number[]; iquat: number[]; inertia: number[] }
+/** compiled per-actuator muscle parameters (pass 1), keyed '@actuator:<name>' in the same map */
+export interface CompiledMuscle { biasprm: number[]; gainprm: number[] }
 
 /**
  * Two passes: call once without `compiled` (no mass scaling), compile that model in MuJoCo, then
  * call again with the compiled per-body inertias so masses can be scaled to de Leva exactly —
  * several MyoArm bodies have no <inertial> and get their mass from their bone mesh volume.
  */
-export function buildArmScene(compiled?: Map<string, CompiledInertia>): { xml: string; meshes: string[] } {
+export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?: Map<string, CompiledMuscle>): { xml: string; meshes: string[] } {
   const src = fs.readFileSync('vendor/myoarm/myoarm_r.xml', 'utf8');
   const doc = new DOMParser().parseFromString(src, 'text/xml');
   const root = doc.documentElement as unknown as XElement;
@@ -103,11 +105,96 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>): { xml: s
     setInertial('humerus_r', fU);
     setInertial('ulna_r', fF); setInertial('radius_r', fF);
     for (const n of handBodies) setInertial(n, fH);
+    // Replace MyoArm's 1e-4 kg·m² inertia floor (centre of mass at the joint) by uniform-cylinder
+    // segments: CoM at 45 % of the segment, inertia from mass, length and radius.
+    const segRadius = (n: string) => /distph|distal_thumb/.test(n) ? PI.fingerSegmentRadius.v[2] : /midph|proximal_thumb/.test(n) ? PI.fingerSegmentRadius.v[1] : /proxph/.test(n) ? PI.fingerSegmentRadius.v[0] : /mc_r$/.test(n) ? PI.metacarpalRadius.v : 0;
+    for (const n of handBodies) {
+      const r = segRadius(n);
+      const b = byName('body', n)!;
+      const inn = Array.from(b.childNodes).find((ch) => (ch as XElement).tagName === 'inertial') as XElement | undefined;
+      if (!inn) continue;
+      const mass = Number(inn.getAttribute('mass'));
+      if (r === 0) { // carpal bones: small spheres
+        const I = 0.4 * mass * 0.008 ** 2;
+        inn.setAttribute('diaginertia', [I, I, I].map(fmt).join(' '));
+        continue;
+      }
+      // segment vector: to the child body, or to the fingertip site for distal phalanges
+      const childBody = Array.from(b.childNodes).find((ch) => (ch as XElement).tagName === 'body') as XElement | undefined;
+      const tipSite = Array.from(b.childNodes).find((ch) => (ch as XElement).tagName === 'site' && /tip/.test((ch as XElement).getAttribute('name') ?? '')) as XElement | undefined;
+      let v = childBody ? childBody.getAttribute('pos')!.split(' ').map(Number) : tipSite ? tipSite.getAttribute('pos')!.split(' ').map((x) => Number(x) * 1.15) : [0, -0.02, 0];
+      const L = Math.hypot(...v);
+      v = v.map((x) => x / L);
+      const It = (mass * (3 * r * r + L * L)) / 12, Ia = (mass * r * r) / 2;
+      // full inertia about the CoM in the body frame: Ia·uuᵀ + It·(I − uuᵀ)
+      const I = (a: number, c: number) => (a === c ? It : 0) + (Ia - It) * v[a] * v[c];
+      inn.removeAttribute('quat');
+      inn.removeAttribute('diaginertia');
+      inn.setAttribute('pos', v.map((x) => fmt(x * L * 0.45)).join(' '));
+      inn.setAttribute('fullinertia', [I(0, 0), I(1, 1), I(2, 2), I(0, 1), I(0, 2), I(1, 2)].map(fmt).join(' '));
+    }
+  }
+
+  // ---------------------------------------------------------------- soft trunk–arm contact
+  for (const pr of all('pair')) {
+    pr.setAttribute('solref', `${fmt(PI.trunkArmContact.v[0])} ${fmt(PI.trunkArmContact.v[1])}`);
+    pr.setAttribute('friction', '0.6 0.6 0.005 0.0001 0.0001');
+  }
+  // ---------------------------------------------------------------- thumb metacarpal length (Buchholz 1992)
+  {
+    const sc = PI.thumbMetacarpalScale.v;
+    const b = byName('body', 'firstmc_r')!;
+    const scalePos = (e: XElement) => { const p = e.getAttribute('pos'); if (p) e.setAttribute('pos', p.split(' ').map((x) => fmt(Number(x) * sc)).join(' ')); };
+    for (const ch of Array.from(b.childNodes)) {
+      const e = ch as XElement;
+      if (!e.tagName || e.tagName === 'joint' || e.tagName === 'inertial') continue;
+      scalePos(e);
+      if (e.tagName === 'geom' && /coll/.test(e.getAttribute('class') ?? '') && !e.getAttribute('type')) { // collision capsule half-length along the bone (wrap surfaces keep their shape)
+        const sz = e.getAttribute('size'); if (sz) { const v = sz.split(' ').map(Number); if (v.length >= 2) v[1] *= sc; e.setAttribute('size', v.map(fmt).join(' ')); }
+      }
+    }
+    const mesh = all('mesh').find((m) => m.getAttribute('name') === '1mc_r');
+    if (mesh) mesh.setAttribute('scale', `${fmt(sc)} ${fmt(sc)} ${fmt(sc)}`);
+  }
+
+  // ---------------------------------------------------------------- hand arch: 4th/5th CMC flexion
+  for (const [bodyName, jname, rng] of [['fourthmc_r', 'cmc4_flexion_r', PI.cmc4Range.v], ['fifthmc_r', 'cmc5_flexion_r', PI.cmc5Range.v]] as const) {
+    const b = byName('body', bodyName)!;
+    const j = doc.createElement('joint');
+    j.setAttribute('name', jname);
+    j.setAttribute('type', 'hinge');
+    j.setAttribute('axis', '1 0 0'); // flexion about the metacarpal base (body x ≈ radio-ulnar axis)
+    j.setAttribute('range', r2(rng as [number, number]));
+    j.setAttribute('limited', 'true');
+    j.setAttribute('stiffness', fmt(PI.cmcStiffness.v));
+    j.setAttribute('damping', fmt(PI.fingerDamping.v));
+    j.setAttribute('armature', fmt(PI.fingerArmature.v));
+    const first = Array.from(b.childNodes).find((n) => (n as XElement).tagName && (n as XElement).tagName !== 'inertial');
+    b.insertBefore(j, first ?? null);
+  }
+  // thumb CMC: shift the flexion–extension axis proximally so the two saddle axes do not intersect
+  {
+    const prox = byName('body', 'proximal_thumb_r')!.getAttribute('pos')!.split(' ').map(Number);
+    const n = Math.hypot(...prox);
+    const off = prox.map((x) => (-x / n) * PI.thumbCmcAxisOffset.v);
+    byName('joint', 'cmc_flexion')!.setAttribute('pos', off.map(fmt).join(' '));
+  }
+
+  // ---------------------------------------------------------------- passive muscle force calibration
+  if (muscles) {
+    const sc = SIM.muscles.passiveForceScale.v;
+    for (const g of all('general')) {
+      const mm = muscles.get(g.getAttribute('name') ?? '');
+      if (!mm) continue;
+      const b = [...mm.biasprm]; b[7] *= sc;
+      g.setAttribute('biasprm', b.slice(0, 9).map(fmt).join(' '));
+      g.setAttribute('gainprm', mm.gainprm.slice(0, 9).map(fmt).join(' '));
+    }
   }
 
   // ---------------------------------------------------------------- pose-mode servos
   const act = Array.from(root.childNodes).find((n) => (n as XElement).tagName === 'actuator') as XElement;
-  const stiff = { shoulder: PI.servoStiffnessShoulder.v, elbow: PI.servoStiffnessElbow.v, wrist: PI.servoStiffnessWrist.v, finger: PI.servoStiffnessFinger.v, thumb: PI.servoStiffnessFinger.v };
+  const stiff = { shoulder: PI.servoStiffnessShoulder.v, elbow: PI.servoStiffnessElbow.v, wrist: PI.servoStiffnessWrist.v, finger: PI.servoStiffnessFinger.v, thumb: PI.servoStiffnessThumb.v };
   for (const pj of POSE_JOINTS) {
     const j = byName('joint', pj.joint)!;
     const kp = stiff[pj.group];
@@ -134,7 +221,7 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>): { xml: s
   };
   const benchTop = PI.benchHeight.v;
   const bench = `
-    <body name="bench" pos="0 ${fmt(pos[1] - 0.05)} 0">
+    <body name="bench" pos="0 ${fmt(pos[1] - 0.09)} 0">
       <geom name="bench_top" type="box" size="0.3 0.17 0.04" pos="0 0 ${fmt(benchTop - 0.04)}" contype="0" conaffinity="0" group="1" rgba="0.05 0.05 0.05 1"/>
     </body>`;
   const meshes = Array.from(new Set(all('mesh').map((m) => m.getAttribute('file')).filter((f): f is string => !!f && f.endsWith('.stl'))));

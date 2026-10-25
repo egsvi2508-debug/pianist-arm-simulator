@@ -67,6 +67,7 @@ export class ArmCommands extends WorkerCommands {
       case 'servos': this.arm.setServos(args[0] as boolean); return true;
       case 'teleport': this.arm.teleport(args[0] as Record<string, number>); this.arm.setTargets(args[0] as Record<string, number>); return true;
       case 'angles': return this.arm.angles();
+      case 'girdle': this.arm.setGirdle(args[0] as number, args[1] as number); return true;
       case 'rest': return this.restPosture;
       default: throw new Error(`unknown worker command ${name}`);
     }
