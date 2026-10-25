@@ -95,7 +95,8 @@ export class Arm {
   /** Current angles of the independent joints. */
   angles(): Record<string, number> {
     const out: Record<string, number> = {};
-    for (const j of this.joints) out[j.name] = this.core.data.qpos[j.qadr];
+    const qpos = this.core.data.qpos;
+    for (const j of this.joints) out[j.name] = qpos[j.qadr];
     return out;
   }
 
@@ -131,7 +132,8 @@ export class Arm {
     const colOf = new Map<number, number>(); // dof → pose column
     this.joints.forEach((j, i) => colOf.set(j.dadr, i));
     for (let it = 0; it < iters; it++) {
-      this.joints.forEach((j, i) => { d.qpos[j.qadr] = q[i]; });
+      const dqp = d.qpos;
+      this.joints.forEach((j, i) => { dqp[j.qadr] = q[i]; });
       this.applyCouplings(d.qpos);
       mj.mj_kinematics(m, d);
       mj.mj_comPos(m, d);

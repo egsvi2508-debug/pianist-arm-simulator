@@ -117,15 +117,16 @@ export class ArmCommands extends WorkerCommands {
     const { data: d } = this.core;
     const num = new Uint8Array(ms.muscles.length);
     let total = 0;
-    ms.muscles.forEach((mu, i) => { num[i] = d.ten_wrapnum[mu.tendon]; total += num[i]; });
+    const wn = d.ten_wrapnum, wa = d.ten_wrapadr, wo = d.wrap_obj, wx = d.wrap_xpos; // read each view once
+    ms.muscles.forEach((mu, i) => { num[i] = wn[mu.tendon]; total += num[i]; });
     const pts = new Float32Array(3 * total);
     let o = 0;
     ms.muscles.forEach((mu, i) => {
-      const adr = d.ten_wrapadr[mu.tendon];
+      const adr = wa[mu.tendon];
       for (let k = 0; k < num[i]; k++) {
-        if (d.wrap_obj[adr + k] === -2) { // pulley: repeat the previous point (keeps the count fixed)
+        if (wo[adr + k] === -2) { // pulley: repeat the previous point (keeps the count fixed)
           for (let c = 0; c < 3; c++) pts[o + c] = o >= 3 ? pts[o - 3 + c] : 0;
-        } else for (let c = 0; c < 3; c++) pts[o + c] = d.wrap_xpos[3 * (adr + k) + c];
+        } else for (let c = 0; c < 3; c++) pts[o + c] = wx[3 * (adr + k) + c];
         o += 3;
       }
     });

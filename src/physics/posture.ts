@@ -19,7 +19,7 @@ export class HoldPosture {
   active = false;
   target: Record<string, number> = {};
   /** control period in physics steps */
-  every = 5;
+  every = 10;
   private tick = 0;
   /** arm dofs (all hinge joints of the arm chain incl. coupled girdle joints) */
   private dofs: number[] = [];
@@ -30,10 +30,8 @@ export class HoldPosture {
   frozen = false;
   /** scales the effort penalty (higher → lower co-contraction) */
   lambda = 2e-3;
-  debug: ((s: string) => void) | null = null;
-  debugMuscle = '';
   debugDofs: RegExp | null = null;
-  pgsIters = 80;
+  pgsIters = 40;
 
   constructor(public core: SimCore, public arm: Arm, public muscles: MuscleSystem) {
     const m = core.model, mj = core.mj;
@@ -106,36 +104,74 @@ export class HoldPosture {
     this.solve();
   }
 
+  // ------------------------------------------------------------------ precomputed structure
+  private prep: {
+    nv: number; dofName: string[]; dofPose: (ReturnType<Arm['byName']['get']>)[]; dofQ: Int32Array; dofI: Float64Array;
+    col: Int32Array; indep: number[]; chainTo: Int32Array; chainCoup: (Arm['couplings'][number] | null)[];
+    nativeActAdr: Int32Array; edc: [number, number, number];
+  } | null = null;
+  private bufs: { qacc: Float64Array; tauFull: Float64Array; out: { GetView(): Float64Array; delete(): void } } | null = null;
+
+  private prepare() {
+    const { core, arm, muscles } = this;
+    const { model: m, mj } = core;
+    const nv = m.nv;
+    const dofName = this.dofs.map((dof) => mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, m.dof_jntid[dof]) ?? '');
+    const jq = m.jnt_qposadr, dj = m.dof_jntid;
+    const col = new Int32Array(nv).fill(-1);
+    const depDofs = new Set(arm.couplings.map((c) => m.jnt_dofadr[c.dep]));
+    const indep = this.dofs.filter((dof) => !depDofs.has(dof));
+    indep.forEach((dof, k) => { col[dof] = k; });
+    const chainTo = new Int32Array(nv).fill(-1);
+    const chainCoup: (Arm['couplings'][number] | null)[] = new Array(nv).fill(null);
+    for (const c of arm.couplings) { const dd = m.jnt_dofadr[c.dep]; chainTo[dd] = col[m.jnt_dofadr[c.indep]]; chainCoup[dd] = c; }
+    const aa = m.actuator_actadr;
+    const find = (n: string) => muscles.muscles.findIndex((mu) => mu.name === n);
+    this.prep = {
+      nv, dofName, dofPose: dofName.map((n) => arm.byName.get(n)),
+      dofQ: Int32Array.from(this.dofs.map((dof) => jq[dj[dof]])),
+      dofI: Float64Array.from(this.dofs.map((dof) => this.inertia(dof))),
+      col, indep, chainTo, chainCoup,
+      nativeActAdr: Int32Array.from(muscles.muscles.map((mu) => (mu.kind === 'native' ? aa[mu.act] : -1))),
+      edc: [find('EDC3'), find('EDC5'), find('EDC4')],
+    };
+    this.bufs = { qacc: new Float64Array(nv), tauFull: new Float64Array(nv), out: new mj.DoubleBuffer(nv) };
+  }
+
   solve() {
+    if (!this.prep) this.prepare();
+    const P = this.prep!, B = this.bufs!;
     const { core, arm, muscles } = this;
     const { model: m, data: d, mj } = core;
-    const nv = m.nv;
+    const nv = P.nv;
+    // MuJoCo array getters build a new view per access: read every array once
+    const qpos = d.qpos, qvel = d.qvel;
     // 1–2. gravity/inertia by inverse dynamics (zero acceleration) plus a posture-holding joint
     //      impedance K(q* − q) − B q̇ (K of the order of measured voluntary joint stiffness)
-    const qacc = new Float64Array(nv);
+    const qacc = B.qacc.fill(0), tauFull = B.tauFull;
+    const K = SIM.muscles.holdStiffness.v, zeta = SIM.muscles.holdDampingRatio.v, kiRate = SIM.muscles.holdIntegralRate.v;
     const imp = new Float64Array(nv);
-    const K = SIM.muscles.holdStiffness.v, zeta = SIM.muscles.holdDampingRatio.v;
-    this.dofs.forEach((dof) => {
-      const jid = m.dof_jntid[dof];
-      const pose = arm.byName.get(mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, jid));
-      if (!pose) return;
+    for (let n = 0; n < this.dofs.length; n++) {
+      const pose = P.dofPose[n];
+      if (!pose) continue;
       const tgt = this.target[pose.name];
-      if (tgt === undefined || /^cmc[45]_/.test(pose.name) || this.released.has(pose.name)) return;
+      if (tgt === undefined || /^cmc[45]_/.test(pose.name) || this.released.has(pose.name)) continue;
+      const dof = this.dofs[n];
       const k = K[pose.group] ?? 1;
-      const I = this.inertia(dof);
-      const e = tgt - d.qpos[m.jnt_qposadr[jid]];
+      const e = tgt - qpos[P.dofQ[n]];
       // slow integral action removes the steady-state error left by model mismatch (anti-windup clamp)
-      const ki = k * SIM.muscles.holdIntegralRate.v, lim = 0.5 * k; // ≤ the torque of 0.5 rad error
+      const ki = k * kiRate, lim = 0.5 * k; // ≤ the torque of 0.5 rad error
       const prev = this.integ.get(dof) ?? 0;
       const it = Math.max(-lim / Math.max(ki, 1e-9), Math.min(lim / Math.max(ki, 1e-9), prev + e * this.every * core.dt));
       this.integ.set(dof, it);
-      imp[dof] = k * e + ki * it - 2 * zeta * Math.sqrt(k * I) * d.qvel[dof];
-    });
+      imp[dof] = k * e + ki * it - 2 * zeta * Math.sqrt(k * P.dofI[n]) * qvel[dof];
+    }
     // coupled (dependent) joints must accelerate consistently with their equality constraints,
     // otherwise inverse dynamics would demand huge constraint forces
+    const jq = m.jnt_qposadr, jd = m.jnt_dofadr;
     for (const c of arm.couplings) {
-      const di = m.jnt_dofadr[c.indep], dd = m.jnt_dofadr[c.dep];
-      const x = d.qpos[m.jnt_qposadr[c.indep]], xd = d.qvel[di];
+      const di = jd[c.indep], dd = jd[c.dep];
+      const x = qpos[jq[c.indep]], xd = qvel[di];
       const d1 = c.coef[1] + 2 * c.coef[2] * x + 3 * c.coef[3] * x * x + 4 * c.coef[4] * x ** 3;
       const d2 = 2 * c.coef[2] + 6 * c.coef[3] * x + 12 * c.coef[4] * x * x;
       qacc[dd] = d1 * qacc[di] + d2 * xd * xd;
@@ -143,117 +179,126 @@ export class HoldPosture {
     // required generalised forces: M·q̈ + bias − passive (recursive Newton–Euler). Constraint forces
     // are deliberately left out: the stiff girdle couplings are handled by projection below, and
     // external contact loads are absorbed by the PD feedback.
-    const out = new mj.DoubleBuffer(nv);
-    const saveQacc = Float64Array.from(d.qacc);
-    for (let i = 0; i < nv; i++) d.qacc[i] = qacc[i];
-    mj.mj_rne(m, d, 1, out);
-    for (let i = 0; i < nv; i++) d.qacc[i] = saveQacc[i];
-    const rne = out.GetView() as Float64Array;
-    const tauFull = new Float64Array(nv);
-    for (let i = 0; i < nv; i++) tauFull[i] = rne[i] - d.qfrc_passive[i] + imp[i];
-    out.delete();
+    const dqacc = d.qacc;
+    const saveQacc = Float64Array.from(dqacc);
+    dqacc.set(qacc);
+    mj.mj_rne(m, d, 1, B.out);
+    dqacc.set(saveQacc);
+    const rne = B.out.GetView(), qp = d.qfrc_passive;
+    for (let i = 0; i < nv; i++) tauFull[i] = rne[i] - qp[i] + imp[i];
     // the soft DIP–PIP couplings (oblique retinacular ligament) are tissue forces the muscles feel:
     // joint equality md = c·pm, row Jacobian [md: 1, pm: −c]
     const EQ = mj.mjtConstraint.mjCNSTR_EQUALITY.value;
-    for (let r0 = 0; r0 < d.nefc; r0++) {
-      if (d.efc_type[r0] !== EQ) continue;
-      const e = this.softEq.get(d.efc_id[r0]);
+    const et = d.efc_type, ei = d.efc_id, ef = d.efc_force, nefc = d.nefc;
+    for (let r0 = 0; r0 < nefc; r0++) {
+      if (et[r0] !== EQ) continue;
+      const e = this.softEq.get(ei[r0]);
       if (!e) continue;
-      const fe = d.efc_force[r0];
-      tauFull[e.md] -= fe; tauFull[e.pm] += e.c * fe;
+      tauFull[e.md] -= ef[r0]; tauFull[e.pm] += e.c * ef[r0];
     }
     // gains/biases of native muscles: force with activation 1 and 0 (MuJoCo muscle = gain·act + bias)
     const N = muscles.muscles.length;
     const g = new Float64Array(N), b = new Float64Array(N);
-    const actSave = Float64Array.from(d.act);
-    for (const mu of muscles.muscles) if (mu.kind === 'native') d.act[m.actuator_actadr[mu.act]] = 1;
+    const act = d.act;
+    const actSave = Float64Array.from(act);
+    for (let i = 0; i < N; i++) if (P.nativeActAdr[i] >= 0) act[P.nativeActAdr[i]] = 1;
     mj.mj_fwdActuation(m, d);
     const f1 = Float64Array.from(d.actuator_force);
-    for (const mu of muscles.muscles) if (mu.kind === 'native') d.act[m.actuator_actadr[mu.act]] = 0;
+    for (let i = 0; i < N; i++) if (P.nativeActAdr[i] >= 0) act[P.nativeActAdr[i]] = 0;
     mj.mj_fwdActuation(m, d);
     const f0 = Float64Array.from(d.actuator_force);
-    for (let i = 0; i < actSave.length; i++) d.act[i] = actSave[i];
-    mj.mj_fwdActuation(m, d); // restore actuator forces of the current state (debug readers)
-    muscles.muscles.forEach((mu, i) => {
+    act.set(actSave);
+    mj.mj_fwdActuation(m, d); // restore actuator forces of the current state
+    for (let i = 0; i < N; i++) {
+      const mu = muscles.muscles[i];
       if (mu.kind === 'native') { g[i] = f1[mu.act] - f0[mu.act]; b[i] = f0[mu.act]; }
       else { g[i] = -mu.hill!.activeGain(); b[i] = -mu.hill!.passiveForce(); }
-    });
-    // juncturae band forces act on the EDC tendons like passive forces
-    for (const [q, nm] of [[0, 'EDC3'], [1, 'EDC5']] as [number, string][]) {
-      const k = muscles.muscles.findIndex((mu) => mu.name === nm), four = muscles.muscles.findIndex((mu) => mu.name === 'EDC4');
-      if (k >= 0 && four >= 0) { b[k] -= muscles.juncturae[q]; b[four] += muscles.juncturae[q]; }
     }
+    // juncturae band forces act on the EDC tendons like passive forces
+    const [e3, e5, e4] = P.edc;
+    if (e3 >= 0 && e4 >= 0) { b[e3] -= muscles.juncturae[0]; b[e4] += muscles.juncturae[0]; }
+    if (e5 >= 0 && e4 >= 0) { b[e5] -= muscles.juncturae[1]; b[e4] += muscles.juncturae[1]; }
     // Independent dofs only: a coupled (dependent) girdle dof contributes to its driver through
     // dq_dep/dq_ind (virtual work), both for the required torque and for every muscle's moment arm.
-    const indep = this.dofs.filter((dof) => !arm.couplings.some((c) => m.jnt_dofadr[c.dep] === dof));
-    const D = indep.length;
-    const col = new Map<number, number>(); indep.forEach((dof, k) => col.set(dof, k));
-    const chain = new Map<number, { to: number; dq: number }>();
+    const D = P.indep.length;
+    const chainDq = new Float64Array(nv);
     for (const c of arm.couplings) {
-      const x = d.qpos[m.jnt_qposadr[c.indep]];
-      chain.set(m.jnt_dofadr[c.dep], { to: m.jnt_dofadr[c.indep], dq: c.coef[1] + 2 * c.coef[2] * x + 3 * c.coef[3] * x * x + 4 * c.coef[4] * x ** 3 });
+      const x = qpos[jq[c.indep]];
+      chainDq[jd[c.dep]] = c.coef[1] + 2 * c.coef[2] * x + 3 * c.coef[3] * x * x + 4 * c.coef[4] * x ** 3;
     }
-    const project = (dof: number, v: number, acc: Float64Array) => {
-      const k = col.get(dof);
-      if (k !== undefined) { acc[k] += v; return; }
-      const ch = chain.get(dof);
-      if (ch) { const k2 = col.get(ch.to); if (k2 !== undefined) acc[k2] += ch.dq * v; }
-    };
     const tau = new Float64Array(D);
+    const project = (dof: number, v: number, acc: Float64Array) => {
+      const k = P.col[dof];
+      if (k >= 0) { acc[k] += v; return; }
+      const k2 = P.chainTo[dof];
+      if (k2 >= 0) acc[k2] += chainDq[dof] * v;
+    };
     for (const dof of this.dofs) project(dof, tauFull[dof], tau);
-    const R: Float64Array[] = muscles.muscles.map(() => new Float64Array(D));
-    muscles.muscles.forEach((_, i) => {
-      const row = muscles.momentRow(i);
-      row.cols.forEach((c, k) => project(c, row.vals[k], R[i]));
-    });
-    const wIndep = indep.map((dof) => (this.released.has(mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, m.dof_jntid[dof])) ? 0 : this.w[this.dofs.indexOf(dof)]));
-    // A_di = R_di g_i ; r_d = τ_d − Σ_i R_di b_i
-    const r = new Float64Array(D);
-    for (let k = 0; k < D; k++) { let sum = tau[k]; for (let i = 0; i < N; i++) sum -= R[i][k] * b[i]; r[k] = sum; }
-    // normal equations H a = f with H = Aᵀ W A + λ I
-    const H = Array.from({ length: N }, () => new Float64Array(N));
-    const f = new Float64Array(N);
+    // sparse moment arms: per muscle a dense row over the D independent dofs + its nonzero columns
+    const R: Float64Array[] = new Array(N);
+    const nz: number[][] = new Array(N);
     for (let i = 0; i < N; i++) {
-      for (let k = 0; k < D; k++) { const ai = R[i][k] * g[i]; if (ai === 0) continue; f[i] += wIndep[k] * ai * r[k]; }
-      for (let j = i; j < N; j++) {
-        let s = 0;
-        for (let k = 0; k < D; k++) { const ai = R[i][k] * g[i]; if (ai === 0) continue; s += wIndep[k] * ai * R[j][k] * g[j]; }
-        H[i][j] = H[j][i] = s;
+      const Ri = new Float64Array(D);
+      const row = muscles.momentRow(i);
+      for (let k = 0; k < row.cols.length; k++) project(row.cols[k], row.vals[k], Ri);
+      R[i] = Ri;
+      const cols: number[] = [];
+      for (let k = 0; k < D; k++) if (Ri[k] !== 0) cols.push(k);
+      nz[i] = cols;
+    }
+    const wIndep = new Float64Array(D);
+    P.indep.forEach((dof, k) => { const n = this.dofs.indexOf(dof); wIndep[k] = this.released.has(P.dofName[n]) ? 0 : this.w[n]; });
+    // r_d = τ_d − Σ_i R_di b_i
+    const r = Float64Array.from(tau);
+    for (let i = 0; i < N; i++) for (const k of nz[i]) r[k] -= R[i][k] * b[i];
+    // per dof: muscles acting on it with A_di = R_di g_i
+    const byDof: { i: number; a: number }[][] = Array.from({ length: D }, () => []);
+    for (let i = 0; i < N; i++) for (const k of nz[i]) byDof[k].push({ i, a: R[i][k] * g[i] });
+    // normal equations H a = f with H = Aᵀ W A + λ I (assembled per dof: only muscle pairs that share a dof)
+    const H = new Float64Array(N * N);
+    const f = new Float64Array(N);
+    for (let k = 0; k < D; k++) {
+      const w = wIndep[k];
+      if (w === 0) continue;
+      const L = byDof[k];
+      for (let p = 0; p < L.length; p++) {
+        const { i, a: ai } = L[p];
+        f[i] += w * ai * r[k];
+        for (let q = p; q < L.length; q++) {
+          const v = w * ai * L[q].a;
+          H[i * N + L[q].i] += v;
+          if (q !== p) H[L[q].i * N + i] += v;
+        }
       }
-      H[i][i] += this.lambda;
     }
-    if (this.debugMuscle) {
-      const i = muscles.muscles.findIndex((mu) => mu.name === this.debugMuscle);
-      const nz = Array.from(R[i]).map((v, k) => [mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, m.dof_jntid[indep[k]]), v] as [string, number]).filter((x) => x[1] !== 0);
-      console.log(`[opt] ${this.debugMuscle}: g ${g[i].toFixed(2)} b ${b[i].toFixed(2)} f ${f[i].toExponential(2)} H_ii ${H[i][i].toExponential(2)} R: ${nz.map(([n, v]) => `${n}=${(v * 1000).toFixed(2)}mm`).join(' ')} | r: ${nz.map(([n]) => { const k = indep.findIndex((dof) => mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, m.dof_jntid[dof]) === n); return `${n}=${r[k].toFixed(3)}(w${wIndep[k]})`; }).join(' ')}`);
-    }
+    for (let i = 0; i < N; i++) H[i * N + i] += this.lambda;
+    // neighbour lists of the (sparse) Hessian for Gauss–Seidel
+    const nb: Int32Array[] = new Array(N);
+    for (let i = 0; i < N; i++) { const l: number[] = []; for (let j = 0; j < N; j++) if (j !== i && H[i * N + j] !== 0) l.push(j); nb[i] = Int32Array.from(l); }
     // projected Gauss–Seidel, warm-started from the previous solution
     const a = Float64Array.from(muscles.hold);
     for (let it = 0; it < this.pgsIters; it++) {
       for (let i = 0; i < N; i++) {
-        let s = f[i];
-        for (let j = 0; j < N; j++) if (j !== i) s -= H[i][j] * a[j];
-        a[i] = Math.min(1, Math.max(0, s / H[i][i]));
+        let s2 = f[i];
+        const l = nb[i];
+        for (let q = 0; q < l.length; q++) s2 -= H[i * N + l[q]] * a[l[q]];
+        a[i] = Math.min(1, Math.max(0, s2 / H[i * N + i]));
       }
     }
     muscles.hold.set(a);
     // elastic-tendon muscles track the force the solution asks for (activation/tendon lag feedback)
-    muscles.muscles.forEach((mu, i) => { muscles.holdGain[i] = mu.kind === 'compliant' ? -g[i] : NaN; });
+    for (let i = 0; i < N; i++) muscles.holdGain[i] = muscles.muscles[i].kind === 'compliant' ? -g[i] : NaN;
     // residual (N·m, weighted rms) for diagnostics
     let res = 0;
-    for (let k = 0; k < D; k++) { let s = -r[k]; for (let i = 0; i < N; i++) s += R[i][k] * g[i] * a[i]; res += wIndep[k] * s * s; }
+    for (let k = 0; k < D; k++) { let s2 = -r[k]; for (const { i, a: ai } of byDof[k]) s2 += ai * a[i]; res += wIndep[k] * s2 * s2; }
     this.lastResidual = Math.sqrt(res / D);
     if (this.debugDofs) {
-      const act = new Float64Array(D); for (const dof of this.dofs) project(dof, d.qfrc_actuator[dof] + d.qfrc_applied[dof], act);
-      console.log('[hold] ' + indep.map((dof, k) => [mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, m.dof_jntid[dof]) as string, k] as [string, number]).filter(([n]) => this.debugDofs!.test(n)).map(([n, k]) => {
+      const qa = d.qfrc_actuator, qap = d.qfrc_applied;
+      const actual = new Float64Array(D); for (const dof of this.dofs) project(dof, qa[dof] + qap[dof], actual);
+      console.log('[hold] ' + P.indep.map((dof, k) => [P.dofName[this.dofs.indexOf(dof)], k] as [string, number]).filter(([n]) => this.debugDofs!.test(n)).map(([n, k]) => {
         let pred = 0; for (let i = 0; i < N; i++) pred += R[i][k] * (g[i] * a[i] + b[i]);
-        return `${n.replace('_flexion_r', '')}: need ${tau[k].toFixed(3)} pred ${pred.toFixed(3)} actual ${act[k].toFixed(3)}`;
+        return `${n.replace('_flexion_r', '')}: need ${tau[k].toFixed(3)} pred ${pred.toFixed(3)} actual ${actual[k].toFixed(3)}`;
       }).join(' | '));
     }
-    if (this.debug) {
-      const rows = indep.map((dof, k) => [mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, m.dof_jntid[dof]), tau[k], r[k]] as [string, number, number]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 6);
-      this.debug(rows.map(([n, t, rr]) => `${n}: tau ${t.toFixed(2)} r ${rr.toFixed(2)}`).join(' | ') + ` | ncon ${d.ncon}`);
-    }
-    void arm;
   }
 }

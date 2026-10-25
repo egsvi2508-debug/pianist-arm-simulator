@@ -22,8 +22,9 @@ export class WorkerCommands {
     const c = this.core;
     // key dips (mm) for readouts
     const dips: Record<number, number> = {};
+    const qpos = c.data.qpos;
     for (const k of c.piano.keys) {
-      const d = k.act.key.frontLever * Math.sin(c.data.qpos[k.qKey]);
+      const d = k.act.key.frontLever * Math.sin(qpos[k.qKey]);
       if (d > 0.0003 || k.appliedForce) dips[k.midi] = d;
     }
     return { dips };

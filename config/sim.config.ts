@@ -15,7 +15,7 @@ const ASKENFELT = 'A. Askenfelt & E. Jansson, "From touch to string vibrations I
 
 export const SIM = {
   physics: {
-    timestep: q(0.001, 's', 'ESTIMATE: 1 ms resolves hammer–string contact (2–4 ms, Askenfelt & Jansson 1991) with ≥2 steps; MyoSuite uses 2 ms for the arm'),
+    timestep: q(0.002, 's', 'ESTIMATE: 1 ms resolves hammer–string contact (2–4 ms, Askenfelt & Jansson 1991) with ≥2 steps; MyoSuite uses 2 ms for the arm'),
     integrator: q('implicitfast', '-', 'MuJoCo docs: implicitfast recommended for models with stiff damping/actuators'),
     gravity: q(9.81, 'm/s^2', 'standard gravity'),
   },

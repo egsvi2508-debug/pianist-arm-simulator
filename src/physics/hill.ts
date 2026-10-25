@@ -84,7 +84,7 @@ export class HillMuscle {
     const l = this.lM / p.L0;
     const A = this.a * fL(l), P = fPE(l), target = FtN / ca, beta = M.fiberDamping.v;
     let lo = -1.5, hi = 1.5;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 26; i++) { // 3·2⁻²⁶ ≈ 4e-8 in normalised fibre velocity
       const v = 0.5 * (lo + hi);
       if (A * fV(v) + P + beta * v < target) lo = v; else hi = v;
     }

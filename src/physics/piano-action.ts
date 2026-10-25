@@ -121,7 +121,7 @@ export class PianoAction {
   /** Runs the escapement/backcheck/strike logic (call after mj_step). */
   update(data: MJ, t: number) {
     const qpos = data.qpos, qvel = data.qvel;
-    const range = this.model.tendon_range;
+    const range = this.model.tendon_range, frictionloss = this.model.dof_frictionloss;
     for (const k of this.keys) {
       const a = k.act;
       const th = qpos[k.qKey], ph = qpos[k.qHam];
@@ -148,7 +148,7 @@ export class PianoAction {
       }
       // the hammer tail is held by friction only while it actually rests on the backcheck leather
       const onCheck = k.backcheck && ph - a.kBack * th - a.backLower < 0.01;
-      this.model.dof_frictionloss[k.dHam] = onCheck ? SIM.piano.backcheckFriction.v : 0;
+      frictionloss[k.dHam] = onCheck ? SIM.piano.backcheckFriction.v : 0;
       // jack reset
       // jack reset (double escapement): once the key has risen above the let-off point and the
       // repetition lever holds the knuckle above the jack top, the jack slips back under it.

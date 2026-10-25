@@ -94,16 +94,24 @@ function tick() {
   const wall = (now - lastWall) / 1000;
   lastWall = now;
   if (!paused) {
-    simDebt += wall * speed;
+    // Run the owed simulated time, but never block longer than a frame's worth of wall time, so
+    // poses still reach the screen at ~60 Hz when the physics cannot keep up (it then runs in
+    // smooth slow motion instead of stuttering). The timestep itself never changes.
+    simDebt = Math.min(simDebt + wall * speed, 0.1);
     const dt = core.dt;
-    let n = Math.floor(simDebt / dt);
-    const maxSteps = Math.ceil(0.05 / dt); // never run more than 50 ms of sim per tick
-    if (n > maxSteps) { simDebt = 0; realtimeAvg = realtimeAvg * 0.9 + 0.1 * (maxSteps * dt) / (wall * speed); n = maxSteps; }
-    else { simDebt -= n * dt; realtimeAvg = realtimeAvg * 0.9 + 0.1; }
-    runSteps(n);
+    const budget = 11; // ms of physics per tick
+    const t0 = performance.now();
+    let ran = 0;
+    while (simDebt >= dt && performance.now() - t0 < budget) {
+      const n = Math.min(Math.floor(simDebt / dt), 4);
+      runSteps(n); simDebt -= n * dt; ran += n * dt;
+    }
+    const keeping = wall > 0 ? Math.min(1, ran / (wall * speed)) : 1;
+    realtimeAvg = realtimeAvg * 0.9 + 0.1 * keeping;
+    if (simDebt > 0.05) simDebt = 0.05; // don't accumulate an ever-growing backlog
   }
   if (now - lastPost > 15 || pendingEvents.length) { sendFrame(); lastPost = now; }
-  setTimeout(tick, 2);
+  setTimeout(tick, 1);
 }
 
 ctx.onmessage = async (e: MessageEvent<ToWorker>) => {

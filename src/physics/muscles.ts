@@ -131,14 +131,16 @@ export class MuscleSystem {
   /** Moment-arm row of muscle i (MuJoCo convention dL/dq, generalised force = row·(−F)), hood applied. */
   momentRow(i: number): { cols: number[]; vals: number[] } {
     const { data: d } = this.core;
+    // (MuJoCo array getters build a new view per access: read each array once)
+    const ci = d.moment_colind, am = d.actuator_moment;
     const a = this.muscles[i].act, adr = d.moment_rowadr[a], nnz = d.moment_rownnz[a];
     const cols: number[] = [], vals: number[] = [];
     const h = this.hood.get(i);
     const [cp, cd] = h ? MuscleSystem.hoodFactors(d.qpos[h.mcpQ]) : [1, 1];
     for (let k = adr; k < adr + nnz; k++) {
-      const c = d.moment_colind[k];
+      const c = ci[k];
       cols.push(c);
-      vals.push(d.actuator_moment[k] * (h && c === h.pip ? cp : h && c === h.dip ? cd : 1));
+      vals.push(am[k] * (h && c === h.pip ? cp : h && c === h.dip ? cd : 1));
     }
     return { cols, vals };
   }
@@ -147,16 +149,17 @@ export class MuscleSystem {
   updateEffLength() {
     const { data: d } = this.core;
     const H = SIM.muscles.extensorHood.v;
+    const tl = d.ten_length, qpos = d.qpos, ci = d.moment_colind, am = d.actuator_moment, ra = d.moment_rowadr, rn = d.moment_rownnz;
     this.muscles.forEach((mu, i) => {
-      let L = d.ten_length[mu.tendon];
+      let L = tl[mu.tendon];
       const h = this.hood.get(i);
       if (h) {
-        const [cp, cd] = MuscleSystem.hoodFactors(d.qpos[h.mcpQ]);
-        const a = mu.act, adr = d.moment_rowadr[a], nnz = d.moment_rownnz[a];
+        const [cp, cd] = MuscleSystem.hoodFactors(qpos[h.mcpQ]);
+        const a = mu.act, adr = ra[a], nnz = rn[a];
         for (let k = adr; k < adr + nnz; k++) {
-          const c = d.moment_colind[k];
-          if (c === h.pip) L -= (1 - cp) * d.actuator_moment[k] * (d.qpos[h.pipQ] - H.pipRef);
-          if (c === h.dip) L -= (1 - cd) * d.actuator_moment[k] * (d.qpos[h.dipQ] - H.dipRef);
+          const c = ci[k];
+          if (c === h.pip) L -= (1 - cp) * am[k] * (qpos[h.pipQ] - H.pipRef);
+          if (c === h.dip) L -= (1 - cd) * am[k] * (qpos[h.dipQ] - H.dipRef);
         }
       }
       this.effLength[i] = L;
@@ -238,7 +241,8 @@ export class MuscleSystem {
   activations(): Float64Array {
     const { model: m, data: d } = this.core;
     const out = new Float64Array(this.muscles.length);
-    this.muscles.forEach((mu, i) => { out[i] = mu.kind === 'native' ? d.act[m.actuator_actadr[mu.act]] : mu.hill!.a; });
+    const act = d.act, adr = m.actuator_actadr;
+    this.muscles.forEach((mu, i) => { out[i] = mu.kind === 'native' ? act[adr[mu.act]] : mu.hill!.a; });
     return out;
   }
 }
