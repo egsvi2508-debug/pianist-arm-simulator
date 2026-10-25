@@ -7,7 +7,7 @@
  *  - damper events: note off when a lifted damper falls back on the string
  * Everything here depends only on simulated state → deterministic.
  */
-import { DISABLED_LOWER, KeyAction, keyActions } from '../shared/piano-mjcf';
+import { DISABLED_LOWER, KeyAction, keyActions, feltImpact } from '../shared/piano-mjcf';
 import { actionGeometry } from '../shared/keyboard';
 import type { MJ } from './mujoco-loader';
 import { SIM } from '../../config/sim.config';
@@ -15,12 +15,15 @@ import { SIM } from '../../config/sim.config';
 export interface StrikeEvent {
   type: 'strike';
   midi: number;
-  t: number; // s, simulated time of first hammer–string contact
+  t: number; // s, simulated time of first hammer–string contact (interpolated within the step)
   hammerVel: number; // m/s, crown speed just before contact
   keyVel: number; // m/s, key front speed at that moment
+  contactMs: number; // felt contact duration
+  rebound: number; // rebound speed / impact speed
+  peakForce: number; // N, peak felt force on the string
 }
 export interface DampEvent { type: 'damp'; midi: number; t: number }
-export interface LetoffEvent { type: 'letoff'; midi: number; t: number; hammerGap: number; keyDip: number }
+export interface LetoffEvent { type: 'letoff'; midi: number; t: number; hammerGap: number; keyDip: number; hammerVel: number; keyVel: number }
 export type PianoEvent = StrikeEvent | DampEvent | LetoffEvent;
 
 export interface KeyRuntime {
@@ -46,6 +49,7 @@ export class PianoAction {
   byMidi = new Map<number, KeyRuntime>();
   events: PianoEvent[] = [];
   A = actionGeometry();
+  dt = SIM.physics.timestep.v;
 
   constructor(private mj: MJ, private model: MJ) {
     const id = (type: number, name: string) => mj.mj_name2id(model, type, name);
@@ -86,6 +90,12 @@ export class PianoAction {
         const F = Math.max(0, k.appliedForce - c * qvel[k.dKey] * L);
         tauKey += F * L * Math.cos(qpos[k.qKey]);
       }
+      // Let-off "notch": the jack tender meets the let-off button just before escapement.
+      if (!k.escaped) {
+        const th = qpos[k.qKey], band = R.letoffBumpTravel.v / a.key.frontLever;
+        const u = (th - (a.key.thetaLetoff - band)) / band;
+        if (u > 0) tauKey -= Math.min(1, u) * R.letoffBumpWeight.v * SIM.physics.gravity.v * a.key.playingLever;
+      }
       // Repetition lever (double escapement). Its top rides with the wippen just above the jack
       // line (φ = k_j·θ + ε) until the drop screw stops it at φ_letoff − drop. The preloaded spring pushes
       // the knuckle up whenever the hammer is below that support, saturating at ~1.3× the hammer
@@ -116,19 +126,20 @@ export class PianoAction {
         k.escaped = true;
         range[2 * k.tJack] = DISABLED_LOWER;
         const crownGap = this.A.crownTop(a.phiStrike) - this.A.crownTop(ph);
-        this.events.push({ type: 'letoff', midi: k.midi, t, hammerGap: crownGap, keyDip: a.key.frontLever * Math.sin(th) });
+        this.events.push({ type: 'letoff', midi: k.midi, t, hammerGap: crownGap, keyDip: a.key.frontLever * Math.sin(th), hammerVel: qvel[k.dHam] * a.rCrown, keyVel: qvel[k.dKey] * a.key.frontLever });
       }
       // backcheck: catches the hammer while the key is (nearly) down; the hammer is released as
       // soon as the key rises ~1.5 mm because the backcheck moves away with the key's back end
       if (k.escaped && !k.backcheck && th >= 0.85 * thB && ph - a.kBack * th >= a.backLower) {
         k.backcheck = true;
         range[2 * k.tBack] = a.backLower;
-        this.model.dof_frictionloss[k.dHam] = SIM.piano.backcheckFriction.v; // tail sliding on the leather
       } else if (k.backcheck && th < 0.85 * thB) {
         k.backcheck = false;
         range[2 * k.tBack] = DISABLED_LOWER;
-        this.model.dof_frictionloss[k.dHam] = 0;
       }
+      // the hammer tail is held by friction only while it actually rests on the backcheck leather
+      const onCheck = k.backcheck && ph - a.kBack * th - a.backLower < 0.01;
+      this.model.dof_frictionloss[k.dHam] = onCheck ? SIM.piano.backcheckFriction.v : 0;
       // jack reset
       // jack reset (double escapement): once the key has risen above the let-off point and the
       // repetition lever holds the knuckle above the jack top, the jack slips back under it.
@@ -136,11 +147,24 @@ export class PianoAction {
         k.escaped = false;
         range[2 * k.tJack] = 0;
       }
-      // strike detection (hammer at its string limit)
-      if (k.armed && ph >= a.phiStrike - 1e-5) {
-        k.armed = false;
-        k.sounding = true;
-        this.events.push({ type: 'strike', midi: k.midi, t, hammerVel: k.prevHamVel * a.rCrown, keyVel: k.prevKeyVel * a.key.frontLever });
+      // Hammer reaches the string: resolve the felt impact (nonlinear felt law with hysteresis,
+      // integrated in microsecond substeps), put the hammer back on the string line moving away
+      // with the rebound speed. Contact time and peak force are reported with the strike.
+      if (ph >= a.phiStrike && qvel[k.dHam] > 0) {
+        const w0 = Math.max(k.prevHamVel, qvel[k.dHam]);
+        const v0 = w0 * a.rCrown;
+        const imp = feltImpact(v0, a.felt.mEff, a.felt.K, a.felt.p, a.felt.alpha);
+        const tCross = t - Math.min(this.dt, (ph - a.phiStrike) / Math.max(w0, 1e-6));
+        qpos[k.qHam] = a.phiStrike - 1e-5;
+        qvel[k.dHam] = imp.v1 / a.rCrown;
+        if (k.armed) {
+          k.armed = false;
+          k.sounding = true;
+          this.events.push({
+            type: 'strike', midi: k.midi, t: tCross, hammerVel: v0, keyVel: k.prevKeyVel * a.key.frontLever,
+            contactMs: imp.T * 1000, rebound: -imp.v1 / v0, peakForce: imp.Fmax,
+          });
+        }
       } else if (!k.armed && ph < a.phiStrike - 0.02) {
         k.armed = true;
       }

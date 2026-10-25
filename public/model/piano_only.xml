@@ -65,7 +65,7 @@
     </body>
     <body name="hammer_21" pos="-0.59925 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1133167 0.0063664" mass="0.015" diaginertia="0.00002305147 0.00002305147 0.000001152574"/>
-      <joint name="hammer_21" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_21" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_21" pos="-0.59925 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -78,7 +78,7 @@
     </body>
     <body name="hammer_22" pos="-0.583825 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1132461 0.006358199" mass="0.01493678" diaginertia="0.00002302581 0.00002302581 0.000001151291"/>
-      <joint name="hammer_22" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_22" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_22" pos="-0.583825 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -92,7 +92,7 @@
     </body>
     <body name="hammer_23" pos="-0.57575 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1131748 0.006349929" mass="0.01487356" diaginertia="0.000023 0.000023 0.00000115"/>
-      <joint name="hammer_23" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_23" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_23" pos="-0.57575 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -106,7 +106,7 @@
     </body>
     <body name="hammer_24" pos="-0.55225 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.113103 0.006341588" mass="0.01481034" diaginertia="0.00002297404 0.00002297404 0.000001148702"/>
-      <joint name="hammer_24" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_24" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_24" pos="-0.55225 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -119,7 +119,7 @@
     </body>
     <body name="hammer_25" pos="-0.54295 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1130306 0.006333175" mass="0.01474713" diaginertia="0.00002294792 0.00002294792 0.000001147396"/>
-      <joint name="hammer_25" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_25" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_25" pos="-0.54295 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -133,7 +133,7 @@
     </body>
     <body name="hammer_26" pos="-0.52875 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1129575 0.00632469" mass="0.01468391" diaginertia="0.00002292164 0.00002292164 0.000001146082"/>
-      <joint name="hammer_26" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_26" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_26" pos="-0.52875 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -146,7 +146,7 @@
     </body>
     <body name="hammer_27" pos="-0.51455 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1128838 0.006316132" mass="0.01462069" diaginertia="0.0000228952 0.0000228952 0.00000114476"/>
-      <joint name="hammer_27" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_27" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_27" pos="-0.51455 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -160,7 +160,7 @@
     </body>
     <body name="hammer_28" pos="-0.50525 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1128095 0.006307499" mass="0.01455747" diaginertia="0.0000228686 0.0000228686 0.00000114343"/>
-      <joint name="hammer_28" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_28" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_28" pos="-0.50525 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -174,7 +174,7 @@
     </body>
     <body name="hammer_29" pos="-0.48175 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1127345 0.006298791" mass="0.01449425" diaginertia="0.00002284183 0.00002284183 0.000001142091"/>
-      <joint name="hammer_29" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_29" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_29" pos="-0.48175 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -187,7 +187,7 @@
     </body>
     <body name="hammer_30" pos="-0.473675 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1126589 0.006290007" mass="0.01443103" diaginertia="0.0000228149 0.0000228149 0.000001140745"/>
-      <joint name="hammer_30" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_30" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_30" pos="-0.473675 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -201,7 +201,7 @@
     </body>
     <body name="hammer_31" pos="-0.45825 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1125826 0.006281146" mass="0.01436782" diaginertia="0.00002278779 0.00002278779 0.00000113939"/>
-      <joint name="hammer_31" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_31" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_31" pos="-0.45825 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -214,7 +214,7 @@
     </body>
     <body name="hammer_32" pos="-0.4465 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1125056 0.006272206" mass="0.0143046" diaginertia="0.00002276052 0.00002276052 0.000001138026"/>
-      <joint name="hammer_32" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_32" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_32" pos="-0.4465 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -228,7 +228,7 @@
     </body>
     <body name="hammer_33" pos="-0.43475 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.112428 0.006263186" mass="0.01424138" diaginertia="0.00002273308 0.00002273308 0.000001136654"/>
-      <joint name="hammer_33" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_33" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_33" pos="-0.43475 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -241,7 +241,7 @@
     </body>
     <body name="hammer_34" pos="-0.419325 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1123496 0.006254087" mass="0.01417816" diaginertia="0.00002270545 0.00002270545 0.000001135273"/>
-      <joint name="hammer_34" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_34" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_34" pos="-0.419325 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -255,7 +255,7 @@
     </body>
     <body name="hammer_35" pos="-0.41125 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1122706 0.006244906" mass="0.01411494" diaginertia="0.00002267765 0.00002267765 0.000001133883"/>
-      <joint name="hammer_35" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_35" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_35" pos="-0.41125 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -269,7 +269,7 @@
     </body>
     <body name="hammer_36" pos="-0.38775 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1121908 0.006235642" mass="0.01405172" diaginertia="0.00002264967 0.00002264967 0.000001132484"/>
-      <joint name="hammer_36" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_36" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_36" pos="-0.38775 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -282,7 +282,7 @@
     </body>
     <body name="hammer_37" pos="-0.37845 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1121103 0.006226294" mass="0.01398851" diaginertia="0.00002262151 0.00002262151 0.000001131076"/>
-      <joint name="hammer_37" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_37" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_37" pos="-0.37845 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -296,7 +296,7 @@
     </body>
     <body name="hammer_38" pos="-0.36425 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1120291 0.006216862" mass="0.01392529" diaginertia="0.00002259316 0.00002259316 0.000001129658"/>
-      <joint name="hammer_38" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_38" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_38" pos="-0.36425 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -309,7 +309,7 @@
     </body>
     <body name="hammer_39" pos="-0.35005 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1119471 0.006207343" mass="0.01386207" diaginertia="0.00002256463 0.00002256463 0.000001128231"/>
-      <joint name="hammer_39" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_39" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_39" pos="-0.35005 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -323,7 +323,7 @@
     </body>
     <body name="hammer_40" pos="-0.34075 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1118644 0.006197738" mass="0.01379885" diaginertia="0.0000225359 0.0000225359 0.000001126795"/>
-      <joint name="hammer_40" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_40" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_40" pos="-0.34075 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -337,7 +337,7 @@
     </body>
     <body name="hammer_41" pos="-0.31725 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.111781 0.006188044" mass="0.01373563" diaginertia="0.00002250698 0.00002250698 0.000001125349"/>
-      <joint name="hammer_41" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_41" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_41" pos="-0.31725 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -350,7 +350,7 @@
     </body>
     <body name="hammer_42" pos="-0.309175 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1116967 0.00617826" mass="0.01367241" diaginertia="0.00002247786 0.00002247786 0.000001123893"/>
-      <joint name="hammer_42" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_42" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_42" pos="-0.309175 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -364,7 +364,7 @@
     </body>
     <body name="hammer_43" pos="-0.29375 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1116117 0.006168385" mass="0.0136092" diaginertia="0.00002244855 0.00002244855 0.000001122427"/>
-      <joint name="hammer_43" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_43" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_43" pos="-0.29375 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -377,7 +377,7 @@
     </body>
     <body name="hammer_44" pos="-0.282 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1115259 0.006158418" mass="0.01354598" diaginertia="0.00002241903 0.00002241903 0.000001120952"/>
-      <joint name="hammer_44" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_44" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_44" pos="-0.282 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -391,7 +391,7 @@
     </body>
     <body name="hammer_45" pos="-0.27025 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1114393 0.006148358" mass="0.01348276" diaginertia="0.00002238932 0.00002238932 0.000001119466"/>
-      <joint name="hammer_45" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_45" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_45" pos="-0.27025 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -404,7 +404,7 @@
     </body>
     <body name="hammer_46" pos="-0.254825 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1113518 0.006138203" mass="0.01341954" diaginertia="0.00002235939 0.00002235939 0.000001117969"/>
-      <joint name="hammer_46" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_46" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_46" pos="-0.254825 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -418,7 +418,7 @@
     </body>
     <body name="hammer_47" pos="-0.24675 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1112636 0.006127952" mass="0.01335632" diaginertia="0.00002232925 0.00002232925 0.000001116463"/>
-      <joint name="hammer_47" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_47" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_47" pos="-0.24675 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -432,7 +432,7 @@
     </body>
     <body name="hammer_48" pos="-0.22325 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1111744 0.006117603" mass="0.0132931" diaginertia="0.0000222989 0.0000222989 0.000001114945"/>
-      <joint name="hammer_48" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_48" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_48" pos="-0.22325 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -445,7 +445,7 @@
     </body>
     <body name="hammer_49" pos="-0.21395 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1110845 0.006107156" mass="0.01322989" diaginertia="0.00002226834 0.00002226834 0.000001113417"/>
-      <joint name="hammer_49" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_49" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_49" pos="-0.21395 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -459,7 +459,7 @@
     </body>
     <body name="hammer_50" pos="-0.19975 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1109937 0.006096608" mass="0.01316667" diaginertia="0.00002223755 0.00002223755 0.000001111878"/>
-      <joint name="hammer_50" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_50" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_50" pos="-0.19975 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -472,7 +472,7 @@
     </body>
     <body name="hammer_51" pos="-0.18555 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.110902 0.006085958" mass="0.01310345" diaginertia="0.00002220655 0.00002220655 0.000001110327"/>
-      <joint name="hammer_51" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_51" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_51" pos="-0.18555 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -486,7 +486,7 @@
     </body>
     <body name="hammer_52" pos="-0.17625 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1108094 0.006075205" mass="0.01304023" diaginertia="0.00002217531 0.00002217531 0.000001108766"/>
-      <joint name="hammer_52" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_52" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_52" pos="-0.17625 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -500,7 +500,7 @@
     </body>
     <body name="hammer_53" pos="-0.15275 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1107159 0.006064347" mass="0.01297701" diaginertia="0.00002214385 0.00002214385 0.000001107193"/>
-      <joint name="hammer_53" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_53" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_53" pos="-0.15275 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -513,7 +513,7 @@
     </body>
     <body name="hammer_54" pos="-0.144675 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1106215 0.006053383" mass="0.01291379" diaginertia="0.00002211216 0.00002211216 0.000001105608"/>
-      <joint name="hammer_54" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_54" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_54" pos="-0.144675 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -527,7 +527,7 @@
     </body>
     <body name="hammer_55" pos="-0.12925 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1105262 0.006042311" mass="0.01285057" diaginertia="0.00002208023 0.00002208023 0.000001104012"/>
-      <joint name="hammer_55" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_55" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_55" pos="-0.12925 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -540,7 +540,7 @@
     </body>
     <body name="hammer_56" pos="-0.1175 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1104299 0.00603113" mass="0.01278736" diaginertia="0.00002204806 0.00002204806 0.000001102403"/>
-      <joint name="hammer_56" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_56" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_56" pos="-0.1175 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -554,7 +554,7 @@
     </body>
     <body name="hammer_57" pos="-0.10575 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1103327 0.006019837" mass="0.01272414" diaginertia="0.00002201565 0.00002201565 0.000001100783"/>
-      <joint name="hammer_57" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_57" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_57" pos="-0.10575 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -567,7 +567,7 @@
     </body>
     <body name="hammer_58" pos="-0.090325 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1102345 0.006008432" mass="0.01266092" diaginertia="0.000021983 0.000021983 0.00000109915"/>
-      <joint name="hammer_58" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_58" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_58" pos="-0.090325 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -581,7 +581,7 @@
     </body>
     <body name="hammer_59" pos="-0.08225 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1101353 0.005996912" mass="0.0125977" diaginertia="0.00002195009 0.00002195009 0.000001097505"/>
-      <joint name="hammer_59" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_59" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_59" pos="-0.08225 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -595,7 +595,7 @@
     </body>
     <body name="hammer_60" pos="-0.05875 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1100351 0.005985276" mass="0.01253448" diaginertia="0.00002191693 0.00002191693 0.000001095847"/>
-      <joint name="hammer_60" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_60" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_60" pos="-0.05875 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -608,7 +608,7 @@
     </body>
     <body name="hammer_61" pos="-0.04945 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1099339 0.005973523" mass="0.01247126" diaginertia="0.00002188351 0.00002188351 0.000001094176"/>
-      <joint name="hammer_61" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_61" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_61" pos="-0.04945 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -622,7 +622,7 @@
     </body>
     <body name="hammer_62" pos="-0.03525 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1098316 0.005961649" mass="0.01240805" diaginertia="0.00002184983 0.00002184983 0.000001092492"/>
-      <joint name="hammer_62" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_62" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_62" pos="-0.03525 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -635,7 +635,7 @@
     </body>
     <body name="hammer_63" pos="-0.02105 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1097284 0.005949654" mass="0.01234483" diaginertia="0.00002181589 0.00002181589 0.000001090794"/>
-      <joint name="hammer_63" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_63" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_63" pos="-0.02105 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -649,7 +649,7 @@
     </body>
     <body name="hammer_64" pos="-0.01175 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.109624 0.005937535" mass="0.01228161" diaginertia="0.00002178167 0.00002178167 0.000001089084"/>
-      <joint name="hammer_64" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_64" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_64" pos="-0.01175 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -663,7 +663,7 @@
     </body>
     <body name="hammer_65" pos="0.01175 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1095186 0.005925291" mass="0.01221839" diaginertia="0.00002174718 0.00002174718 0.000001087359"/>
-      <joint name="hammer_65" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_65" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_65" pos="0.01175 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -676,7 +676,7 @@
     </body>
     <body name="hammer_66" pos="0.019825 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1094121 0.005912919" mass="0.01215517" diaginertia="0.00002171242 0.00002171242 0.000001085621"/>
-      <joint name="hammer_66" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_66" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_66" pos="0.019825 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -690,7 +690,7 @@
     </body>
     <body name="hammer_67" pos="0.03525 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1093044 0.005900418" mass="0.01209195" diaginertia="0.00002167737 0.00002167737 0.000001083868"/>
-      <joint name="hammer_67" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_67" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_67" pos="0.03525 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -703,7 +703,7 @@
     </body>
     <body name="hammer_68" pos="0.047 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1091957 0.005887786" mass="0.01202874" diaginertia="0.00002164203 0.00002164203 0.000001082102"/>
-      <joint name="hammer_68" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_68" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_68" pos="0.047 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -717,7 +717,7 @@
     </body>
     <body name="hammer_69" pos="0.05875 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1090857 0.00587502" mass="0.01196552" diaginertia="0.0000216064 0.0000216064 0.00000108032"/>
-      <joint name="hammer_69" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_69" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_69" pos="0.05875 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -730,7 +730,7 @@
     </body>
     <body name="hammer_70" pos="0.074175 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1089746 0.005862119" mass="0.0119023" diaginertia="0.00002157048 0.00002157048 0.000001078524"/>
-      <joint name="hammer_70" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_70" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_70" pos="0.074175 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -744,7 +744,7 @@
     </body>
     <body name="hammer_71" pos="0.08225 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1088624 0.00584908" mass="0.01183908" diaginertia="0.00002153426 0.00002153426 0.000001076713"/>
-      <joint name="hammer_71" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_71" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_71" pos="0.08225 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -758,7 +758,7 @@
     </body>
     <body name="hammer_72" pos="0.10575 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1087489 0.0058359" mass="0.01177586" diaginertia="0.00002149773 0.00002149773 0.000001074886"/>
-      <joint name="hammer_72" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_72" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_72" pos="0.10575 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -771,7 +771,7 @@
     </body>
     <body name="hammer_73" pos="0.11505 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1086342 0.005822579" mass="0.01171264" diaginertia="0.00002146088 0.00002146088 0.000001073044"/>
-      <joint name="hammer_73" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_73" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_73" pos="0.11505 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -785,7 +785,7 @@
     </body>
     <body name="hammer_74" pos="0.12925 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1085183 0.005809113" mass="0.01164943" diaginertia="0.00002142373 0.00002142373 0.000001071186"/>
-      <joint name="hammer_74" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_74" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_74" pos="0.12925 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -798,7 +798,7 @@
     </body>
     <body name="hammer_75" pos="0.14345 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.108401 0.0057955" mass="0.01158621" diaginertia="0.00002138625 0.00002138625 0.000001069312"/>
-      <joint name="hammer_75" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_75" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_75" pos="0.14345 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -812,7 +812,7 @@
     </body>
     <body name="hammer_76" pos="0.15275 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1082825 0.005781738" mass="0.01152299" diaginertia="0.00002134845 0.00002134845 0.000001067422"/>
-      <joint name="hammer_76" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_76" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_76" pos="0.15275 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -826,7 +826,7 @@
     </body>
     <body name="hammer_77" pos="0.17625 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1081627 0.005767823" mass="0.01145977" diaginertia="0.00002131031 0.00002131031 0.000001065515"/>
-      <joint name="hammer_77" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_77" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_77" pos="0.17625 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -839,7 +839,7 @@
     </body>
     <body name="hammer_78" pos="0.184325 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1080416 0.005753755" mass="0.01139655" diaginertia="0.00002127184 0.00002127184 0.000001063592"/>
-      <joint name="hammer_78" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_78" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_78" pos="0.184325 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -853,7 +853,7 @@
     </body>
     <body name="hammer_79" pos="0.19975 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1079191 0.005739529" mass="0.01133333" diaginertia="0.00002123302 0.00002123302 0.000001061651"/>
-      <joint name="hammer_79" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_79" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_79" pos="0.19975 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -866,7 +866,7 @@
     </body>
     <body name="hammer_80" pos="0.2115 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1077953 0.005725144" mass="0.01127011" diaginertia="0.00002119386 0.00002119386 0.000001059693"/>
-      <joint name="hammer_80" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_80" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_80" pos="0.2115 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -880,7 +880,7 @@
     </body>
     <body name="hammer_81" pos="0.22325 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.10767 0.005710597" mass="0.0112069" diaginertia="0.00002115434 0.00002115434 0.000001057717"/>
-      <joint name="hammer_81" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_81" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_81" pos="0.22325 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -893,7 +893,7 @@
     </body>
     <body name="hammer_82" pos="0.238675 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1075433 0.005695884" mass="0.01114368" diaginertia="0.00002111446 0.00002111446 0.000001055723"/>
-      <joint name="hammer_82" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_82" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_82" pos="0.238675 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -907,7 +907,7 @@
     </body>
     <body name="hammer_83" pos="0.24675 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1074152 0.005681004" mass="0.01108046" diaginertia="0.00002107421 0.00002107421 0.000001053711"/>
-      <joint name="hammer_83" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_83" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_83" pos="0.24675 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -921,7 +921,7 @@
     </body>
     <body name="hammer_84" pos="0.27025 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1072856 0.005665953" mass="0.01101724" diaginertia="0.0000210336 0.0000210336 0.00000105168"/>
-      <joint name="hammer_84" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_84" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_84" pos="0.27025 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -934,7 +934,7 @@
     </body>
     <body name="hammer_85" pos="0.27955 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1071545 0.005650728" mass="0.01095402" diaginertia="0.0000209926 0.0000209926 0.00000104963"/>
-      <joint name="hammer_85" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_85" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_85" pos="0.27955 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -948,7 +948,7 @@
     </body>
     <body name="hammer_86" pos="0.29375 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1070219 0.005635327" mass="0.0108908" diaginertia="0.00002095121 0.00002095121 0.000001047561"/>
-      <joint name="hammer_86" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_86" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_86" pos="0.29375 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -961,7 +961,7 @@
     </body>
     <body name="hammer_87" pos="0.30795 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1068877 0.005619745" mass="0.01082759" diaginertia="0.00002090944 0.00002090944 0.000001045472"/>
-      <joint name="hammer_87" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_87" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_87" pos="0.30795 0.47 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.0108169" diaginertia="2e-6 2e-6 1e-6"/>
@@ -975,7 +975,7 @@
     </body>
     <body name="hammer_88" pos="0.31725 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.106752 0.005603981" mass="0.01076437" diaginertia="0.00002086726 0.00002086726 0.000001043363"/>
-      <joint name="hammer_88" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_88" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_88" pos="0.31725 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -989,7 +989,7 @@
     </body>
     <body name="hammer_89" pos="0.34075 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1066147 0.00558803" mass="0.01070115" diaginertia="0.00002082468 0.00002082468 0.000001041234"/>
-      <joint name="hammer_89" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_89" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="damper_89" pos="0.34075 0.458 0.87984" childclass="piano">
       <inertial pos="0 0 0" mass="0.01323944" diaginertia="2e-6 2e-6 1e-6"/>
@@ -1002,7 +1002,7 @@
     </body>
     <body name="hammer_90" pos="0.348825 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1064757 0.00557189" mass="0.01063793" diaginertia="0.00002078168 0.00002078168 0.000001039084"/>
-      <joint name="hammer_90" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_90" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_91" pos="0.36425 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.01243102 0.01629117" mass="0.1240594" fullinertia="0.002378499 0.00002805399 0.002359906 0 0 -0.00004827258"/>
@@ -1012,7 +1012,7 @@
     </body>
     <body name="hammer_91" pos="0.36425 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1063351 0.005555557" mass="0.01057471" diaginertia="0.00002073826 0.00002073826 0.000001036913"/>
-      <joint name="hammer_91" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_91" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_92" pos="0.376 0.257 0.702" childclass="piano">
       <inertial pos="0 -0.02107634 0.02003489" mass="0.09573545" fullinertia="0.001890187 0.00002385987 0.001869084 0 0 -0.0000192157"/>
@@ -1021,7 +1021,7 @@
     </body>
     <body name="hammer_92" pos="0.376 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1061927 0.005539027" mass="0.01051149" diaginertia="0.00002069442 0.00002069442 0.000001034721"/>
-      <joint name="hammer_92" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_92" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_93" pos="0.38775 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.01126707 0.01632349" mass="0.1232282" fullinertia="0.002353523 0.00002799728 0.00233495 0 0 -0.00004758074"/>
@@ -1031,7 +1031,7 @@
     </body>
     <body name="hammer_93" pos="0.38775 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1060487 0.005522297" mass="0.01044828" diaginertia="0.00002065013 0.00002065013 0.000001032507"/>
-      <joint name="hammer_93" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_93" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_94" pos="0.403175 0.257 0.702" childclass="piano">
       <inertial pos="0 -0.01949408 0.01997239" mass="0.09644166" fullinertia="0.001923001 0.0000239428 0.001901847 0 0 -0.00001792285"/>
@@ -1040,7 +1040,7 @@
     </body>
     <body name="hammer_94" pos="0.403175 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1059029 0.005505364" mass="0.01038506" diaginertia="0.0000206054 0.0000206054 0.00000103027"/>
-      <joint name="hammer_94" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_94" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_95" pos="0.41125 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.01005844 0.01634234" mass="0.1227484" fullinertia="0.002340944 0.00002796442 0.002322382 0 0 -0.00004686234"/>
@@ -1050,7 +1050,7 @@
     </body>
     <body name="hammer_95" pos="0.41125 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1057553 0.005488223" mass="0.01032184" diaginertia="0.00002056022 0.00002056022 0.000001028011"/>
-      <joint name="hammer_95" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_95" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_96" pos="0.43475 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.009401906 0.01632684" mass="0.1231427" fullinertia="0.002357497 0.00002799143 0.002338925 0 0 -0.0000464721"/>
@@ -1060,7 +1060,7 @@
     </body>
     <body name="hammer_96" pos="0.43475 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1056059 0.005470871" mass="0.01025862" diaginertia="0.00002051458 0.00002051458 0.000001025729"/>
-      <joint name="hammer_96" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_96" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_97" pos="0.44405 0.257 0.702" childclass="piano">
       <inertial pos="0 -0.01716367 0.01988034" mass="0.09750098" fullinertia="0.001971331 0.00002406582 0.001950102 0 0 -0.00001601869"/>
@@ -1069,7 +1069,7 @@
     </body>
     <body name="hammer_97" pos="0.44405 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1054546 0.005453303" mass="0.0101954" diaginertia="0.00002046846 0.00002046846 0.000001023423"/>
-      <joint name="hammer_97" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_97" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_98" pos="0.45825 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.008101366 0.01629613" mass="0.1239312" fullinertia="0.002390286 0.00002804526 0.002371696 0 0 -0.00004569907"/>
@@ -1079,7 +1079,7 @@
     </body>
     <body name="hammer_98" pos="0.45825 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1053015 0.005435517" mass="0.01013218" diaginertia="0.00002042187 0.00002042187 0.000001021094"/>
-      <joint name="hammer_98" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_98" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_99" pos="0.47245 0.257 0.702" childclass="piano">
       <inertial pos="0 -0.01563799 0.01982008" mass="0.09820719" fullinertia="0.002002972 0.00002414692 0.001981694 0 0 -0.00001477208"/>
@@ -1088,7 +1088,7 @@
     </body>
     <body name="hammer_99" pos="0.47245 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1051464 0.005417507" mass="0.01006897" diaginertia="0.00002037479 0.00002037479 0.00000101874"/>
-      <joint name="hammer_99" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_99" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_100" pos="0.48175 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.006817272 0.0162658" mass="0.1247198" fullinertia="0.002422661 0.00002809887 0.002404053 0 0 -0.00004493582"/>
@@ -1098,7 +1098,7 @@
     </body>
     <body name="hammer_100" pos="0.48175 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1049894 0.005399269" mass="0.01000575" diaginertia="0.00002032722 0.00002032722 0.000001016361"/>
-      <joint name="hammer_100" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_100" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_101" pos="0.50525 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.006181295 0.01625079" mass="0.125114" fullinertia="0.002438696 0.00002812559 0.002420079 0 0 -0.0000445578"/>
@@ -1108,7 +1108,7 @@
     </body>
     <body name="hammer_101" pos="0.50525 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1048303 0.0053808" mass="0.009942529" diaginertia="0.00002027913 0.00002027913 0.000001013957"/>
-      <joint name="hammer_101" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_101" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_102" pos="0.513325 0.257 0.702" childclass="piano">
       <inertial pos="0 -0.01339018 0.01973129" mass="0.0992665" fullinertia="0.002049591 0.00002426727 0.002028241 0 0 -0.00001293541"/>
@@ -1117,7 +1117,7 @@
     </body>
     <body name="hammer_102" pos="0.513325 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1046693 0.005362094" mass="0.00987931" diaginertia="0.00002023053 0.00002023053 0.000001011527"/>
-      <joint name="hammer_102" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_102" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_103" pos="0.52875 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.00492129 0.01622103" mass="0.1259026" fullinertia="0.002470464 0.00002817885 0.002451829 0 0 -0.00004380887"/>
@@ -1127,7 +1127,7 @@
     </body>
     <body name="hammer_103" pos="0.52875 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1045061 0.005343148" mass="0.009816092" diaginertia="0.00002018141 0.00002018141 0.00000100907"/>
-      <joint name="hammer_103" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_103" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_104" pos="0.5405 0.257 0.702" childclass="piano">
       <inertial pos="0 -0.01191811 0.01967314" mass="0.09997272" fullinertia="0.002080122 0.00002434665 0.002058724 0 0 -0.00001173259"/>
@@ -1136,7 +1136,7 @@
     </body>
     <body name="hammer_104" pos="0.5405 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1043409 0.005323955" mass="0.009752874" diaginertia="0.00002013175 0.00002013175 0.000001006587"/>
-      <joint name="hammer_104" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_104" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_105" pos="0.55225 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.00367697 0.01619165" mass="0.1266911" fullinertia="0.002501837 0.0000282319 0.002483185 0 0 -0.00004306925"/>
@@ -1146,7 +1146,7 @@
     </body>
     <body name="hammer_105" pos="0.55225 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1041735 0.005304512" mass="0.009689655" diaginertia="0.00002008154 0.00002008154 0.000001004077"/>
-      <joint name="hammer_105" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_105" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_106" pos="0.567675 0.257 0.702" childclass="piano">
       <inertial pos="0 -0.01046668 0.01961581" mass="0.1006789" fullinertia="0.002110226 0.00002442536 0.00208878 0 0 -0.00001054664"/>
@@ -1155,7 +1155,7 @@
     </body>
     <body name="hammer_106" pos="0.567675 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1040039 0.005284814" mass="0.009626437" diaginertia="0.00002003077 0.00002003077 0.000001001539"/>
-      <joint name="hammer_106" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_106" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_107" pos="0.57575 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.002448043 0.01616263" mass="0.1274796" fullinertia="0.002532823 0.00002828473 0.002514154 0 0 -0.00004233879"/>
@@ -1165,7 +1165,7 @@
     </body>
     <body name="hammer_107" pos="0.57575 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.103832 0.005264856" mass="0.009563218" diaginertia="0.00001997944 0.00001997944 9.989718e-7"/>
-      <joint name="hammer_107" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_107" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="key_108" pos="0.59925 0.245 0.702" childclass="piano">
       <inertial pos="0 -0.001839263 0.01614825" mass="0.1278739" fullinertia="0.002548173 0.00002831107 0.002529495 0 0 -0.00004197694"/>
@@ -1175,7 +1175,7 @@
     </body>
     <body name="hammer_108" pos="0.59925 0.3488606 0.805" childclass="piano">
       <inertial pos="0 0.1036579 0.005244632" mass="0.0095" diaginertia="0.00001992752 0.00001992752 9.96376e-7"/>
-      <joint name="hammer_108" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.3607839" damping="0.00002"/>
+      <joint name="hammer_108" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 0.4207839" damping="0.00002"/>
     </body>
     <body name="case_front" childclass="piano">
       <geom name="keyslip" class="keysurf" type="box" pos="0 -0.012 0.6985" size="0.726 0.01 0.0225"/>

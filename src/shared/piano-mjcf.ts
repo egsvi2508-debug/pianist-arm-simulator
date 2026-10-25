@@ -74,6 +74,8 @@ export interface KeyAction {
   phiLetoff: number;
   phiStrike: number;
   phiCheck: number;
+  /** hammer-felt impact law F = K δ^p (1 + α δ̇) at the crown; m_eff = I/rCrown² */
+  felt: { K: number; p: number; alpha: number; mEff: number };
   /** hammer weight torque about the flange (N m) */
   hammerWeightTorque: number;
   /** repetition-lever drop and height above the jack, as hammer angles (rad) */
@@ -152,12 +154,47 @@ export function keyActions(keys = buildKeys()): KeyAction[] {
       frictionTorque: F * g * k.playingLever,
       kJack, kBack, backLower, phiRail, phiLetoff: A.phiLetoff, phiStrike: A.phiStrike, phiCheck: A.phiCheck, rCrown,
       damperMass, damperC: tailY, damperLower: -tailY * thetaPick, tailY,
+      felt: feltParams(k.midi, Iham / (rCrown * rCrown)),
       hammerWeightTorque: tauHammer,
       repDrop: P.repetitionDrop.v / Math.hypot(A.rH, A.crownAbove),
       repHeight: P.repetitionLeverHeight.v / Math.hypot(A.rH, A.crownAbove),
       effectiveMassAtFront: (Ipivot + kJack * kJack * Iham) / (k.frontLever * k.frontLever),
     };
   });
+}
+
+/**
+ * Hammer–felt impact against a rigid string: m ẍ = −K x^p (1 + α ẋ), x = felt compression.
+ * Integrated with small fixed substeps. Returns contact time, rebound speed, peak force.
+ */
+export function feltImpact(v0: number, mEff: number, K: number, p: number, alpha: number) {
+  let x = 0, v = Math.max(v0, 1e-4), t = 0, Fmax = 0, xmax = 0;
+  const h = 2e-6;
+  for (let i = 0; i < 200000; i++) {
+    const a1 = -(K * Math.pow(Math.max(x, 0), p) * (1 + alpha * v)) / mEff;
+    const vMid = v + 0.5 * h * a1, xMid = x + 0.5 * h * v;
+    const a2 = -(K * Math.pow(Math.max(xMid, 0), p) * (1 + alpha * vMid)) / mEff;
+    v += h * a2; x += h * vMid; t += h;
+    const F = K * Math.pow(Math.max(x, 0), p) * (1 + alpha * v);
+    if (F > Fmax) Fmax = F;
+    if (x > xmax) xmax = x;
+    if (x <= 0 && t > h) break;
+  }
+  return { T: t, v1: v, Fmax, xmax }; // v1 < 0: moving away from the string
+}
+
+/** Per-key felt law: exponent graded by register, K calibrated to the target contact time at 2 m/s. */
+export function feltParams(midi: number, mEff: number) {
+  const lo = P.lowestMidi.v, hi = P.highestMidi.v, u = (midi - lo) / (hi - lo);
+  const p = P.feltExponentBass.v + (P.feltExponentTreble.v - P.feltExponentBass.v) * u;
+  const Tt = P.contactTimeBass.v * Math.pow(P.contactTimeTreble.v / P.contactTimeBass.v, u);
+  const alpha = P.feltHysteresis.v;
+  let a = 1, b = 1e16; // bisection on log K
+  for (let i = 0; i < 60; i++) {
+    const K = Math.sqrt(a * b);
+    if (feltImpact(2.0, mEff, K, p, alpha).T > Tt) a = K; else b = K;
+  }
+  return { K: Math.sqrt(a * b), p, alpha, mEff };
 }
 
 export interface PianoXml { defaults: string; asset: string; worldbody: string; tendon: string }
@@ -226,7 +263,7 @@ export function pianoMjcf(lo: number, hi: number): PianoXml {
     bodies.push(`
     <body name="hammer_${name}" pos="${v3(px, A.yF, A.zF)}" childclass="piano">
       <inertial pos="${v3(0, a.hammerCom[0], a.hammerCom[1])}" mass="${f(a.hammerMass)}" diaginertia="${f(Icm)} ${f(Icm)} ${f(Icm * 0.05)}"/>
-      <joint name="hammer_${name}" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 ${f(a.phiStrike)}" damping="${f(P.hammerFlangeDamping.v)}"/>
+      <joint name="hammer_${name}" class="hammerjoint" type="hinge" axis="1 0 0" range="-0.3 ${f(a.phiStrike + 0.06)}" damping="${f(P.hammerFlangeDamping.v)}"/>
     </body>`);
     tendons.push(`<fixed name="jack_${name}" class="jack" range="0 10"><joint joint="hammer_${name}" coef="1"/><joint joint="key_${name}" coef="${f(-a.kJack)}"/></fixed>`);
     tendons.push(`<fixed name="backcheck_${name}" class="backcheck" range="${f(DISABLED_LOWER)} 10"><joint joint="hammer_${name}" coef="1"/><joint joint="key_${name}" coef="${f(-a.kBack)}"/></fixed>`);

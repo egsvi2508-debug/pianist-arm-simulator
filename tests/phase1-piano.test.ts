@@ -4,6 +4,7 @@
  * Every number below is measured on the compiled MuJoCo model (public/model/piano_only.xml).
  */
 import fs from 'node:fs';
+import { keyActions } from '../src/shared/piano-mjcf';
 import { SIM } from '../config/sim.config';
 import { listQuantities } from '../config/quantity';
 import { SimCore } from '../src/physics/sim-core';
@@ -168,6 +169,97 @@ export async function run(): Promise<boolean> {
   s.range('softest sounding hammer velocity', Math.min(...vel.filter((v) => v > 0)), 0.05, 0.6, 'm/s');
   s.range('hammer velocity at 40 N', vel[vel.length - 1], 5, 8, 'm/s');
   s.check('one strike per press (none for the faintest)', nStrikes.join(','), '≤1 each, 1 for ≥1.5 N', nStrikes.every((n, i) => n <= 1 && (forces[i] < 1.5 || n === 1)));
+  // ---------- let-off and velocity ratio vs. key speed ----------
+  {
+    console.log('  force | let-off gap (mm) | hammer/key speed at let-off | hammer/key speed at strike | contact (ms) | rebound | peak F (N)');
+    for (const F of [1.5, 3, 6, 12, 24, 40]) {
+      const ev = press(c, k4, F);
+      const lo = ev.find((e) => e.type === 'letoff') as Extract<PianoEvent, { type: 'letoff' }>;
+      const st = ev.find((e) => e.type === 'strike') as StrikeEvent;
+      console.log(`  ${String(F).padStart(5)} | ${fmt((lo?.hammerGap ?? NaN) * 1000).padStart(16)} | ${fmt(lo ? lo.hammerVel / Math.max(1e-6, lo.keyVel) : NaN).padStart(27)} | ${fmt(st ? st.hammerVel / Math.max(1e-6, st.keyVel) : NaN).padStart(26)} | ${fmt(st?.contactMs ?? NaN).padStart(12)} | ${fmt(st?.rebound ?? NaN).padStart(7)} | ${fmt(st?.peakForce ?? NaN)}`);
+    }
+    console.log('  (At soft blows the hammer/key ratio at the STRIKE is lower than at LET-OFF because the free hammer decelerates under gravity over the last ~2 mm; at let-off the ratio is the action ratio.)');
+  }
+  // ---------- felt contact by register ----------
+  for (const [name, lo, hi] of [['A0', 2.5, 5], ['C4', 1.2, 3], ['C8', 0.4, 1.2]] as [string, number, number][]) {
+    const k = c.piano.byMidi.get(midiFromName(name))!;
+    const st = press(c, k, 8).find((e) => e.type === 'strike') as StrikeEvent;
+    s.range(`${name} hammer–string contact time (8 N press)`, st?.contactMs ?? NaN, lo, hi, 'ms');
+  }
+  // ---------- inertia per register ----------
+  {
+    const acts = keyActions();
+    const row = (n: string) => { const a = acts.find((x) => x.key.midi === midiFromName(n))!; return `${n}: key ${fmt(a.keyMass * 1000)} g, lead ${fmt(a.leadMass * 1000)} g, hammer ${fmt(a.key.hammerHeadMass * 1000)}+${fmt(P.hammerShankMass.v * 1000)} g, effective mass at key front ${fmt(a.effectiveMassAtFront * 1000)} g`; };
+    console.log('  ' + ['A0', 'C4', 'C8'].map(row).join('\n  '));
+    const e = acts.find((x) => x.key.midi === c4)!.effectiveMassAtFront;
+    s.range('C4 effective (inertial) mass at the key front', e * 1000, 150, 500, 'g');
+  }
+  // ---------- double escapement / repetition ----------
+  {
+    // strike, let the key rise to ~half its dip (held there), press again: must re-strike
+    c.reset(); c.settle(0.2);
+    k4.appliedForce = 6; c.step(250);
+    const target = 0.5 * k4.act.key.dip;
+    for (let i = 0; i < 200; i++) { k4.appliedForce = Math.max(0, 3000 * (target - dipOf(c, k4)) + 0.04 * G); c.step(); }
+    k4.appliedForce = 6; c.step(250);
+    k4.appliedForce = 0; c.step(300);
+    const n = c.drainEvents().filter((e) => e.type === 'strike').length;
+    s.check('re-strike from half key rise (double escapement)', n, '2 strikes', n === 2);
+  }
+  {
+    // repetition rate: square-wave finger force, count strikes per cycle
+    const rates: string[] = [];
+    let maxOk = 0;
+    for (const f of [6, 8, 10, 12, 14, 16]) {
+      c.reset(); c.settle(0.2);
+      const period = 1 / f, T = 1.0;
+      let strikes = 0;
+      for (let i = 0; i < Math.round(T / c.dt); i++) {
+        const ph = ((i * c.dt) % period) / period;
+        k4.appliedForce = ph < 0.3 ? 12 : 0; // short strokes, as in fast repetition
+        c.step();
+        strikes += c.drainEvents().filter((e) => e.type === 'strike').length;
+      }
+      const cycles = Math.round(T * f);
+      rates.push(`${f} Hz: ${strikes}/${cycles}`);
+      if (strikes >= cycles - 1) maxOk = f;
+    }
+    console.log('  repetition (12 N strokes, 30 % duty, 1 s):', rates.join(', '));
+    s.range('max repetition rate with one strike per cycle', maxOk, 10, 30, 'Hz');
+  }
+  {
+    // backcheck catch distance and no double strike on a fast release after ff
+    c.reset(); c.settle(0.2);
+    k4.appliedForce = 8; c.step(400);
+    const gap = A.crownTop(k4.act.phiStrike) - A.crownTop(c.data.qpos[k4.qHam]);
+    s.range('hammer checked distance from string (key held)', gap * 1000, 10, 20, 'mm');
+    c.reset(); c.settle(0.2);
+    k4.appliedForce = 30; c.step(60); k4.appliedForce = 0; c.step(500);
+    const n = c.drainEvents().filter((e) => e.type === 'strike').length;
+    s.check('fast release after ff: no double strike', n, '1 strike', n === 1);
+  }
+  // ---------- force–displacement curve (C4), slow continuous press and release at 5 mm/s ----------
+  {
+    c.reset(); c.settle(0.2);
+    const v = 0.005, D = k4.act.key.dip * 1.02, T = D / v;
+    const rows: string[] = ['t_s,dip_mm,force_g,phase'];
+    const down: [number, number][] = [], up: [number, number][] = [];
+    for (let i = 0; i < Math.round((2 * T + 0.3) / c.dt); i++) {
+      const t = i * c.dt;
+      const target = t < T ? v * t : Math.max(0, D - v * (t - T));
+      // stiff virtual finger tracking the target; small bias so the finger stays in contact
+      k4.appliedForce = Math.max(0, 6000 * (target - dipOf(c, k4)) + (t < T ? 0.5 : 0.15));
+      c.step();
+      const d = dipOf(c, k4), Fg = (k4.appliedForce / G) * 1000;
+      if (i % 20 === 0) { rows.push(`${fmt(t)},${fmt(d * 1000)},${fmt(Fg)},${t < T ? 'down' : 'up'}`); (t < T ? down : up).push([d, Fg]); }
+    }
+    fs.mkdirSync('docs', { recursive: true });
+    fs.writeFileSync('docs/touch-curve-C4.csv', rows.join('\n'));
+    const at = (arr: [number, number][], mm: number) => { let best = arr[0]; for (const p of arr) if (Math.abs(p[0] * 1000 - mm) < Math.abs(best[0] * 1000 - mm)) best = p; return best[1]; };
+    console.log(`  touch curve (5 mm/s), grams: down@2mm ${fmt(at(down, 2))}, @6mm ${fmt(at(down, 6))}, @8.8mm ${fmt(at(down, 8.8))}; up@6mm ${fmt(at(up, 6))}, @2mm ${fmt(at(up, 2))} → docs/touch-curve-C4.csv`);
+    s.check('touch curve: damper pickup, let-off notch, key returns', `${fmt(at(down, 2))}→${fmt(at(down, 6))}→${fmt(at(down, 8.8))} g; back to ${fmt(dipOf(c, k4) * 1000)} mm`,
+      'rises in damper zone and at let-off; returns', at(down, 6) > at(down, 2) + 5 && at(down, 8.8) > at(down, 6) && dipOf(c, k4) < 0.0005);
+  }
   // ---------- release ----------
   {
     c.reset(); c.settle(0.2);
