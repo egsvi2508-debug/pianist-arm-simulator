@@ -8,7 +8,7 @@
 | 3 Muscles | review round 2 | Anatomist: 6.5 → … |
 | 4 Playing | done, review pending | |
 | 5 Visuals | **deferred** (at the user's request: purely visual; skipped to go straight to Phase 6) | |
-| 6 Polish | in progress (real-time performance first) | |
+| 6 Polish | done (performance, README, clean reinstall; review not run) | |
 
 ## Phase 5 — Visuals: DEFERRED
 Skipped at the user's request (purely visual), to go straight to Phase 6 after Phase 4. Not done: skinned arm/hand mesh with skin and nails, shirt torso, skin/anatomy toggle, the piano interior materials and the other Phase 1 visual carry-overs. Unfinished groundwork for a procedural skin (signed-distance surface from the simulated skeleton, marching cubes, linear-blend skinning) is kept in `deferred/phase5-skin.ts`; it is not built or type-checked.
@@ -94,7 +94,7 @@ Official MuJoCo WASM (`@mujoco/mujoco` 3.17.0) works in browser and Node; headle
 **Performance:** measured on this laptop (Intel UHD 620, 4 cores) while other heavy processes were running.
 - **Physics (Node):** about 1.3–1.4 ms per simulated ms, including all 63 muscles and the 200 Hz optimiser.
 - **Physics (Chrome, rendering at the same time):** 3–5 ms per simulated ms, because CPU and GPU share one power budget. On this machine the simulation runs in slow motion (about 20–30 % of real time). It stays smooth: frames are time-budgeted, and the muscles are shaped on the GPU.
-- **To reach real time:** a 2 ms timestep (the arm alone is fine, but 7/57 piano checks then fail) or a faster machine. See Phase 6.
+- **To reach real time:** see Phase 6 (a 2 ms timestep was tested and rejected).
 
 ## Phase 4 — Playing
 **Works (`tests/phase4-playing.test.ts`, `shots/phase4/test-output.txt`, 18/18):**
@@ -116,3 +116,48 @@ Official MuJoCo WASM (`@mujoco/mujoco` 3.17.0) works in browser and Node; headle
 - **Hand placements are tuned by simulation**: each finger's placement in the five-finger exercise, plus a lateral landing correction for the index, were chosen by simulating the preset. The model's knuckle strokes sweep sideways about 0.4 mm per degree, because at 70–75° of pronation the knuckle axes are tilted to the keyboard.
 - **No rotation onto the little finger**: forearm rotation can't strike with the little finger. The rotation axis runs near the little-finger side, and that needs the arm as well, which isn't shown.
 - **Played slowly**: the five-finger exercise is staccato, one note per 1.3 s, each from a settled hand.
+
+## Phase 6 — Performance and polish
+Done in the order the user asked: real-time performance first, then README, the clean-reinstall check and the start commands. All suites pass: 163/163 (57 + 28 + 60 + 18; `shots/phase*/test-output.txt`).
+
+**Start:**
+1. `npm install`
+2. `npm run build:model` (optional: the generated models are committed)
+3. `npm run dev`, then open http://127.0.0.1:5173/
+
+**Performance work (each change keeps the physics either exact or bit-identical):**
+- **Idle piano keys sleep** (MuJoCo island sleeping).
+  - A key + hammer that has been at rest for 50 steps hands its static spring torques to joint springs that give exactly the same torque at the frozen pose. MuJoCo can then freeze it; any applied force would keep it awake.
+  - Contact with a finger wakes it, and its forces are computed as usual again the moment it moves.
+  - The arm itself is marked `sleep="never"`.
+  - At rest, 17 of the 126 trees stay awake, and `mj_step` is about 10–20 % cheaper.
+- **Hill fibre velocity**: the implicit equation is solved by a warm-started, bracketed Illinois regula falsi, about 5 evaluations instead of 30 bisections. It matches the old solver to 3e-13 in relative fibre length.
+- **Posture optimiser**: the Gauss–Seidel matrix is a flat CSR (same arithmetic order, bit-identical), about 15 % cheaper per solve.
+- **Rendering**:
+  - Frames are drawn on demand: on a new physics state, camera motion or UI input.
+  - With "fps auto" (the default), rendering drops to 30 fps while the physics is behind real time, unless the user is interacting. In Chrome the worker loses about 40 % of its speed while the page renders at full rate, because CPU and GPU share one power budget.
+  - "60 fps" (button, or `?fps=60`) turns the cap off.
+- **Layout**: the left and right panel columns stack instead of overlapping on short screens.
+
+**Result, on this laptop (i5-8250U, UHD 620), heavily loaded by other programs during every measurement:**
+- **Cost per simulated millisecond:** Node about 1.35 → 1.08 ms of CPU; Chrome about 2.0–2.7 ms. The physics keeps up with 35–50 % of real time (70 % seen when the machine was quieter).
+- **Smooth slow motion:** 0.25× is always smooth and exact.
+- **Real time is not reached** on this machine.
+
+**Rejected:** a 2 ms timestep, which would be about 2× faster. With it, 7 piano checks fail: the touch curve's let-off notch reads 72 g instead of 5–15 g, damper pickup and up-weight are off, the key stops 1.7 mm past the front rail, and the softest note is lost. 4 of the 18 playing checks also fail (re-strikes in the five-finger exercise, too stiff an arm-drop impact). Physical truth was kept over speed.
+
+**Not measured:** Firefox (no Playwright Firefox here). Chrome was measured headless on the real GPU.
+
+**Clean reinstall check** (fresh `git clone` of the commit):
+- `npm install` succeeds;
+- `npm run build:model` regenerates byte-identical model files;
+- `npm run typecheck` is clean and `vite build` succeeds;
+- the dev server serves the app: ready in 9 s, no console errors, and a 12 N press on C4 gives let-off, a strike at 3.15 m/s and damping.
+
+**Phase 6 items already in place from earlier phases:**
+- 12 camera presets;
+- playback at 1× / 0.25× / 0.1×, pause and single-step;
+- quality low / medium / high with dynamic resolution and automatic downgrade.
+
+**Reviews:** the Phase 3 round-2 anatomist review, the Phase 4 piano-technician and anatomist reviews, and a Phase 6 review have not been run.
+

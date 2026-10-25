@@ -29,7 +29,6 @@ export function muscleLabel(n: string): string {
 
 export function buildMusclePanel(client: SimClient, muscles: MuscleMeta[], view: MuscleView | null) {
   const panel = new Panel('Muscles', 'right');
-  panel.root.style.top = 'auto'; panel.root.style.bottom = '12px'; panel.root.style.maxHeight = '56vh';
   const ctl = panel.section('Control');
   const modeBtns = ctl.buttons([
     { label: 'muscles + hold posture', id: 'muscles', onClick: () => client.cmd('mode', 'muscles') },

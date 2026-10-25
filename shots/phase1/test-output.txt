@@ -1,26 +1,5 @@
-wrote public/model/piano_only.xml
-wrote public/model/arm_scene.xml (+54 meshes)
-  press force (N) → hammer velocity (m/s), key velocity (m/s):
-  0.8N→0/0  1N→0.07458/-0.007342  1.5N→0.4191/0.1337  2N→0.67/0.1712  3N→1.071/0.2323  4N→1.391/0.3031  6N→1.935/0.3881  8N→2.399/0.4809  12N→3.152/0.6317  16N→3.771/0.7552  24N→4.895/0.9339  32N→5.634/1.124  40N→6.656/1.238
-  force | let-off gap (mm) | hammer/key speed at let-off | hammer/key speed at strike | contact (ms) | rebound | peak F (N)
-    1.5 |            1.866 |                       3.928 |                      3.134 |        3.534 |  0.8882 | 5.593
-      3 |            2.006 |                       4.976 |                      4.611 |        2.426 |  0.7553 | 20.36
-      6 |            2.025 |                       4.986 |                      4.986 |        1.966 |  0.6278 | 46.15
-     12 |            2.039 |                        4.99 |                       4.99 |        1.702 |  0.5027 | 92.47
-     24 |            2.077 |                       4.999 |                      5.242 |        1.544 |  0.3852 | 177.1
-     40 |            2.231 |                       5.021 |                      5.375 |         1.48 |  0.3073 | 282.9
-  (At soft blows the hammer/key ratio at the STRIKE is lower than at LET-OFF because the free hammer decelerates under gravity over the last ~2 mm; at let-off the ratio is the action ratio.)
-  A0: key 153.1 g, lead 30.57 g, hammer 11.5+3.5 g, effective mass at key front 372.5 g
-  C4: key 136.9 g, lead 14.36 g, hammer 9.034+3.5 g, effective mass at key front 301.7 g
-  C8: key 127.9 g, lead 5.297 g, hammer 6+3.5 g, effective mass at key front 221.3 g
-  C4 action ratio (crown/key travel) 4.992; Stanwood estimate key-front mass + SW·R² = 302.1 g
-  repetition (12 N strokes, 30 % duty, 1 s): 6 Hz: 6/6, 8 Hz: 8/8, 10 Hz: 10/10, 12 Hz: 12/12, 14 Hz: 2/14, 16 Hz: 2/16
-  touch curve (2 mm/s, force on key, g): down@2mm 48.93, @6mm 56.36, before notch @8.3mm 56.8, let-off peak 66.24, after let-off @9.5mm 57.51; up@6mm 33.94, @2mm 26.51 → docs/touch-curve-C4.csv
-  soft blows: 0.9N→0  1N→0  1.1N→0.1826  1.2N→0.2539  1.3N→0.2933  1.4N→0.3523  1.5N→0.4191  1.6N→0.4756  1.7N→0.5306  1.8N→0.5749  1.9N→0.6179  2N→0.67
-  key-bottom felt compression beyond the 10 mm dip (static): 5 N→0.01813 mm, 10 N→0.03484 mm, 20 N→0.05499 mm, 40 N→0.07352 mm
-
 === Phase 1 — Piano ===
- PASS  every config value has a source                           109 values              expected all sourced
+ PASS  every config value has a source                           152 values              expected all sourced
  PASS  key count (white/black)                                   88 (52/36)              expected 88 (52/36)
  PASS  octave span C4→C5                                         164.5 mm                expected [164.3, 164.7] mm
  PASS  white key top width (C4 head)                             22.5 mm                 expected [22.3, 22.7] mm
@@ -76,8 +55,7 @@ wrote public/model/arm_scene.xml (+54 meshes)
  PASS  stress: max rise above rest                               0.09537 mm              expected [0, 0.6] mm
  PASS  stress: notes sounded                                     188                     expected > 50
  PASS  determinism: identical event logs                         21 events               expected identical
- PASS  piano-only model cost (88 keys)                           0.4504 ms/step          expected informational
+ PASS  piano-only model cost (88 keys)                           0.4547 ms/step          expected informational
 --- 57/57 passed
-(phase1: 359.1 s)
-
-ALL SUITES PASSED
+(phase1: 382.5 s)
+  sliders held short of the nominal range by passive tissue/thorax (shoulder) or ligaments (CMC4/5): elv_angle_r.hi 14.26°, shoulder_elv_r.lo 3.491°, cmc4_flexion_r.hi 8.366°, cmc5_flexion_r.hi 14.33°

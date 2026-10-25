@@ -10,8 +10,10 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text
 export class Panel {
   root: HTMLDivElement;
   body: HTMLDivElement;
-  constructor(title: string, pos: 'left' | 'right' | 'bottom', parent = document.getElementById('ui')!) {
+  constructor(title: string, pos: 'left' | 'right' | 'bottom', parent?: HTMLElement) {
     this.root = el('div', `panel ${pos}`);
+    // left/right panels stack in a column per side (they share the height instead of overlapping)
+    if (!parent) parent = pos === 'bottom' ? document.getElementById('ui')! : Panel.column(pos);
     const head = el('div', 'head');
     head.append(el('span', 't', title), el('span', 'chev', '▾'));
     head.onclick = () => this.root.classList.toggle('collapsed');
@@ -20,6 +22,12 @@ export class Panel {
     parent.append(this.root);
   }
   section(title: string, closed = false): Section { return new Section(this.body, title, closed); }
+  private static column(side: 'left' | 'right'): HTMLElement {
+    const ui = document.getElementById('ui')!;
+    let c = ui.querySelector<HTMLElement>(`.col.${side}`);
+    if (!c) { c = el('div', `col ${side}`); ui.append(c); }
+    return c;
+  }
 }
 
 export class Section {

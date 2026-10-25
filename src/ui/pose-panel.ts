@@ -7,7 +7,6 @@ const deg = (r: number) => `${((r * 180) / Math.PI).toFixed(0)}°`;
 
 export function buildPosePanel(client: SimClient, joints: J[], rest: Record<string, number>) {
   const panel = new Panel('Posture targets', 'left');
-  panel.root.style.top = 'auto'; panel.root.style.bottom = '12px'; panel.root.style.maxHeight = '52vh';
   const ctl = panel.section('Presets');
   const target: Record<string, number> = { ...rest };
   const sliders = new Map<string, ReturnType<ReturnType<Panel['section']>['slider']>>();
