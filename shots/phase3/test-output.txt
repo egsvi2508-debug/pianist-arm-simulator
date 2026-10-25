@@ -1,0 +1,59 @@
+
+=== Phase 3 — Muscles ===
+ PASS  active force–length peak fL(1)                                                                       1                       expected [0.999, 1.001]
+ PASS  fL at 0.6·L0 (ascending limb)                                                                        0.7008                  expected [0.2, 0.8]
+ PASS  force–velocity at v_max (shortening)                                                                 0                       expected [-1.000e-9, 1.000e-9]
+ PASS  force–velocity, slow lengthening ṽ=0.5 (eccentric > isometric)                                       1.645                   expected [1.4, 1.8]
+ PASS  tendon force at reference strain ε0 (Thelen 2003)                                                    1.002                   expected [0.97, 1.03]
+ PASS  activation rise time to 63 % (excitation step 0→1)                                                   10 ms                   expected [4, 25] ms
+ PASS  deactivation time to 37 % (1→0)                                                                      28 ms                   expected [15, 90] ms
+ PASS  deactivation slower than activation                                                                  28 > 10 ms              expected true
+ PASS  elastic tendon: strain when the fibre carries ≈ F0                                                   3.973 %                 expected [2, 4.5] %
+ PASS  biceps (long) flexes the elbow                                                                       36.8 mm                 expected > 0
+ PASS  biceps supinates the (40°) pronated forearm                                                          -8.4 mm                 expected < −2 (supination)
+ PASS  brachialis flexes the elbow                                                                          22.7 mm                 expected > 10
+ PASS  brachialis has no forearm-rotation action                                                            0.00 mm                 expected |·| < 0.5
+ PASS  triceps (long) extends the elbow                                                                     -16.2 mm                expected < −10
+ PASS  pronator teres pronates and flexes                                                                   6.0 / 14.5 mm           expected > 0 / > 0
+ PASS  pronator quadratus pronates, no elbow action                                                         7.0 / -0.00 mm          expected > 0 / ≈ 0
+ PASS  supinator supinates                                                                                  -7.0 mm                 expected < 0
+ PASS  brachioradialis rotates toward mid-position (supinates when pronated, pronates when supinated)       -14.3 / 17.0 mm         expected < 0 / > 0
+ PASS  brachioradialis flexes the elbow                                                                     68.4 mm                 expected > 30
+ PASS  FCR/FCU flex the wrist, ECRB/ECU extend it                                                           18.4 / 18.1 / -15.6 / -8.1  expected + / + / − / −
+ PASS  ECU and FCU deviate the wrist the same way (ulnar), ECRL/FCR the other (radial)                      -28.2 / -10.5 / 23.5 / 3.9  expected ECU·FCU same sign, ECRL·FCR opposite
+ PASS  FDP2 flexes MCP, PIP and DIP                                                                         9.9 / 8.1 / 5.6         expected all > 0
+ PASS  FDS2 flexes MCP and PIP but not the DIP                                                              11.5 / 6.9 / 0.0        expected > 0 / > 0 / 0
+ PASS  EDC2 extends the MCP (and, through the hood, PIP and DIP)                                            -7.6 / -3.0 / -1.4      expected all < 0, MCP largest
+ PASS  lumbrical 2: MCP flexion + PIP extension (intrinsic plus)                                            2.6 / -3.4              expected > 0 / < 0
+ PASS  FDP5 flexes MCP, PIP and DIP                                                                         8.3 / 7.7 / 5.3         expected all > 0
+ PASS  FDS5 flexes MCP and PIP but not the DIP                                                              8.9 / 10.4 / 0.0        expected > 0 / > 0 / 0
+ PASS  EDM extends the MCP (and, through the hood, PIP and DIP)                                             -4.3 / -1.9 / -0.9      expected all < 0, MCP largest
+ PASS  lumbrical 5: MCP flexion + PIP extension (intrinsic plus)                                            3.4 / -3.5              expected > 0 / < 0
+ PASS  radial vs ulnar interosseous of finger 3 abduct in opposite directions                               7.8 / -4.2 mm           expected opposite signs
+ PASS  FPL flexes and EPL extends the thumb IP (IP + = extension in this model)                             -9.6 / 6.1 mm           expected < 0 / > 0
+ PASS  opponens pollicis acts on the thumb CMC only                                                         -15.1 mm (MP 0.0)       expected CMC ≠ 0, MP 0
+ PASS  muscles in the model                                                                                 63                      expected 63 (39 MyoArm/MoBL + MyoHand)
+ PASS  elastic-tendon (Hill, compliant) muscles                                                             24                      expected 24 (wrist + extrinsic finger + thumb)
+ PASS  biceps 35 % (elbow and forearm released): elbow flexes and forearm supinates                         Δflex 57.5°, Δpro -163.0°  expected Δflex > 5°, Δpro < −5°
+ PASS  brachialis 35 % (elbow released, forearm rotation held): elbow flexes, forearm rotation ≈ unchanged  Δflex 60.6°, Δpro 0.6°  expected Δflex > 5°, |Δpro| < 5°
+ PASS  claw (EDC2 60 % + FDP2 5 %, no intrinsics): MCP extends, PIP flexes                                  ΔMCP -46.8°, ΔPIP 64.3°  expected ΔMCP < −5°, ΔPIP > 0
+ PASS  intrinsic plus (lumbrical + interosseous 2): MCP flexes, PIP extends                                 ΔMCP 59.1°, ΔPIP -42.0°  expected ΔMCP > 3°, ΔPIP < 0
+ PASS  EDC3 alone (no intrinsics): MCP extends, PIP does not — the "EDC claw"                               ΔMCP -63.3°, ΔPIP 31.0°  expected ΔMCP < −10°, ΔPIP ≥ 0
+ PASS  shared FDP belly: FDP4 50 % also excites FDP3 and FDP5                                               0.200 / 0.200           expected ≥ 0.20 each
+ PASS  juncturae: lifting finger 4 alone loads the bands to fingers 3/5                                     12.0 N                  expected > 1 N
+ PASS  juncturae limit finger-4 independence (lift with vs without bands)                                   -49.9° vs -50.2°        expected |with| < |without|
+ PASS  relaxed hand (muscles off, wrist neutral): finger cascade MCP / PIP / DIP                            53° / 61° / 35°         expected MCP 25–70, PIP 30–80, DIP 10–50
+ PASS  tenodesis: wrist extension curls the relaxed fingers, wrist flexion opens them                       MCP+PIP 148° (ext) > 114° > 18° (flex)  expected monotonic
+ PASS  hold posture, 3 s: rms joint error over all 29 joints                                                4.768 °                 expected [0, 8] °
+ PASS  hold posture: worst shoulder/elbow/forearm/wrist error                                               2.673 °                 expected [0, 5] °
+ PASS  hold posture: worst joint error (any finger)                                                         16.77 °                 expected [0, 25] °
+ PASS  hold posture: no NaN                                                                                 true                    expected true
+ PASS  physics + 63 muscles + hold optimiser cost (Node)                                                    1.339 ms/step           expected [0, 3.5] ms/step
+ PASS  moment arms within the An 1983 / Murray 1995 ranges (docs/moment-arms.svg)                           74.14 %                 expected [70, 100] %
+ PASS  elbow flexion moment arms BIC, BRA, ECRL, PT, TRI within Murray 1995                                 true                    expected true
+ PASS  deterministic: two identical 1 s runs with random excitations give bit-identical states              true                    expected true
+ PASS  60 s random activation (all 63 muscles, 0–60 %, new pattern every 200 ms): no NaN                    true                    expected true
+ PASS  stress test: worst joint-limit penetration (60 % co-activation of every muscle)                      14.4° (mcp2_flexion_r)  expected ≤ 15°
+ PASS  stress test: peak joint speed (no blow-up)                                                           373.5 rad/s             expected [0, 500] rad/s
+ PASS  stress test wall time (Node)                                                                         79 s for 60 s simulated  expected info
+--- 56/56 passed

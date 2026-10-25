@@ -11,7 +11,8 @@
     "test": "tsx tests/run-all.ts",
     "shots": "tsx scripts/shots.ts",
     "typecheck": "tsc --noEmit",
-    "moment-arms": "tsx tools/moment-arms.ts"
+    "moment-arms": "tsx tools/moment-arms.ts",
+    "perf": "tsx scripts/perf.ts"
   },
   "dependencies": {
     "@mujoco/mujoco": "3.17.0",

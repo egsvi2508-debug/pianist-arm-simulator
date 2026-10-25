@@ -639,6 +639,11 @@ export function buildPianoVisual(mats: PianoMaterials): PianoVisual {
   for (const m of mergeStaticByMaterial(caseRoot)) caseGroup.add(m);
   for (const m of mergeStaticByMaterial(interiorRoot)) interiorGroup.add(m);
   group.add(caseGroup, interiorGroup);
+  // the interior (plate, strings, soundboard…) sits under the lid: its shadows only cost a second
+  // draw of every string, so it receives shadows but does not cast them; the same for the hammer
+  // and damper rows (instanced)
+  interiorGroup.traverse((o) => { o.castShadow = false; });
+  group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) o.castShadow = false; });
   // parts that the cutaway / action views hide
   const actionHidden: THREE.Object3D[] = [];
   group.traverse((o) => { if (o.userData.keep && (o as THREE.Mesh).isMesh && !(o as THREE.InstancedMesh).isInstancedMesh) actionHidden.push(o); });

@@ -74,6 +74,18 @@ export class WorkerCommands {
         });
       }
       case 'time': return c.time;
+      case 'bench': {
+        // raw MuJoCo step vs. full step (hooks + piano + muscles), state restored afterwards
+        const { mj, model, data } = c;
+        const qpos = Float64Array.from(data.qpos), qvel = Float64Array.from(data.qvel), act = Float64Array.from(data.act);
+        const n = (args[0] as number) ?? 500;
+        let t0 = performance.now(); for (let i = 0; i < n; i++) mj.mj_step(model, data); const raw = (performance.now() - t0) / n;
+        data.qpos.set(qpos); data.qvel.set(qvel); data.act.set(act);
+        t0 = performance.now(); c.step(n); const full = (performance.now() - t0) / n;
+        t0 = performance.now(); for (let i = 0; i < n; i++) mj.mj_fwdPosition(model, data); const pos = (performance.now() - t0) / n;
+        data.qpos.set(qpos); data.qvel.set(qvel); data.act.set(act); mj.mj_forward(model, data);
+        return { raw, full, fwdPosition: pos };
+      }
       default: return this.extended(name, args, h);
     }
   }

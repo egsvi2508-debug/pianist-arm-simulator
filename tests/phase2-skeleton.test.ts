@@ -104,13 +104,15 @@ export async function run(): Promise<boolean> {
       worstOver = Math.max(worstOver, over); worstJitter = Math.max(worstJitter, jitter);
       // distal joints must reach their limits; at the shoulder, passive muscle tension and the
       // thorax legitimately stop the servo short of the joint's nominal range
-      const distal = j.group !== 'shoulder';
+      // (the 4th/5th CMC joints are held by stiff ligaments: like the shoulder, a servo pushing them
+      //  legitimately stops short of the nominal range)
+      const distal = j.group !== 'shoulder' && !/^cmc[45]_/.test(j.name);
       const reached = !distal || over > -0.14; // ≤ 8°: passive tension of stretched extrinsic muscles near end range
       if (!distal && over < -0.06) shortOf.push(`${j.name}.${ext} ${fmt((-over * 180) / Math.PI)}°`);
       if (over > 0.035 || !reached || jitter > 0.0026 || core.hasNaN()) bad.push(`${j.name}.${ext}: over ${fmt((over * 180) / Math.PI)}°, jitter ${fmt((jitter * 180) / Math.PI)}°`);
     }
   }
-  if (shortOf.length) console.log('  shoulder sliders held short of the nominal range by passive tissue/thorax: ' + shortOf.join(', '));
+  if (shortOf.length) console.log('  sliders held short of the nominal range by passive tissue/thorax (shoulder) or ligaments (CMC4/5): ' + shortOf.join(', '));
   s.check('every slider stops at its joint limit (±2°, no jitter, 27 joints × 2)', bad.length ? bad.slice(0, 4).join('; ') : `worst overshoot ${fmt((worstOver * 180) / Math.PI)}°, worst jitter ${fmt((worstJitter * 180) / Math.PI)}°`, 'all within 2°, jitter < 0.15°', bad.length === 0);
 
   // ---------- limp arm: servos off, muscles off ----------

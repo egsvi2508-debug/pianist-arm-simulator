@@ -15,10 +15,24 @@ import type { Arm } from './arm';
 import type { MuscleSystem } from './muscles';
 import { SIM } from '../../config/sim.config';
 
+/** Projected Gauss–Seidel for the box QP (kept small and monomorphic so the JIT optimises it). */
+function pgs(rowIdx: Int32Array[], rowVal: Float64Array[], diag: Float64Array, f: Float64Array, a: Float64Array, iters: number) {
+  const N = f.length;
+  for (let it = 0; it < iters; it++) {
+    for (let i = 0; i < N; i++) {
+      let s = f[i];
+      const ix = rowIdx[i], vx = rowVal[i], n = ix.length;
+      for (let q = 0; q < n; q++) s -= vx[q] * a[ix[q]];
+      const v = s / diag[i];
+      a[i] = v < 1e-9 ? 0 : v > 1 ? 1 : v; // (flushing tiny values avoids slow denormals)
+    }
+  }
+}
+
 export class HoldPosture {
   active = false;
   target: Record<string, number> = {};
-  /** control period in physics steps */
+  /** control period in physics steps (set from the timestep: 10 ms, i.e. 100 Hz) */
   every = 10;
   private tick = 0;
   /** arm dofs (all hinge joints of the arm chain incl. coupled girdle joints) */
@@ -54,6 +68,7 @@ export class HoldPosture {
       if (!(mj.mj_id2name(m, mj.mjtObj.mjOBJ_EQUALITY.value, e) ?? '').startsWith('dip_pip')) continue;
       this.softEq.set(e, { md: m.jnt_dofadr[m.eq_obj1id[e]], pm: m.jnt_dofadr[m.eq_obj2id[e]], c: m.eq_data[mj.mjNEQDATA * e + 1] });
     }
+    this.every = Math.max(1, Math.round(SIM.muscles.holdControlPeriod.v / core.dt));
     core.preStep.unshift(() => this.update());
   }
   private softEq = new Map<number, { md: number; pm: number; c: number }>();
@@ -247,10 +262,14 @@ export class HoldPosture {
       nz[i] = cols;
     }
     const wIndep = new Float64Array(D);
-    P.indep.forEach((dof, k) => { const n = this.dofs.indexOf(dof); wIndep[k] = this.released.has(P.dofName[n]) ? 0 : this.w[n]; });
+    const rel = new Uint8Array(D);
+    P.indep.forEach((dof, k) => { const n = this.dofs.indexOf(dof); wIndep[k] = this.w[n]; rel[k] = this.released.has(P.dofName[n]) ? 1 : 0; });
     // r_d = τ_d − Σ_i R_di b_i
     const r = Float64Array.from(tau);
     for (let i = 0; i < N; i++) for (const k of nz[i]) r[k] -= R[i][k] * b[i];
+    // released joints: the tool's own excitations must add no net torque there (otherwise it would
+    // happily use e.g. a finger flexor as a wrist flexor and curl the released finger)
+    for (let k = 0; k < D; k++) if (rel[k]) r[k] = 0;
     // per dof: muscles acting on it with A_di = R_di g_i
     const byDof: { i: number; a: number }[][] = Array.from({ length: D }, () => []);
     for (let i = 0; i < N; i++) for (const k of nz[i]) byDof[k].push({ i, a: R[i][k] * g[i] });
@@ -272,19 +291,19 @@ export class HoldPosture {
       }
     }
     for (let i = 0; i < N; i++) H[i * N + i] += this.lambda;
-    // neighbour lists of the (sparse) Hessian for Gauss–Seidel
-    const nb: Int32Array[] = new Array(N);
-    for (let i = 0; i < N; i++) { const l: number[] = []; for (let j = 0; j < N; j++) if (j !== i && H[i * N + j] !== 0) l.push(j); nb[i] = Int32Array.from(l); }
+    // compact rows of the (sparse) Hessian for Gauss–Seidel
+    const rowIdx: Int32Array[] = new Array(N), rowVal: Float64Array[] = new Array(N), diag = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      let cnt = 0;
+      for (let j = 0; j < N; j++) if (j !== i && Math.abs(H[i * N + j]) > 1e-14) cnt++;
+      const ix = new Int32Array(cnt), vx = new Float64Array(cnt);
+      let c = 0;
+      for (let j = 0; j < N; j++) if (j !== i && Math.abs(H[i * N + j]) > 1e-14) { ix[c] = j; vx[c++] = H[i * N + j]; }
+      rowIdx[i] = ix; rowVal[i] = vx; diag[i] = H[i * N + i];
+    }
     // projected Gauss–Seidel, warm-started from the previous solution
     const a = Float64Array.from(muscles.hold);
-    for (let it = 0; it < this.pgsIters; it++) {
-      for (let i = 0; i < N; i++) {
-        let s2 = f[i];
-        const l = nb[i];
-        for (let q = 0; q < l.length; q++) s2 -= H[i * N + l[q]] * a[l[q]];
-        a[i] = Math.min(1, Math.max(0, s2 / H[i * N + i]));
-      }
-    }
+    pgs(rowIdx, rowVal, diag, f, a, this.pgsIters);
     muscles.hold.set(a);
     // elastic-tendon muscles track the force the solution asks for (activation/tendon lag feedback)
     for (let i = 0; i < N; i++) muscles.holdGain[i] = muscles.muscles[i].kind === 'compliant' ? -g[i] : NaN;

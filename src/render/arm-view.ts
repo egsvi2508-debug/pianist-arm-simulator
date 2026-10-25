@@ -14,6 +14,8 @@ export interface ArmVisual {
   boneMaterial: THREE.MeshPhysicalMaterial;
 }
 
+const ARM_CASTERS = /^(humerus_r|ulna_r|radius_r|lunate_r|scaphoid_r|pisiform_r|triquetrum_r|capitate_r|trapezium_r|trapezoid_r|hamate_r|firstmc_r|secondmc_r|thirdmc_r|fourthmc_r|fifthmc_r|proximal_thumb_r|distal_thumb_r|\dproxph_r|midph\d_r|distph\d_r)$/;
+
 export function buildArmVisual(meshes: MeshGeomInfo[], bodyNames: string[]): ArmVisual {
   const group = new THREE.Group();
   const bodies = new Map<number, THREE.Object3D>();
@@ -31,7 +33,10 @@ export function buildArmVisual(meshes: MeshGeomInfo[], bodyNames: string[]): Arm
     const mesh = new THREE.Mesh(g, boneMaterial);
     mesh.position.set(m.pos[0], m.pos[1], m.pos[2]);
     mesh.quaternion.set(m.quat[1], m.quat[2], m.quat[3], m.quat[0]);
-    mesh.castShadow = mesh.receiveShadow = true;
+    // only the arm itself casts shadows (onto the keys, the bench and the body): the thorax, spine and
+    // skull would just double their (heavy) draw cost in the shadow pass
+    mesh.castShadow = ARM_CASTERS.test(o.name);
+    mesh.receiveShadow = true;
     mesh.name = m.name;
     o.add(mesh);
   }

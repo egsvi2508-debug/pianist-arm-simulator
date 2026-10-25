@@ -50,9 +50,9 @@ export function buildMusclePanel(client: SimClient, muscles: MuscleMeta[], view:
   };
   pre.buttons([
     { label: 'clear', onClick: () => set({}) },
-    { label: 'biceps 40 %', onClick: () => set({ BIClong: 0.4, BICshort: 0.4 }) },
+    { label: 'biceps 20 %', onClick: () => set({ BIClong: 0.2, BICshort: 0.2 }) },
     { label: 'lift finger 4 (EDC4)', onClick: () => set({ EDC4: 0.5 }) },
-    { label: 'claw (EDC + FDP)', onClick: () => set({ EDC2: 0.3, EDC3: 0.3, EDC4: 0.3, EDC5: 0.3, EDM: 0.3, FDP2: 0.25, FDP3: 0.25, FDP4: 0.25, FDP5: 0.25 }) },
+    { label: 'claw (EDC + FDP)', onClick: () => set({ EDC2: 0.5, EDC3: 0.5, EDC4: 0.5, EDC5: 0.5, EDM: 0.5, FDP2: 0.15, FDP3: 0.15, FDP4: 0.15, FDP5: 0.15 }) },
     { label: 'intrinsic plus (lumbricals)', onClick: () => set({ LU_RB2: 0.6, LU_RB3: 0.6, LU_RB4: 0.6, LU_RB5: 0.6, RI2: 0.3, RI3: 0.3, RI4: 0.3, RI5: 0.3 }) },
     { label: 'wrist co-contraction', onClick: () => set({ ECRL: 0.3, ECRB: 0.3, ECU: 0.3, FCR: 0.3, FCU: 0.3 }) },
     { label: 'raise shoulder tension', onClick: () => set({ DELT1: 0.15, DELT2: 0.2, SUPSP: 0.2, TRIlong: 0.1 }) },

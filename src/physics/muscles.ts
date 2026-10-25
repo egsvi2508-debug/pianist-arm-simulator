@@ -53,13 +53,15 @@ export class MuscleSystem {
   holdGain: Float64Array;
   /** current juncturae band forces (N), EDC3–EDC4 and EDC5–EDC4 */
   juncturae = [0, 0];
-  private junc: { k: number; four: number; len0k: number; len04: number }[] = [];
+  private junc: { k: number; four: number; jk: { q: number; dof: number; rest: number }[]; j4: { q: number; dof: number; rest: number }[] }[] = [];
   enabled = true;
   /** extensor-hood muscles: muscle index → digit dofs */
   private hood = new Map<number, { mcpQ: number; pip: number; dip: number; pipQ: number; dipQ: number }>();
   /** effective musculotendon length used by each compliant muscle's fibre (m) */
   effLength: Float64Array;
   private armDofs: number[] = [];
+  /** finger/thumb joints with an exponential end-range (capsule/ligament) passive moment */
+  private endRange: { q: number; dof: number; lo: number; hi: number }[] = [];
 
   constructor(public core: SimCore, hillSpecs: HillSpecJson[]) {
     const { model: m, mj } = core;
@@ -93,32 +95,24 @@ export class MuscleSystem {
       const dg = mm[1] ? Number(mm[1]) : mm[2] ? 2 : 5;
       this.hood.set(i, { mcpQ: jq(`mcp${dg}_flexion_r`), pip: jd(pipN(dg)), dip: jd(dipN(dg)), pipQ: jq(pipN(dg)), dipQ: jq(dipN(dg)) });
     });
-    // juncturae reference: slack in the relaxed hand (finger joints at their rest cascade, wrist neutral)
-    const ref = this.relaxedHandLengths();
+    for (let j = 0; j < m.njnt; j++) {
+      const nm = mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, j) ?? '';
+      if (!/^(mcp[2-5]_(flexion|abduction)_r|pm[2-5]_flexion(_r)?|md[2-5]_flexion(_r)?|cmc[45]?_flexion(_r)?|cmc_abduction|mp_flexion_r|ip_flexion_r)$/.test(nm)) continue;
+      this.endRange.push({ q: m.jnt_qposadr[j], dof: m.jnt_dofadr[j], lo: m.jnt_range[2 * j], hi: m.jnt_range[2 * j + 1] });
+    }
+    // juncturae: the bands lie on the dorsum of the hand, so their stretch is the difference of the
+    // tendons' excursions at the FINGER joints only, measured from the relaxed-hand cascade
+    const R = SIM.pianist.fingerJointRest.v;
+    const fj = (dg: number) => [[`mcp${dg}_flexion_r`, R.mcp], [pipN(dg), R.pip], [dipN(dg), R.dip]] as [string, number][];
+    const digitOf: Record<string, number> = { EDC3: 3, EDC4: 4, EDC5: 5 };
     for (const nm of ['EDC3', 'EDC5']) {
       const k = this.muscles.findIndex((x) => x.name === nm), four = this.muscles.findIndex((x) => x.name === 'EDC4');
-      if (k >= 0 && four >= 0) this.junc.push({ k, four, len0k: ref[k], len04: ref[four] });
+      if (k < 0 || four < 0) continue;
+      const mk = (dg: number) => fj(dg).map(([jn, rest]) => ({ q: jq(jn), dof: jd(jn), rest }));
+      this.junc.push({ k, four, jk: mk(digitOf[nm]), j4: mk(4) });
     }
     this.equilibrate();
     core.preStep.push(() => this.apply());
-  }
-
-  private relaxedHandLengths(): Float64Array {
-    const { model: m, data: d, mj } = this.core;
-    const save = Float64Array.from(d.qpos);
-    const R = SIM.pianist.fingerJointRest.v;
-    for (let j = 0; j < m.njnt; j++) {
-      const nm = mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, j) ?? '';
-      const v = /^mcp[2-5]_flexion/.test(nm) ? R.mcp : /^pm[2-5]_flexion/.test(nm) ? R.pip : /^md[2-5]_flexion/.test(nm) ? R.dip
-        : /^(flexion_r|deviation_r|mcp[2-5]_abduction_r)$/.test(nm) ? 0 : null;
-      if (v !== null) d.qpos[m.jnt_qposadr[j]] = v;
-    }
-    mj.mj_fwdPosition(m, d);
-    this.updateEffLength();
-    const out = Float64Array.from(this.effLength);
-    d.qpos.set(save);
-    mj.mj_fwdPosition(m, d);
-    return out;
   }
 
   /** Hood transmission to the PIP and DIP for the current MCP flexion. */
@@ -211,11 +205,32 @@ export class MuscleSystem {
       const row = this.momentRow(i);
       row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * F; this.armDofs.push(c); });
     }
+    // end-range passive moment of the finger joints: rises exponentially over the last few degrees
+    // (MuJoCo's soft joint limits scale with the tiny finger inertia and alone let strong muscles
+    // push a finger tens of degrees past its range)
+    const ER = SIM.pianist.fingerEndRange.v, qp = data.qpos;
+    for (const e of this.endRange) {
+      const x = qp[e.q];
+      const over = x - (e.hi - ER.margin), under = (e.lo + ER.margin) - x;
+      // exponential up to x = 3 (stiffness k/θ·e³ ≈ 10 N·m/rad), then linear: an explicitly applied
+      // spring must stay well below 4·I/dt² on the light distal segments
+      const er = (d: number) => { const x = d / ER.theta; return x <= 3 ? ER.k * (Math.exp(x) - 1) : ER.k * (Math.exp(3) - 1 + Math.exp(3) * (x - 3)); };
+      let t = 0;
+      if (over > 0) t = -er(over);
+      else if (under > 0) t = er(under);
+      if (t !== 0) { qfrc[e.dof] += t; this.armDofs.push(e.dof); }
+    }
     // juncturae tendinum: E = ½k(Δe − slack)², Δe = excursion difference; tension +F on the more
     // lengthened tendon, −F (relief) on the other
     const kJ = SIM.muscles.juncturaeStiffness.v, slack = SIM.muscles.juncturaeSlack.v;
     this.junc.forEach((j, q) => {
-      const de = (L[j.k] - j.len0k) - (L[j.four] - j.len04);
+      // finger-joint excursions (hood-scaled moment arms × angle from the relaxed cascade)
+      const exc = (i: number, js: { q: number; dof: number; rest: number }[]) => {
+        const row = this.momentRow(i); let e = 0;
+        for (const jj of js) { const c = row.cols.indexOf(jj.dof); if (c >= 0) e += row.vals[c] * (qp[jj.q] - jj.rest); }
+        return e;
+      };
+      const de = exc(j.k, j.jk) - exc(j.four, j.j4);
       const s = Math.abs(de) > slack ? de - Math.sign(de) * slack : 0;
       const F = kJ * s;
       this.juncturae[q] = F;

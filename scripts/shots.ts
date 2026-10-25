@@ -93,7 +93,7 @@ PHASES.phase3 = [
   muscleShot('01_hold_front', 'arm-front', null, 1.5),
   muscleShot('02_hold_side', 'arm-side', null, 1.5),
   muscleShot('03_hold_hand', 'hand', null, 1.5),
-  muscleShot('04_biceps40_side', 'arm-side', 'biceps 40 %', 0.8),
+  muscleShot('04_biceps20_side', 'arm-side', 'biceps 20 %', 0.8),
   muscleShot('05_edc4_hand', 'hand', 'lift finger 4 (EDC4)', 0.6),
   muscleShot('06_claw_hand', 'hand', 'claw (EDC + FDP)', 0.6),
   muscleShot('07_intrinsic_plus_hand', 'hand', 'intrinsic plus (lumbricals)', 0.6),

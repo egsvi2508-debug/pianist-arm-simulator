@@ -56,6 +56,11 @@ export class Renderer {
   /** render scale (fraction of the device pixel ratio), adapted at runtime to hold ~60 fps */
   renderScale = 1;
   dynamicResolution = true;
+  private frameNo = 0;
+  /** drop from medium to low automatically when even the lowest render scale is too slow */
+  autoQuality = true;
+  onAutoQuality: ((q: Quality) => void) | null = null;
+  private slowWindows = 0;
   private frameTimes: number[] = [];
   private lastFrame = performance.now();
   private composer: EffectComposer | null = null;
@@ -186,6 +191,10 @@ export class Renderer {
     if (med > 19) s = Math.max(lo, s * 0.9);
     else if (med < 15.5) s = Math.min(hi, s * 1.05);
     if (Math.abs(s - this.renderScale) > 0.01) { this.renderScale = s; this.applyPixelRatio(); }
+    // still slow at the lowest render scale → step down one quality level (once per level)
+    if (this.autoQuality && this.quality === 'medium' && s <= lo + 1e-6 && med > 24) {
+      if (++this.slowWindows >= 3) { this.slowWindows = 0; this.setQuality('low'); this.onAutoQuality?.('low'); }
+    } else this.slowWindows = 0;
   }
 
   private buildComposer() {
@@ -262,6 +271,11 @@ export class Renderer {
     } else {
       this.controls.update();
     }
+    // the shadow map is the most expensive pass on integrated GPUs: refresh it every frame on high,
+    // every 2nd frame on medium and every 3rd on low (moving shadows at 20–30 Hz look the same)
+    const every = this.quality === 'high' ? 1 : this.quality === 'medium' ? 2 : 3;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = this.frameNo++ % every === 0;
     if (this.composer) this.composer.render();
     else this.renderer.render(this.scene, this.camera);
     this.adaptResolution();

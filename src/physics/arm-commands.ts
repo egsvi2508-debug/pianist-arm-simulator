@@ -7,6 +7,8 @@ import { Arm } from './arm';
 import { fiveFingerPosture } from './postures';
 import { MuscleSystem, type HillSpecJson } from './muscles';
 import { HoldPosture } from './posture';
+import { Technique, type PresetName, PRESET_INFO } from './technique';
+import type { PianoEvent } from './piano-action';
 import type { SimCore } from './sim-core';
 
 export interface MeshGeomInfo {
@@ -26,6 +28,7 @@ export class ArmCommands extends WorkerCommands {
   arm: Arm;
   muscles: MuscleSystem | null = null;
   hold: HoldPosture | null = null;
+  technique: Technique | null = null;
   mode: ControlMode = 'servos';
   restPosture: Record<string, number> = {};
   /** posture target shared by the servos and the hold-posture tool */
@@ -37,6 +40,7 @@ export class ArmCommands extends WorkerCommands {
     if (hill) {
       this.muscles = new MuscleSystem(core, hill);
       this.hold = new HoldPosture(core, this.arm, this.muscles);
+      this.technique = new Technique(core, this.arm, this.muscles, this.hold, (t, fn) => this.at(t, fn));
     }
   }
 
@@ -78,6 +82,11 @@ export class ArmCommands extends WorkerCommands {
     if (this.hold?.active) this.hold.target = { ...this.target };
   }
 
+  recordEvents(ev: PianoEvent[]) {
+    super.recordEvents(ev);
+    this.technique?.noteStrikes(ev);
+  }
+
   readyExtra() {
     const { model: m, mj } = this.core;
     const meshes: MeshGeomInfo[] = [];
@@ -107,6 +116,7 @@ export class ArmCommands extends WorkerCommands {
       joints: this.arm.joints.map((j) => ({ name: j.name, lo: j.lo, hi: j.hi, group: j.group, label: j.label })),
       rest: this.restPosture,
       mode: this.mode,
+      presets: Object.entries(PRESET_INFO).map(([id, v]) => ({ id, ...v })),
     };
   }
 
@@ -138,7 +148,9 @@ export class ArmCommands extends WorkerCommands {
     if (!this.muscles) return base;
     const act = Float32Array.from(this.muscles.activations());
     const force = Float32Array.from(this.muscles.forces());
-    return { ...base, act, force, paths: this.musclePaths(), holdResidual: this.hold?.lastResidual ?? 0 };
+    const T = this.technique;
+    const tech = T ? { running: T.running, last: T.last ? { name: T.last.name, readouts: T.last.readouts, n: T.last.rows.length } : null, pad: T.padForces() } : null;
+    return { ...base, act, force, paths: this.musclePaths(), holdResidual: this.hold?.lastResidual ?? 0, tech };
   }
 
   /**
@@ -196,6 +208,40 @@ export class ArmCommands extends WorkerCommands {
       }
       case 'clearExcitations': ms?.clearManual(); this.updateRelease(); return true;
       case 'holdFreeze': if (this.hold) this.hold.frozen = args[0] as boolean; return true;
+      case 'benchParts': {
+        // per-part cost of a physics step (ms), measured in place (state advances normally)
+        const c = this.core, n = (args[0] as number) ?? 1000;
+        const T: Record<string, number> = { mj_step: 0, preStep: 0, piano: 0, total: 0 };
+        const t00 = performance.now();
+        for (let i = 0; i < n; i++) {
+          let t = performance.now();
+          for (const h of c.preStep) h(c);
+          T.preStep += performance.now() - t; t = performance.now();
+          c.piano.applyForces(c.data);
+          c.mj.mj_step(c.model, c.data);
+          T.mj_step += performance.now() - t; t = performance.now();
+          c.piano.update(c.data, c.data.time);
+          for (const h of c.postStep) h(c);
+          T.piano += performance.now() - t;
+        }
+        T.total = performance.now() - t00;
+        let ft = performance.now(); for (let i = 0; i < 20; i++) this.frameExtra(); T.frameExtraEach = (performance.now() - ft) / 20 * n;
+        for (const k of Object.keys(T)) T[k] /= n;
+        return T;
+      }
+      case 'preset': {
+        const T = this.technique;
+        if (!T) return false;
+        const name = args[0] as PresetName;
+        if (!(name in PRESET_INFO)) throw new Error(`unknown preset ${name}`);
+        T.start(name, (q) => { this.target = { ...q }; this.arm.teleport(q); this.arm.setTargets(q); this.setMode('muscles'); });
+        return true;
+      }
+      case 'presetData': {
+        const r = this.technique?.last;
+        return r ? { name: r.name, columns: r.columns, rows: r.rows, strikes: r.strikes, readouts: r.readouts } : null;
+      }
+      case 'presetCSV': return this.technique?.csv() ?? '';
       case 'muscleState': {
         if (!ms) return null;
         const f = ms.forces(), a = ms.activations();

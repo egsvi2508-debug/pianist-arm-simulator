@@ -15,7 +15,7 @@ const ASKENFELT = 'A. Askenfelt & E. Jansson, "From touch to string vibrations I
 
 export const SIM = {
   physics: {
-    timestep: q(0.002, 's', 'ESTIMATE: 1 ms resolves hammer–string contact (2–4 ms, Askenfelt & Jansson 1991) with ≥2 steps; MyoSuite uses 2 ms for the arm'),
+    timestep: q(0.001, 's', 'ESTIMATE: 1 ms resolves hammer–string contact (2–4 ms, Askenfelt & Jansson 1991) with ≥2 steps; MyoSuite uses 2 ms for the arm'),
     integrator: q('implicitfast', '-', 'MuJoCo docs: implicitfast recommended for models with stiff damping/actuators'),
     gravity: q(9.81, 'm/s^2', 'standard gravity'),
   },
@@ -143,6 +143,7 @@ export const SIM = {
     fdpCommonBelly: q(0.4, 'excitation fraction', 'ESTIMATE: FDP slips to fingers 3–5 share a muscle belly (Leijnse 1997): exciting one slip also excites the neighbouring slips by this fraction'),
     holdStiffness: q({ shoulder: 30, elbow: 15, wrist: 2, finger: 0.08, thumb: 0.1 } as Record<string, number>, 'N·m/rad', 'Posture-holding (feedback) joint impedance of the hold tool. Shoulder/elbow/wrist of the order of measured voluntary joint stiffness (wrist ≈ 1–5, elbow ≈ 10–20, shoulder ≈ 20–40 N·m/rad). Fingers lower than the measured 0.2–0.6 N·m/rad (Hajian & Howe 1997) because a feedback loop through 10–40 ms muscle activation on a finger joint (damping ≈ 0.004 N·m·s/rad) is only stable below ≈ 0.2 N·m/rad; real fingers get the rest of their stiffness from co-contraction, which the muscle model provides by itself'),
     holdIntegralRate: q(2, '1/s', 'ESTIMATE: integral rate of the hold tool (removes steady-state posture error within ≈ 0.5–1 s, like slow postural adaptation)'),
+    holdControlPeriod: q(0.005, 's', 'Hold tool update period (100 Hz; muscle activation itself takes 10–40 ms)'),
     holdDampingRatio: q(0.7, '-', 'ESTIMATE: damping of the posture-holding impedance relative to critical'),
     passiveForceScale: q(0.3, '× MyoArm fpmax', 'CALIBRATED: MyoArm\'s passive force–length curves hold a relaxed arm ≈ 20° forward with the elbow 42° flexed (deltoid 315 N passive). Scaled so a fully relaxed seated arm hangs with ≈ 15° elbow flexion and < 5° shoulder elevation, as observed in relaxed subjects; relative passive properties between muscles are kept'),
   },
@@ -191,10 +192,13 @@ export const SIM = {
       { muscle: 'FDP', joint: 'pip', radius: 0.016, factors: { 2: 0.75, 3: 0.35, 4: 0.55, 5: 0.84 } },
       { muscle: 'LU_RB', joint: 'mcp', radius: 0.016, factors: { 2: 2.5, 3: 1.85, 4: 2.9, 5: 1 } },
     ] as { muscle: string; joint: 'pip' | 'mcp'; radius: number; factors: Record<number, number> }[], '× offset from bone axis', 'CALIBRATED toward An et al. 1983 (index finger, scaled by digit size): FDP PIP flexion ≈ 7.5 mm (MyoHand 7.6–12.7) and lumbrical MCP flexion ≈ 9 mm (MyoHand 2.9–5.1); via-points within `radius` of the joint are moved relative to the bone axis'),
+    fingerEndRange: q({ k: 0.03, theta: 0.06, margin: 0.09 } as Record<string, number>, '{N·m, rad, rad}', 'End-range passive moment of finger/thumb joints, k·(exp(d/θ) − 1) for d = penetration beyond (limit − margin): the steep exponential rise of passive joint moment near the end of range (Esteki & Mansour 1996; Kamper et al. 2002). ESTIMATE: 0.03 N·m at ≈ 5° beyond the margin start, ≈ 0.6 N·m at the nominal limit + 6°'),
     fingerJointStiffness: q({ mcp: 0.03, pip: 0.02, dip: 0.01 } as Record<string, number>, 'N·m/rad', 'ESTIMATE: mid-range passive stiffness of the finger joint capsules and ligaments (non-muscular part of the passive moment; total passive MCP moment ≈ 0.05–0.1 N·m at ±40° from rest, Esteki & Mansour 1996; Kamper et al. 2002)'),
     fingerJointRest: q({ mcp: 0.5, pip: 0.6, dip: 0.25, thumbMp: -0.25, thumbIp: -0.2 } as Record<string, number>, 'rad', 'Relaxed-hand cascade (MCP ≈ 30°, PIP ≈ 35°, DIP ≈ 15°, thumb MP ≈ 15°, IP ≈ 10° flexion with the wrist neutral; resting hand posture, e.g. Kapandji). spring reference of the passive joint elasticity. NB MyoHand thumb MP/IP joints are positive in EXTENSION'),
-    cmcStiffness: q(0.6, 'N·m/rad', 'ESTIMATE: ligamentous stiffness of the 4th/5th CMC joints (≈ 10–15° of motion under muscle loads of a few N·m⁻¹; the joints are held by their ligaments, not by muscle control)'),
+    cmcStiffness: q(2.0, 'N·m/rad', 'ESTIMATE: ligamentous stiffness of the 4th/5th CMC joints (≈ 10–15° of motion under muscle loads of a few N·m⁻¹; the joints are held by their ligaments, not by muscle control)'),
     thumbCmcAxisOffset: q(0.006, 'm', 'Hollister et al. 1992: the thumb CMC flexion–extension and abduction–adduction axes are non-intersecting, ≈ 5–10 mm apart (F–E axis in the trapezium, proximal to the AB–AD axis)'),
+    jointLimitSoftness: q({ timeconst: 0.004, dampratio: 1, d0: 0.95, dmax: 0.99, width: 0.002 } as Record<string, number>, '{s, -, -, -, rad}', 'Joint end stops (MuJoCo solreflimit/solimplimit) for every arm joint: 4 ms time constant (≥ 2 time steps; MuJoCo default 20 ms is ≈ 25× softer), impedance 0.95–0.99 within 2 mrad — bony/ligamentous end stops are far stiffer than the soft-tissue passive moment that precedes them'),
+    fingertipPad: q({ stiffness: 2500, damping: 4, d0: 0.6, dmax: 0.95, width: 0.004, friction: 0.7 } as Record<string, number>, '{N/m, N·s/m, -, -, m, -}', 'Fingertip pulp pad on the key (contact of the distal-phalanx collision geoms): pulp compresses ≈ 1–1.5 mm at 1 N and stiffens to ≈ 2.5–3 mm at 5 N (Serina, Mote & Rempel 1997; Pawluk & Howe 1999); the MuJoCo impedance ramps from d0 to dmax over `width` of penetration to give the stiffening. Damping from pulp relaxation studies (≈ 2–10 N·s/m). Friction of skin on key tops ≈ 0.5–0.9 (moist skin higher)'),
     trunkArmContact: q([0.02, 1.5] as [number, number], '[timeconst s, dampratio]', 'ESTIMATE: arm resting against the trunk is soft tissue on soft tissue — a soft, over-damped contact (MuJoCo default chatters)'),
     thumbMetacarpalScale: q(1.3, '×', 'Buchholz et al. 1992: thumb metacarpal ≈ 0.251 × hand length; MyoArm\'s is ≈ 0.19 × hand length, so it is lengthened (mesh, muscle attachments and distal joint scaled along the bone)'),
     thumbProximalScale: q(1.17, '×', 'Buchholz et al. 1992: thumb proximal phalanx ≈ 0.196 × hand length (MyoArm ≈ 0.167)'),

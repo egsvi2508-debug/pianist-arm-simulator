@@ -1,6 +1,4 @@
-wrote public/model/piano_only.xml
-wrote public/model/arm_scene.xml (+54 meshes)
-  shoulder sliders held short of the nominal range by passive tissue/thorax: elv_angle_r.hi 14.28°, shoulder_elv_r.lo 3.491°
+  sliders held short of the nominal range by passive tissue/thorax (shoulder) or ligaments (CMC4/5): elv_angle_r.hi 14.26°, shoulder_elv_r.lo 3.491°, cmc4_flexion_r.hi 8.366°, cmc5_flexion_r.hi 14.33°
 
 === Phase 2 — Skeleton ===
  PASS  upper arm length (shoulder→elbow centre)                               290.7 mm                expected [282, 299.4] mm
@@ -18,20 +16,17 @@ wrote public/model/arm_scene.xml (+54 meshes)
  PASS  hand mass                                                              0.4575 kg               expected [0.4438, 0.4712] kg
  PASS  total arm mass vs de Leva (4.94 % of body mass)                        1 ×                     expected [0.97, 1.03] ×
  PASS  shoulder at the configured seat position                               0.17, -0.3595, 1.085    expected 0.17, -0.36, 1.085
- PASS  five-finger posture: fingertips over D,E,F,G (max lateral error)       1.693 mm                expected [0, 6] mm
- PASS  five-finger posture: forearm pronation (pianists ≈ 60–80°)             73.13 °                 expected [55, 85] °
+ PASS  five-finger posture: fingertips over D,E,F,G (max lateral error)       1.579 mm                expected [0, 6] mm
+ PASS  five-finger posture: forearm pronation (pianists ≈ 60–80°)             72.75 °                 expected [55, 85] °
  PASS  shoulder girdle: shrug raises, protraction advances the shoulder       shrug Δz 25.4 mm, protraction Δy 26.64 mm  expected Δz > 15 mm, Δy > 15 mm
- PASS  five-finger posture: elbow height above the keys                       103.4 mm                expected [30, 160] mm
- PASS  every slider stops at its joint limit (±2°, no jitter, 27 joints × 2)  worst overshoot 0.5205°, worst jitter 0.09654°  expected all within 2°, jitter < 0.15°
+ PASS  five-finger posture: elbow height above the keys                       102.9 mm                expected [30, 160] mm
+ PASS  every slider stops at its joint limit (±2°, no jitter, 27 joints × 2)  worst overshoot 0.002935°, worst jitter 0.1015°  expected all within 2°, jitter < 0.15°
  PASS  limp arm falls and settles: no NaN                                     true                    expected finite
- PASS  limp arm after 6 s: max wrist/fingertip speed                          1.177 cm/s              expected [0, 3] cm/s
- PASS  limp arm: max joint-limit violation                                    1.241 °                 expected [-1000, 2] °
- PASS  limp arm comes down beside the body                                    wrist z 0.566 m, shoulder elevation 7.329°, elbow 21.96°  expected elevation < 10°, elbow 5–25° (relaxed seated arm)
- PASS  hand roll between full pronation and full supination                   170.1 °                 expected [140, 180] °
+ PASS  limp arm after 6 s: max wrist/fingertip speed                          0.5541 cm/s             expected [0, 3] cm/s
+ PASS  limp arm: max joint-limit violation                                    0.004698 °              expected [-1000, 2] °
+ PASS  limp arm comes down beside the body                                    wrist z 0.5674 m, shoulder elevation 7.365°, elbow 22.85°  expected elevation < 10°, elbow 5–25° (relaxed seated arm)
+ PASS  hand roll between full pronation and full supination                   172.4 °                 expected [140, 180] °
  PASS  distal radius swings around the ulna (pronation vs supination)         28.86 mm apart          expected > 15 mm
- PASS  thumb opposition: thumb tip to little fingertip                        2.729e-5 mm             expected [0, 15] mm
+ PASS  thumb opposition: thumb tip to little fingertip                        2.976e-5 mm             expected [0, 15] mm
  PASS  thumb CMC saddle: angle between its two axes                           80.85 °                 expected [45, 89] °
 --- 28/28 passed
-(phase2: 50.9 s)
-
-ALL SUITES PASSED

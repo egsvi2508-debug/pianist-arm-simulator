@@ -16,6 +16,7 @@ import type { MeshGeomInfo, MuscleMeta } from './physics/arm-commands';
 import { buildPosePanel } from './ui/pose-panel';
 import { buildMusclePanel } from './ui/muscle-panel';
 import { MuscleView } from './render/muscle-view';
+import { buildTechniquePanel } from './ui/technique-panel';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -68,9 +69,13 @@ let totalFrames = 0;
 let fpsT0 = performance.now(), fps = 0;
 
 let muscleView: MuscleView | null = null;
+let pendingMuscles: { num: Uint8Array; pts: Float32Array; act: Float32Array } | null = null;
+const perf = { applyMs: 0, renderMs: 0, n: 0, frames: 0 };
 function applyFrame(f: FrameMsg) {
+  const tA = performance.now();
+  perf.frames++;
   const mx = f.extra as { paths?: { num: Uint8Array; pts: Float32Array }; act?: Float32Array } | undefined;
-  if (muscleView && mx?.paths && mx.act) muscleView.update(mx.paths.num, mx.paths.pts, mx.act);
+  if (mx?.paths && mx.act) pendingMuscles = { num: mx.paths.num, pts: mx.paths.pts, act: mx.act }; // drawn once per rendered frame
   for (const [id, o] of posed) {
     o.position.set(f.xpos[3 * id], f.xpos[3 * id + 1], f.xpos[3 * id + 2]);
     o.quaternion.set(f.xquat[4 * id + 1], f.xquat[4 * id + 2], f.xquat[4 * id + 3], f.xquat[4 * id]);
@@ -82,6 +87,7 @@ function applyFrame(f: FrameMsg) {
     else if (e.type === 'damp') audio.noteOff(e.midi);
   }
   if (eventLog.length > 4000) eventLog.splice(0, 1000);
+  perf.applyMs += performance.now() - tA;
 }
 
 // ------------------------------------------------------------------ UI
@@ -109,7 +115,8 @@ const sView = left.section('Camera');
 const camBtns = sView.buttons(Object.keys(CAMERA_PRESETS).map((k) => ({ label: k, id: k, onClick: () => R.applyPreset(k) })), true);
 camBtns.select('pianist');
 const sQ = left.section('Quality');
-const qBtns = sQ.buttons((['low', 'medium', 'high'] as Quality[]).map((q) => ({ label: q, id: q, onClick: () => R.setQuality(q) })), true);
+const qBtns = sQ.buttons((['low', 'medium', 'high'] as Quality[]).map((q) => ({ label: q, id: q, onClick: () => { R.autoQuality = false; R.setQuality(q); } })), true);
+R.onAutoQuality = (q) => qBtns.select(q);
 const sSound = left.section('Sound');
 const soundBtns = sSound.buttons([{ label: '🔊 Enable sound', onClick: () => enableSound() }]);
 const soundNote = sSound.note('Salamander Grand Piano V3 samples (A. Holm, CC-BY 3.0). Sound starts only when a simulated hammer hits its string.');
@@ -189,7 +196,7 @@ window.addEventListener('keydown', (e) => {
 // ------------------------------------------------------------------ boot
 client.onFrame = applyFrame;
 client.ready.then(async (info) => {
-  const extra = info.extra as { meshes?: MeshGeomInfo[]; muscles?: MuscleMeta[]; joints?: { name: string; lo: number; hi: number; group: string; label: string }[]; rest?: Record<string, number> };
+  const extra = info.extra as { presets?: { id: string; label: string; text: string }[]; meshes?: MeshGeomInfo[]; muscles?: MuscleMeta[]; joints?: { name: string; lo: number; hi: number; group: string; label: string }[]; rest?: Record<string, number> };
   if (extra?.meshes) {
     const armV = buildArmVisual(extra.meshes, info.bodies);
     R.mjRoot.add(armV.group);
@@ -208,6 +215,10 @@ client.ready.then(async (info) => {
       R.mjRoot.add(muscleView.group);
       buildMusclePanel(client, extra.muscles, muscleView);
     }
+    if (extra.presets?.length) {
+      const tp = buildTechniquePanel(client, extra.presets);
+      tp.root.classList.add('collapsed');
+    }
   }
   info.keys.forEach((k) => {
     const ko = piano.keys.get(k.midi); if (ko && k.key >= 0) posed.set(k.key, ko);
@@ -218,6 +229,7 @@ client.ready.then(async (info) => {
   await R.envLoaded;
   const q = (params.get('quality') as Quality) ?? (navigator.hardwareConcurrency >= 8 ? 'medium' : 'low');
   R.setQuality(q); qBtns.select(q);
+  if (params.get('quality')) R.autoQuality = false;
   const view = params.get('view') ?? 'pianist';
   R.applyPreset(view, 0); camBtns.select(view);
   if (params.get('paused') === '1') setPaused(true);
@@ -228,7 +240,10 @@ client.ready.then(async (info) => {
 
 function loop() {
   requestAnimationFrame(loop);
+  const tR = performance.now();
+  if (muscleView && pendingMuscles) { muscleView.update(pendingMuscles.num, pendingMuscles.pts, pendingMuscles.act); pendingMuscles = null; }
   R.render();
+  perf.renderMs += performance.now() - tR; perf.n++;
   frameCount++;
   totalFrames++;
   const now = performance.now();
@@ -251,9 +266,11 @@ const api = {
   events: () => client.cmd('events'),
   reset: () => client.send({ type: 'reset' }),
   frames: () => totalFrames,
+  /** main-thread cost per rendered frame / per physics frame message (ms), since the last call */
+  perf: () => { const r = { renderCpuMs: perf.renderMs / Math.max(1, perf.n), applyFrameMs: perf.applyMs / Math.max(1, perf.frames), frameMsgs: perf.frames, renders: perf.n }; perf.applyMs = perf.renderMs = 0; perf.n = perf.frames = 0; return r; },
   stats: () => client.latest?.stats,
   cmd: (name: string, ...args: unknown[]) => client.cmd(name, ...args),
   scene: sceneName,
-  three: { R, piano },
+  three: { R, piano, get muscles() { return muscleView; } },
 };
 (window as unknown as { sim: typeof api }).sim = api;

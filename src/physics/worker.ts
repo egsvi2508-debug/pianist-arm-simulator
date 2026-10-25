@@ -99,7 +99,7 @@ function tick() {
     // smooth slow motion instead of stuttering). The timestep itself never changes.
     simDebt = Math.min(simDebt + wall * speed, 0.1);
     const dt = core.dt;
-    const budget = 11; // ms of physics per tick
+    const budget = 14; // ms of physics per tick
     const t0 = performance.now();
     let ran = 0;
     while (simDebt >= dt && performance.now() - t0 < budget) {
@@ -111,8 +111,12 @@ function tick() {
     if (simDebt > 0.05) simDebt = 0.05; // don't accumulate an ever-growing backlog
   }
   if (now - lastPost > 15 || pendingEvents.length) { sendFrame(); lastPost = now; }
-  setTimeout(tick, 1);
+  // yield to incoming messages, then continue at once (setTimeout is clamped to ≥ 4 ms in browsers)
+  if (paused || simDebt < (core?.dt ?? 0.001)) setTimeout(tick, 2); else yieldPort.postMessage(0);
 }
+const yieldChannel = new MessageChannel();
+const yieldPort = yieldChannel.port2;
+yieldChannel.port1.onmessage = () => tick();
 
 ctx.onmessage = async (e: MessageEvent<ToWorker>) => {
   const m = e.data;
