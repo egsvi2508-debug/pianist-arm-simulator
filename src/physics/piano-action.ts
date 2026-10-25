@@ -26,6 +26,9 @@ export interface DampEvent { type: 'damp'; midi: number; t: number }
 export interface LetoffEvent { type: 'letoff'; midi: number; t: number; hammerGap: number; keyDip: number; hammerVel: number; keyVel: number }
 export type PianoEvent = StrikeEvent | DampEvent | LetoffEvent;
 
+/** steps a key action must rest before it may be put to sleep */
+const PARK_STEPS = 50;
+
 export interface KeyRuntime {
   act: KeyAction;
   midi: number;
@@ -33,6 +36,9 @@ export interface KeyRuntime {
   qHam: number; dHam: number;
   qDamp: number; // -1 if undamped
   tJack: number; tBack: number; // tendon ids
+  jKey: number; jHam: number; // joint ids
+  /** island sleeping: steps at rest so far, and whether the static forces are parked in joint springs */
+  still: number; parked: boolean;
   escaped: boolean;
   backcheck: boolean;
   armed: boolean;
@@ -51,7 +57,10 @@ export class PianoAction {
   A = actionGeometry();
   dt = SIM.physics.timestep.v;
 
+  /** island sleeping enabled in the model (idle keys sleep) */
+  private sleeping: boolean;
   constructor(private mj: MJ, private model: MJ) {
+    this.sleeping = (model.opt.enableflags & mj.mjtEnableBit.mjENBL_SLEEP.value) !== 0;
     const id = (type: number, name: string) => mj.mj_name2id(model, type, name);
     const J = mj.mjtObj.mjOBJ_JOINT.value, T = mj.mjtObj.mjOBJ_TENDON.value;
     for (const act of keyActions()) {
@@ -66,6 +75,7 @@ export class PianoAction {
         qHam: model.jnt_qposadr[jh], dHam: model.jnt_dofadr[jh],
         qDamp: jd >= 0 ? model.jnt_qposadr[jd] : -1,
         tJack: id(T, `jack_${m}`), tBack: id(T, `backcheck_${m}`),
+        jKey: jk, jHam: jh, still: 0, parked: false,
         escaped: false, backcheck: false, armed: true, sounding: false, damperLifted: false,
         prevHamVel: 0, prevKeyVel: 0, appliedForce: 0,
       };
@@ -81,8 +91,22 @@ export class PianoAction {
     const kS = R.repetitionSpringStiffness.v, cS = R.repetitionSpringDamping.v;
     const qvel = data.qvel;
     const c = SIM.piano.testFingerDamping.v;
+    const tol = SIM.physics.sleepTolerance.v;
     for (const k of this.keys) {
       const a = k.act;
+      // Island sleeping: MuJoCo freezes a resting key + hammer exactly where they are, but any
+      // nonzero applied force keeps them awake. Once an action has rested for PARK_STEPS steps its
+      // (then constant) spring forces are handed to stiff-free joint springs that give the very same
+      // torque at the frozen pose, so it may sleep; contact with a finger wakes it, and the moment it
+      // moves again the forces are computed here as usual.
+      if (this.sleeping) {
+        const slow = Math.abs(qvel[k.dKey]) < tol && Math.abs(qvel[k.dHam]) < tol && k.appliedForce === 0;
+        if (k.parked) {
+          if (slow) { qfrc[k.dKey] = 0; qfrc[k.dHam] = 0; continue; }
+          this.unpark(k);
+        }
+        k.still = slow ? k.still + 1 : 0;
+      }
       let tauKey = 0, tauHam = 0;
       if (k.appliedForce !== 0) {
         const L = a.key.playingLever;
@@ -115,7 +139,23 @@ export class PianoAction {
       }
       qfrc[k.dKey] = tauKey;
       qfrc[k.dHam] = tauHam;
+      if (this.sleeping && k.still >= PARK_STEPS) { this.park(k, qpos, tauKey, tauHam); qfrc[k.dKey] = 0; qfrc[k.dHam] = 0; }
     }
+  }
+
+  /** spring stiffness used to carry a parked constant torque (N·m/rad: ~1e-7 of the action's own) */
+  private static readonly PARK_K = 1e-6;
+  private park(k: KeyRuntime, qpos: Float64Array, tauKey: number, tauHam: number) {
+    const m = this.model, K = PianoAction.PARK_K, st = m.jnt_stiffness, qs = m.qpos_spring;
+    // passive spring torque −K·(q − q_ref) equals τ at the current pose
+    st[k.jKey] = K; qs[k.qKey] = qpos[k.qKey] + tauKey / K;
+    st[k.jHam] = K; qs[k.qHam] = qpos[k.qHam] + tauHam / K;
+    k.parked = true;
+  }
+  private unpark(k: KeyRuntime) {
+    const st = this.model.jnt_stiffness;
+    st[k.jKey] = 0; st[k.jHam] = 0;
+    k.parked = false; k.still = 0;
   }
 
   /** Runs the escapement/backcheck/strike logic (call after mj_step). */
@@ -197,6 +237,8 @@ export class PianoAction {
     for (const k of this.keys) {
       k.escaped = false; k.backcheck = false; k.armed = true; k.sounding = false; k.damperLifted = false;
       k.prevHamVel = 0; k.prevKeyVel = 0; k.appliedForce = 0;
+      if (k.parked) this.unpark(k);
+      k.still = 0;
       range[2 * k.tJack] = 0;
       range[2 * k.tBack] = DISABLED_LOWER;
       this.model.dof_frictionloss[k.dHam] = 0;

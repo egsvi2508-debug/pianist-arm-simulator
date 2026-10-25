@@ -71,6 +71,7 @@ let fpsT0 = performance.now(), fps = 0;
 let muscleView: MuscleView | null = null;
 let pendingMuscles: { num: Uint8Array; pts: Float32Array; act: Float32Array } | null = null;
 const perf = { applyMs: 0, renderMs: 0, n: 0, frames: 0 };
+let lastFrameT = -1;
 function applyFrame(f: FrameMsg) {
   const tA = performance.now();
   perf.frames++;
@@ -81,6 +82,7 @@ function applyFrame(f: FrameMsg) {
     o.quaternion.set(f.xquat[4 * id + 1], f.xquat[4 * id + 2], f.xquat[4 * id + 3], f.xquat[4 * id]);
   }
   piano.updateInstances();
+  if (f.t !== lastFrameT) { lastFrameT = f.t; R.invalidate(); }
   for (const e of f.events) {
     eventLog.push(e);
     if (e.type === 'strike') { audio.noteOn(e.midi, e.hammerVel); lastStrike = e; }
@@ -154,7 +156,7 @@ function updateReadouts() {
     ['speed', f.stats.paused ? 'paused' : `${f.stats.speed}×`],
     ['physics step', `${f.stats.stepMs.toFixed(3)} ms (dt ${(client.info?.dt ?? 0) * 1000} ms)`],
     ['keeping up', `${Math.round(Math.min(1, f.stats.realtime) * 100)} %`],
-    ['render', `${fps.toFixed(0)} fps · ${R.quality}`],
+    ['render', `${fps.toFixed(0)} fps · ${R.quality}${physicsPriority ? ' · physics priority' : ''}`],
   ]);
   if (lastStrike) strikeKV.set([
     ['key', noteName(lastStrike.midi)],
@@ -238,17 +240,30 @@ client.ready.then(async (info) => {
   (window as unknown as { __ready: boolean }).__ready = true;
 });
 
+const renderOff = params.get('render') === '0';
+// Rendering is on demand (new physics state, camera motion, UI input). While the physics cannot keep
+// up with real time, frames are capped at 30 fps unless the user is interacting: on a laptop the
+// renderer and the physics worker share one power budget, and the physics is what matters.
+const fpsCap = params.get('fps');
+let lastInput = 0;
+for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'click', 'input'] as const) {
+  window.addEventListener(ev, (e) => { if (ev !== 'pointermove' || (e as PointerEvent).buttons) lastInput = performance.now(); R.invalidate(); }, { passive: true, capture: true });
+}
+let physicsPriority = false;
 function loop() {
   requestAnimationFrame(loop);
+  if (renderOff) return; // ?render=0: diagnostic, physics only
+  const st = client.latest?.stats;
+  const now0 = performance.now();
+  physicsPriority = fpsCap !== '60' && (fpsCap === '30' || (!!st && !st.paused && st.realtime < 0.9 && now0 - lastInput > 400));
   const tR = performance.now();
-  if (muscleView && pendingMuscles) { muscleView.update(pendingMuscles.num, pendingMuscles.pts, pendingMuscles.act); pendingMuscles = null; }
-  R.render();
+  if (muscleView && pendingMuscles) { muscleView.update(pendingMuscles.num, pendingMuscles.pts, pendingMuscles.act); pendingMuscles = null; R.invalidate(); }
+  if (!R.frame(physicsPriority ? 33.3 : 0)) return;
   perf.renderMs += performance.now() - tR; perf.n++;
   frameCount++;
   totalFrames++;
-  const now = performance.now();
-  if (now - fpsT0 > 500) { fps = (frameCount * 1000) / (now - fpsT0); frameCount = 0; fpsT0 = now; updateReadouts(); }
 }
+setInterval(() => { const now = performance.now(); fps = (frameCount * 1000) / (now - fpsT0); frameCount = 0; fpsT0 = now; updateReadouts(); }, 500);
 loop();
 
 // ------------------------------------------------------------------ test API (used by scripts/shots.ts)

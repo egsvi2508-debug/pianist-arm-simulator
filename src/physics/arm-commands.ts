@@ -117,6 +117,8 @@ export class ArmCommands extends WorkerCommands {
       rest: this.restPosture,
       mode: this.mode,
       presets: Object.entries(PRESET_INFO).map(([id, v]) => ({ id, ...v })),
+      // fingertip sites (body id + position in the body frame) for the skin mesh
+      sites: ['THtip_r', 'IFtip_r', 'MFtip_r', 'RFtip_r', 'LFtip_r'].map((n) => { const id = this.core.id('site', n); return { name: n, body: m.site_bodyid[id], pos: Array.from(m.site_pos.slice(3 * id, 3 * id + 3)) as number[] }; }),
     };
   }
 

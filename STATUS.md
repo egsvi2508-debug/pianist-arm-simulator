@@ -6,9 +6,12 @@
 | 1 Piano | done (mechanics pass; visuals carried into Phase 5) | Piano technician — mechanics: 7 → 7 → 7.5 → **8.0**; visual: 6.5 → 6 → 5.5 → 6.5. Art director — 4.5 → 5.5 → 5.5 → **6.0** |
 | 2 Skeleton | done | Anatomist/biomechanist: 7 → 7.5 → **8.0** |
 | 3 Muscles | review round 2 | Anatomist: 6.5 → … |
-| 4 Playing | not started | |
-| 5 Visuals | not started | |
-| 6 Polish | not started | |
+| 4 Playing | done, review pending | |
+| 5 Visuals | **deferred** (at the user's request: purely visual; skipped to go straight to Phase 6) | |
+| 6 Polish | in progress (real-time performance first) | |
+
+## Phase 5 — Visuals: DEFERRED
+Skipped at the user's request (purely visual), to go straight to Phase 6 after Phase 4. Not done: skinned arm/hand mesh with skin and nails, shirt torso, skin/anatomy toggle, the piano interior materials and the other Phase 1 visual carry-overs. Unfinished groundwork for a procedural skin (signed-distance surface from the simulated skeleton, marching cubes, linear-blend skinning) is kept in `deferred/phase5-skin.ts`; it is not built or type-checked.
 
 ## Phase 0
 Official MuJoCo WASM (`@mujoco/mujoco` 3.17.0) works in browser and Node; headless Chrome renders WebGL on the laptop's own Intel UHD 620 (`--use-angle=gl`), so screenshots and frame-rate numbers are real-hardware numbers. MyoArm vendored (Apache-2.0). Asset licenses checked (PLAN.md §1).
@@ -92,3 +95,24 @@ Official MuJoCo WASM (`@mujoco/mujoco` 3.17.0) works in browser and Node; headle
 - **Physics (Node):** about 1.3–1.4 ms per simulated ms, including all 63 muscles and the 200 Hz optimiser.
 - **Physics (Chrome, rendering at the same time):** 3–5 ms per simulated ms, because CPU and GPU share one power budget. On this machine the simulation runs in slow motion (about 20–30 % of real time). It stays smooth: frames are time-budgeted, and the muscles are shaped on the GPU.
 - **To reach real time:** a 2 ms timestep (the arm alone is fine, but 7/57 piano checks then fail) or a faster machine. See Phase 6.
+
+## Phase 4 — Playing
+**Works (`tests/phase4-playing.test.ts`, `shots/phase4/test-output.txt`, 18/18):**
+- **Soft fingertip pads**: the distal-phalanx capsule and fingertip ellipsoid have calibrated pulp contact. Compression is 1.8 mm at about 2.5 N, 2.5 mm at 5 N and 2.9 mm at 10 N, stiffening with load (Serina et al. 1997). Damping is near-critical (a landing hand doesn't bounce) and skin-on-key friction is 0.9.
+- **Arm weight into the key**: in the arm-weight drop the elbow flexors let go and the forearm and hand fall through a firm finger 3. E4 sounds at 4.76 m/s hammer speed (fortissimo). The transient key-bed peak is about 93 N; afterwards about 12.6 N rests on the key (35 % of the whole arm's weight).
+- **Four presets**, each a fixed excitation timeline (never autonomous playing). Each sounds exactly its intended keys, by physics alone:
+  - finger-only strike: E4;
+  - arm-weight drop: E4;
+  - forearm rotation: C4 twice, soft then louder (1.47 → 2.06 m/s);
+  - five fingers C–D–E–F–G: each note once, about 1.3 s apart.
+- **Keystrokes** are muscle bursts at the knuckle (thumb: at the CMC, by FPL + EPB), from a preparatory shape found by a kinematic planner (`Technique.planStroke`).
+  - The planner uses the measured gravity sag of the hand and the real black-key outlines, and keeps the fingertip pad centred down to the key bed.
+  - The finger is then held on the bottomed key with light tone and returned slowly.
+- **Live chart** (fingertip force per finger and key dip) and **CSV export** of the full 2 ms recording: 56 columns covering key dips and speeds, contact forces per finger, joint angles, fingertip positions relative to their keys, and muscle activations.
+- **Technique readouts**: notes and hammer speeds with dynamic markings, peak fingertip force and its share of arm weight, wrist movement, and muscle effort.
+
+**Simplifications (stated plainly):**
+- **Servos hold the rest of the arm**: during the presets the joints not involved in the demonstrated movement are held by joint servos, standing in for postural tone and 3× stiffer than in pose mode. The muscular hold tool (Phase 3) keeps fingertips only to within about 1–2 cm. The demonstrated movement itself is muscle- or gravity-driven.
+- **Hand placements are tuned by simulation**: each finger's placement in the five-finger exercise, plus a lateral landing correction for the index, were chosen by simulating the preset. The model's knuckle strokes sweep sideways about 0.4 mm per degree, because at 70–75° of pronation the knuckle axes are tilted to the keyboard.
+- **No rotation onto the little finger**: forearm rotation can't strike with the little finger. The rotation axis runs near the little-finger side, and that needs the arm as well, which isn't shown.
+- **Played slowly**: the five-finger exercise is staccato, one note per 1.3 s, each from a settled hand.

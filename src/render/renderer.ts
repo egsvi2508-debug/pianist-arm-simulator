@@ -179,8 +179,13 @@ export class Renderer {
   /** Adapts the render scale to keep the frame time near 16.7 ms (low/medium only). */
   private adaptResolution() {
     const now = performance.now();
-    this.frameTimes.push(now - this.lastFrame);
+    // only intervals between back-to-back drawn frames measure the frame cost (on-demand rendering)
+    const consecutive = this.renderedLastRaf;
+    this.renderedLastRaf = true;
+    const dtF = now - this.lastFrame;
     this.lastFrame = now;
+    if (!consecutive || dtF > 100) return;
+    this.frameTimes.push(dtF);
     if (this.frameTimes.length < 30) return;
     const sorted = [...this.frameTimes].sort((a, b) => a - b);
     const med = sorted[15];
@@ -222,6 +227,7 @@ export class Renderer {
   }
 
   resize() {
+    this.dirty = true;
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -253,12 +259,33 @@ export class Renderer {
   }
 
   private setCamera(p: CameraPreset) {
+    this.dirty = true;
     this.camera.position.copy(mjToThree(p.pos));
     this.controls.target.copy(mjToThree(p.target));
     this.camera.fov = p.fov;
     this.camera.updateProjectionMatrix();
     this.controls.update();
   }
+
+  /** something in the scene changed: draw on the next animation frame */
+  invalidate() { this.dirty = true; }
+  private dirty = true;
+  private renderedLastRaf = false;
+  /**
+   * Called every animation frame: advances camera animation/damping and draws only if something
+   * changed (new physics state, camera, UI). Returns whether a frame was drawn.
+   */
+  frame(minIntervalMs = 0): boolean {
+    const moved = this.camAnim !== null || this.controls.update();
+    if (moved) this.dirty = true;
+    const now = performance.now();
+    if (!this.dirty || now - this.lastRender < minIntervalMs - 1) { this.renderedLastRaf = false; return false; }
+    this.dirty = false;
+    this.lastRender = now;
+    this.render();
+    return true;
+  }
+  private lastRender = 0;
 
   render() {
     if (this.camAnim) {
@@ -268,8 +295,6 @@ export class Renderer {
       const lerp3 = (x: number[], y: number[]) => x.map((v, i) => v + (y[i] - v) * u) as [number, number, number];
       this.setCamera({ pos: lerp3(a.from.pos, a.to.pos), target: lerp3(a.from.target, a.to.target), fov: a.from.fov + (a.to.fov - a.from.fov) * u });
       if (u >= 1) this.camAnim = null;
-    } else {
-      this.controls.update();
     }
     // the shadow map is the most expensive pass on integrated GPUs: refresh it every frame on high,
     // every 2nd frame on medium and every 3rd on low (moving shadows at 20–30 Hz look the same)

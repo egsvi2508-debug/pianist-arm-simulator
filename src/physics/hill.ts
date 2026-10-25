@@ -90,10 +90,34 @@ export class HillMuscle {
       const l = lm / p.L0;
       return a * fL(l) * fV(v) + fPE(l) + beta * v - ftn / ca;
     };
-    let lo = -1.5, hi = 1.5;
-    for (let i = 0; i < 30; i++) {
-      const v = 0.5 * (lo + hi);
-      if (g(v) < 0) lo = v; else hi = v;
+    // root of the monotonic g on [−1.5, 1.5]: bracket around last step's ṽ, then Illinois regula
+    // falsi (same root as bisection to 1e-9, in ~5 evaluations instead of 30)
+    let lo = -1.5, hi = 1.5, glo = NaN, ghi = NaN;
+    const v0 = Math.min(1.5, Math.max(-1.5, this.vM / vScale));
+    const g0 = g(v0);
+    if (g0 === 0) { lo = hi = v0; glo = ghi = 0; }
+    else {
+      const dir = g0 < 0 ? 1 : -1; // root lies above v0 if g(v0) < 0
+      let step = 0.02, prev = v0, gp = g0, found = false;
+      for (let i = 0; i < 8; i++) {
+        const v = Math.min(1.5, Math.max(-1.5, prev + dir * step)), gv = g(v);
+        if ((gv < 0) !== (g0 < 0) || gv === 0) { if (dir > 0) { lo = prev; glo = gp; hi = v; ghi = gv; } else { lo = v; glo = gv; hi = prev; ghi = gp; } found = true; break; }
+        if (v === 1.5 || v === -1.5) break;
+        prev = v; gp = gv; step *= 3;
+      }
+      if (!found) { if (dir > 0) { lo = prev; glo = gp; hi = 1.5; ghi = g(1.5); } else { lo = -1.5; glo = g(-1.5); hi = prev; ghi = gp; } }
+      if (glo > 0) { hi = lo; ghi = glo; lo = -1.5; glo = g(lo); } // safety: keep g(lo) ≤ 0 ≤ g(hi)
+      if (ghi < 0) { lo = hi; glo = ghi; hi = 1.5; ghi = g(hi); }
+    }
+    let side = 0;
+    for (let i = 0; i < 40 && hi - lo > 1e-9; i++) {
+      let v = ghi !== glo ? (lo * ghi - hi * glo) / (ghi - glo) : 0.5 * (lo + hi);
+      if (!(v > lo && v < hi)) v = 0.5 * (lo + hi);
+      const gv = g(v);
+      if (gv === 0) { lo = hi = v; break; }
+      if (gv < 0) { lo = v; glo = gv; if (side === -1) ghi *= 0.5; side = -1; }
+      else { hi = v; ghi = gv; if (side === 1) glo *= 0.5; side = 1; }
+      if (Math.abs(gv) < 1e-12) { lo = hi = v; break; }
     }
     const vt = 0.5 * (lo + hi);
     this.vM = vt * vScale;

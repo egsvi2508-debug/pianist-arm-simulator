@@ -102,6 +102,27 @@ PHASES.phase3 = [
   muscleShot('10_with_ui', 'arm-front', 'wrist co-contraction', 0.6, true),
 ];
 
+const presetShot = (name: string, view: string, preset: string, atAfterStart: number, ui = false): Shot => ({
+  name, query: `view=${view}${ui ? '' : '&ui=0'}`, steps: async (p) => {
+    await p.evaluate('window.sim.pause(true)');
+    const t = (await p.evaluate('window.sim.time()')) as number;
+    await p.evaluate(`window.sim.cmd('preset', '${preset}')`);
+    await p.evaluate(`window.sim.seek(${t + atAfterStart})`);
+    if (ui) await p.evaluate(`(() => { const el = document.querySelector('.panel.technique'); if (el) el.classList.remove('collapsed'); })()`);
+  },
+});
+PHASES.phase4 = [
+  presetShot('01_finger_strike_impact', 'hand', 'fingerStrike', 0.4 + 0.47),
+  presetShot('02_finger_strike_raised', 'hand', 'fingerStrike', 0.4 + 0.38),
+  presetShot('03_arm_drop_landing', 'hand', 'armDrop', 0.4 + 0.51),
+  presetShot('04_arm_drop_side', 'arm-side', 'armDrop', 0.4 + 0.51),
+  presetShot('05_rotation_thumb', 'hand', 'rotation', 0.4 + 0.40),
+  presetShot('06_five_finger_thumb', 'hand', 'fiveFinger', 0.4 + 1.03),
+  presetShot('07_five_finger_middle', 'hand', 'fiveFinger', 0.4 + 3.59),
+  presetShot('08_five_finger_little', 'hand', 'fiveFinger', 0.4 + 6.18),
+  presetShot('09_chart_after_finger_strike', 'hand', 'fingerStrike', 0.4 + 1.6, true),
+];
+
 async function main() {
   const phase = process.argv[2] ?? 'phase1';
   const shots = PHASES[phase];

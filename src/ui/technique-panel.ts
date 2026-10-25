@@ -31,7 +31,7 @@ export function buildTechniquePanel(client: SimClient, presets: PresetMeta[], pa
 
   // live samples: [t, f1..f5, dip of the deepest key]
   let live: number[][] = [];
-  let t0 = 0, runningName: string | null = null, lastSeenN = -1;
+  let t0 = 0, runningName: string | null = null, lastSeenKey = '';
   const ctx = canvas.getContext('2d')!;
 
   function run(p: PresetMeta) {
@@ -99,8 +99,11 @@ export function buildTechniquePanel(client: SimClient, presets: PresetMeta[], pa
       live.push([f.t - t0, ...tech.pad, dip]);
       draw(live);
       btns.select(tech.running);
-    } else if (tech.last && tech.last.n !== lastSeenN && runningName) {
-      lastSeenN = tech.last.n;
+    } else if (tech.last && `${tech.last.name}:${tech.last.n}` !== lastSeenKey) {
+      // a run finished (started here or through the test API): draw the full 2 ms recording
+      lastSeenKey = `${tech.last.name}:${tech.last.n}`;
+      runningName = tech.last.name;
+      btns.select(tech.last.name);
       void finishRun();
     }
   }, 50);

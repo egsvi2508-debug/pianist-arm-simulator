@@ -18,6 +18,7 @@ export const SIM = {
     timestep: q(0.001, 's', 'ESTIMATE: 1 ms resolves hammer–string contact (2–4 ms, Askenfelt & Jansson 1991) with ≥2 steps; MyoSuite uses 2 ms for the arm'),
     integrator: q('implicitfast', '-', 'MuJoCo docs: implicitfast recommended for models with stiff damping/actuators'),
     gravity: q(9.81, 'm/s^2', 'standard gravity'),
+    sleepTolerance: q(1e-4, 'm/s', 'ESTIMATE: idle piano keys (key + hammer islands slower than this) are put to sleep (MuJoCo island sleeping) — frozen exactly at rest, woken by any contact; saves the work of ~40 resting actions per step'),
   },
 
   piano: {
