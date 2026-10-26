@@ -89,24 +89,44 @@ export async function run(): Promise<boolean> {
     s.check('pronator teres still pronates at 70° pronation (Haugstvedt: −2.2 mm)', `${pt70.toFixed(1)} mm`, '< 0 (pronation)', pt70 < 0);
   }
   {
-    // smooth, length-consistent biceps path over the whole rotation range, at three elbow angles
-    const t = core.id('tendon', 'BIClong_tendon'), act = core.id('actuator', 'BIClong'), ps = arm.byName.get('pro_sup_r')!.dadr;
+    // both biceps paths: smooth and length-consistent over the whole rotation range, at three elbow
+    // angles; supination sign over the playing range; elbow-flexion leverage over a grid
+    const ps = arm.byName.get('pro_sup_r')!.dadr, elD = arm.byName.get('elbow_flexion_r')!.dadr;
     const base = arm.angles(), h = 0.25 / DEG;
-    let jumpL = 0, inconsist = 0;
-    for (const elbow of [30, 90, 120]) {
-      let pL = NaN, pR = NaN;
-      for (let deg = -90; deg <= 90; deg += 0.25) {
-        arm.teleport({ ...base, elbow_flexion_r: elbow / DEG, pro_sup_r: deg / DEG }); mj.mj_forward(m, d);
-        const L = d.ten_length[t], r = maOf(act, ps);
-        if (pL === pL) { jumpL = Math.max(jumpL, Math.abs(L - pL)); inconsist = Math.max(inconsist, Math.abs((L - pL) / h - 0.5 * (r + pR))); }
-        pL = L; pR = r;
+    const rep: string[] = []; let okSmooth = true, okCons = true, okSign = true;
+    for (const head of ['BIClong', 'BICshort']) {
+      const t = core.id('tendon', `${head}_tendon`), act = core.id('actuator', head);
+      let jumpL = 0, inconsist = 0, minSup = Infinity;
+      for (const elbow of [30, 90, 120]) {
+        let pL = NaN, pR = NaN;
+        for (let deg = -90; deg <= 90; deg += 0.25) {
+          arm.teleport({ ...base, elbow_flexion_r: elbow / DEG, pro_sup_r: deg / DEG }); mj.mj_forward(m, d);
+          const L = d.ten_length[t], r = maOf(act, ps);
+          if (pL === pL) { jumpL = Math.max(jumpL, Math.abs(L - pL)); inconsist = Math.max(inconsist, Math.abs((L - pL) / h - 0.5 * (r + pR))); }
+          if (deg >= 0) minSup = Math.min(minSup, r);
+          pL = L; pR = r;
+        }
+      }
+      okSmooth &&= jumpL <= 2e-4; okCons &&= inconsist <= 5e-5; okSign &&= minSup > 0;
+      rep.push(`${head}: max ΔL ${(jumpL * 1000).toFixed(3)} mm/0.25°, |dL/dq − r| ${(inconsist * 1000).toFixed(3)} mm, min supination arm at 0–90° pronation ${(minSup * 1000).toFixed(1)} mm`);
+    }
+    s.check('both biceps paths smooth over −90…90° rotation at elbow 30/90/120° (no wrap-side jumps)', rep.map((x) => x.split(',')[0]).join('; '), '≤ 0.2 mm per 0.25°', okSmooth);
+    s.check('both biceps paths: moment arm = dL/dq (length–moment-arm consistency)', rep.map((x) => x.split(',')[1]).join('; '), '≤ 0.05 mm', okCons);
+    s.check('both biceps heads supinate throughout 0–90° pronation at elbow 30/90/120°', rep.map((x) => x.split(',')[2]).join('; '), '> 0 everywhere', okSign);
+    // elbow-flexion leverage over elbow × rotation (Murray 1995: corroboration only, seen data)
+    const grid: string[] = []; let lo = Infinity, hi = -Infinity;
+    for (const head of ['BIClong', 'BICshort']) {
+      const act = core.id('actuator', head);
+      for (const elbow of [30, 60, 90, 120]) for (const rot of [-60, 0, 60]) {
+        arm.teleport({ ...base, elbow_flexion_r: elbow / DEG, pro_sup_r: rot / DEG }); mj.mj_forward(m, d);
+        const v = -maOf(act, elD) * 1000; lo = Math.min(lo, v); hi = Math.max(hi, v);
+        if (rot === 0) grid.push(`${head} ${elbow}°:${v.toFixed(0)}`);
       }
     }
-    s.check('biceps path smooth over −90…90° rotation at elbow 30/90/120° (no wrap-side jumps)', `max ΔL ${(jumpL * 1000).toFixed(3)} mm per 0.25°`, '≤ 0.2 mm', jumpL <= 2e-4);
-    s.check('biceps moment arm = dL/dq (length–moment-arm consistency)', `max |dL/dq − r| ${(inconsist * 1000).toFixed(3)} mm`, '≤ 0.05 mm', inconsist <= 5e-5);
     arm.teleport({ ...base, elbow_flexion_r: Math.PI / 2, pro_sup_r: 0 }); mj.mj_forward(m, d);
-    const el = -maOf(act, arm.byName.get('elbow_flexion_r')!.dadr) * 1000;
-    s.check('biceps elbow-flexion moment arm at 90° after the wrap (Murray et al. 1995 range; corroboration only, seen data)', `${el.toFixed(1)} mm`, '30–52 mm', el >= 30 && el <= 52);
+    const el = -maOf(core.id('actuator', 'BIClong'), elD) * 1000;
+    s.check('biceps elbow-flexion moment arm at 90° (Murray et al. 1995 range; corroboration only, seen data)', `${el.toFixed(1)} mm`, '30–52 mm', el >= 30 && el <= 52);
+    s.check('biceps elbow-flexion moment arm over elbow 30–120° × rotation −60/0/60° (both heads; report, flexor everywhere)', `${lo.toFixed(1)}–${hi.toFixed(1)} mm (neutral rotation: ${grid.join(' ')})`, '> 0 everywhere, ≤ 55 mm', lo > 0 && hi <= 55);
   }
 
   // ---------------------------------------------------------------- energy consistency of the custom forces
@@ -148,7 +168,61 @@ export async function run(): Promise<boolean> {
     s.check('extensor hood is power-consistent: applied moment arms = ∂L_eff/∂q (Stage B fix)', `|δL_eff − row·δq|/|δL_eff|: mean ${(100 * H.mean).toFixed(3)} %, 90th pct ${(100 * H.p90).toFixed(3)} %`, 'mean ≤ 0.1 %', H.mean <= 1e-3);
     const lbMax = Math.max(...lb);
     s.check('lateral bands: DIP excursion omitted from the intrinsic muscle length (documented approximation; with constant force the band torque does no net work)', `largest omission ${(100 * lbMax).toFixed(1)} % of the muscle's length envelope (full DIP range × lever)`, '≤ 10 % (engineering allowance)', lbMax <= 0.10);
-    s.check('juncturae are conservative: applied generalised force = −F·∂s/∂q (Stage B fix)', `mismatch: mean ${(100 * JU.mean).toFixed(3)} %, 90th pct ${(100 * JU.p90).toFixed(3)} %`, 'mean ≤ 0.1 %', JU.mean <= 1e-3);
+    s.check('juncturae stretch gradient used by the force law matches the stretch itself (finite differences)', `mismatch: mean ${(100 * JU.mean).toFixed(3)} %, 90th pct ${(100 * JU.p90).toFixed(3)} %`, 'mean ≤ 0.1 %', JU.mean <= 1e-3);
+    // the torque ACTUALLY applied (attributed tissue torque) vs −∇E, E = ½k·s², for both stretch
+    // signs with relaxed (low-force) tendons, at mid-range finger angles (no end-range moments)
+    let worstT = 0, cases = 0; const notes: string[] = [];
+    for (const [d3, d4, d5] of [[0.55, 0.0, 0.3], [0.0, 0.6, 0.3], [0.3, 0.3, 0.9], [0.3, 0.3, -0.2]]) {
+      const q: Record<string, number> = { ...base };
+      const set = (dg: number, mcp: number) => { q[`mcp${dg}_flexion_r`] = mcp; };
+      set(3, d3); set(4, d4); set(5, d5);
+      arm.teleport(q); mj.mj_forward(m, d); ms.clearManual(); ms.hold.fill(0); ms.updateEffLength();
+      ms.apply();
+      const F = ms.juncturae, tissue = ms.appliedBy.tissue;
+      if (F.every((f) => f === 0)) continue;
+      cases++;
+      const dofs = new Set<number>(); ms.juncturaeDofs().forEach((x) => dofs.add(x));
+      for (const dof of dofs) {
+        let expect = 0; ms.juncturaePairs.forEach((_, k) => { expect -= F[k] * ms.juncturaeGradientDot(k, new Map([[dof, 1]])); });
+        worstT = Math.max(worstT, Math.abs(tissue[dof] - expect));
+      }
+      notes.push(`F ${F.map((f) => f.toFixed(2)).join('/')} N, excess relief ${ms.juncturaeExcessRelief.map((f) => f.toFixed(2)).join('/')} N`);
+    }
+    s.check('juncturae: torque actually applied = −∇(½k·s²), both stretch signs, relaxed tendons (conservative spring)', `${cases} cases, max |τ − (−∇E)| ${worstT.toExponential(1)} N·m (${notes.join('; ')})`, '≤ 1e-12 N·m, ≥ 2 cases', cases >= 2 && worstT <= 1e-12);
+  }
+
+  // ---------------------------------------------------------------- active split sensitivity (index intrinsics)
+  {
+    // maximal isometric MCP-flexion and PIP-extension moments of the index intrinsics (RI2, LU_RB2,
+    // UI_UB2 at full activation) in the playing posture, for the documented split and the two extreme
+    // allocations of the radial-side total. No tolerance is declared: active split sensitivity is
+    // reported and remains UNRESOLVED (no stronger Stage C/D claim may rest on the split)
+    arm.teleport(fiveFingerPosture(arm, undefined, 0.03).q); mj.mj_forward(m, d);
+    const mcp = arm.byName.get('mcp2_flexion_r')!.dadr, pip = arm.byName.get('pm2_flexion_r')!.dadr;
+    const units = ['RI2', 'LU_RB2', 'UI_UB2'].map((n) => ms.muscles.find((x) => x.name === n)!);
+    const f0 = units.map((u) => m.actuator_gainprm[10 * u.act + 2]);
+    const capacity = (fs: number[]) => {
+      const actSave = Float64Array.from(d.act);
+      units.forEach((u, k) => { m.actuator_gainprm[10 * u.act + 2] = fs[k]; m.actuator_biasprm[10 * u.act + 2] = fs[k]; });
+      for (let i = 0; i < d.act.length; i++) d.act[i] = 0;
+      units.forEach((u) => { d.act[m.actuator_actadr[u.act]] = 1; });
+      mj.mj_fwdActuation(m, d);
+      let tm = 0, tp = 0;
+      for (const u of units) {
+        const f = d.actuator_force[u.act];
+        for (let q = d.moment_rowadr[u.act]; q < d.moment_rowadr[u.act] + d.moment_rownnz[u.act]; q++) {
+          if (d.moment_colind[q] === mcp) tm += d.actuator_moment[q] * f;
+          if (d.moment_colind[q] === pip) tp += d.actuator_moment[q] * f;
+        }
+      }
+      d.act.set(actSave); units.forEach((u, k) => { m.actuator_gainprm[10 * u.act + 2] = f0[k]; m.actuator_biasprm[10 * u.act + 2] = f0[k]; });
+      mj.mj_fwdActuation(m, d);
+      return [tm, tp];
+    };
+    const tot = f0[0] + f0[1];
+    const rows = ([['documented split', f0], ['all radial force in RI2', [0.999 * tot, 0.001 * tot, f0[2]]], ['all radial force in LU_RB2', [0.001 * tot, 0.999 * tot, f0[2]]]] as [string, number[]][])
+      .map(([nm, fs]) => { const [tm, tp] = capacity(fs); return `${nm}: MCP ${(tm * 1000).toFixed(0)} N·mm, PIP ${(tp * 1000).toFixed(0)} N·mm`; });
+    s.check('ACTIVE split sensitivity, index intrinsics at full activation (playing posture; report only — UNRESOLVED, no tolerance declared)', rows.join(' | '), 'info', true);
   }
 
   // ---------------------------------------------------------------- fibre operating ranges
@@ -202,16 +276,17 @@ async function passiveCoupling(o: PassiveOpts = {}): Promise<{ ii: number; iiMcp
   const specs = hill().map((sp: { name: string; F0: number }) => ({ ...sp, F0: sp.F0 * k }));
   const ms = new MuscleSystem(core, specs);
   // native muscles: scale peak force (MuJoCo reads gainprm[2] and biasprm[2]); radial-side split variants
-  for (const mu of ms.muscles) {
-    if (mu.kind !== 'native') continue;
-    let f = m.actuator_gainprm[10 * mu.act + 2] * k;
-    const r = /^(RI|LU_RB)([2-5])$/.exec(mu.name);
-    if (r && o.split) {
-      const other = ms.muscles.find((x) => x.name === (r[1] === 'RI' ? 'LU_RB' : 'RI') + r[2])!;
-      const total = f + m.actuator_gainprm[10 * other.act + 2] * k;
-      f = r[1] === o.split ? total : 1e-3 * total; // (a tiny force keeps MuJoCo's muscle well defined)
-    }
-    m.actuator_gainprm[10 * mu.act + 2] = f; m.actuator_biasprm[10 * mu.act + 2] = f;
+  // snapshot the documented forces first, then write each variant (each RI/LU_RB pair once, its
+  // total conserved; a 0.1 % floor keeps MuJoCo's muscle well defined)
+  const orig = new Map(ms.muscles.filter((mu) => mu.kind === 'native').map((mu) => [mu.name, m.actuator_gainprm[10 * mu.act + 2]]));
+  const setF = (name: string, f: number) => { const mu = ms.muscles.find((x) => x.name === name)!; m.actuator_gainprm[10 * mu.act + 2] = f; m.actuator_biasprm[10 * mu.act + 2] = f; };
+  for (const [name, f0] of orig) setF(name, f0 * k);
+  if (o.split) for (const dg of [2, 3, 4, 5]) {
+    const total = (orig.get(`RI${dg}`)! + orig.get(`LU_RB${dg}`)!) * k;
+    const main = o.split === 'RI' ? `RI${dg}` : `LU_RB${dg}`, other = o.split === 'RI' ? `LU_RB${dg}` : `RI${dg}`;
+    setF(main, 0.999 * total); setF(other, 0.001 * total);
+    const sum = m.actuator_gainprm[10 * ms.muscles.find((x) => x.name === main)!.act + 2] + m.actuator_gainprm[10 * ms.muscles.find((x) => x.name === other)!.act + 2];
+    if (Math.abs(sum - total) > 1e-9) throw new Error(`split variant does not conserve the RI${dg}+LU_RB${dg} total`);
   }
   ms.clearManual(); ms.hold.fill(0);
   const free = ['mcp3_flexion_r', 'mcp3_abduction_r', 'pm3_flexion_r', 'md3_flexion', 'mcp4_flexion_r', 'mcp4_abduction_r', 'pm4_flexion', 'md4_flexion_r', 'mcp5_flexion_r', 'mcp5_abduction_r', 'pm5_flexion_r', 'md5_flexion_r', 'cmc_flexion', 'cmc_abduction', 'mp_flexion_r', 'ip_flexion_r', 'cmc4_flexion_r', 'cmc5_flexion_r'];

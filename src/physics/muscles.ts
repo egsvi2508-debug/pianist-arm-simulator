@@ -53,6 +53,8 @@ export class MuscleSystem {
   holdGain: Float64Array;
   /** current juncturae band forces (N), EDC3–EDC4 and EDC5–EDC4 */
   juncturae = [0, 0];
+  /** how far each band's relief exceeds the relieved tendon's tension this step (N; 0 = none) */
+  juncturaeExcessRelief = [0, 0];
   /** juncturae bands: tendon k (EDC3 or EDC5) and EDC4, each with its finger joints, the relaxed
    *  cascade angle and the CONSTANT reference moment arm r̄ (hood-scaled, at the cascade), so the
    *  band energy ½k·s² has an exact gradient and the applied force is conservative (Stage B audit) */
@@ -313,11 +315,14 @@ export class MuscleSystem {
       const s = Math.abs(de) > slack ? de - Math.sign(de) * slack : 0;
       const F = kJ * s;
       this.juncturae[q] = F;
-      // tension +F on tendon k, relief on EDC4 (never below slack), at the finger joints through the
-      // constant reference moment arms: τ = −F·∂s/∂q (the bands lie distal to the wrist)
+      // a spring between the two tendons: +F on tendon k, −F (relief) on EDC4, at the finger joints
+      // through the constant reference moment arms, i.e. exactly τ = −∂E/∂q with E = ½k·s² (the bands
+      // lie distal to the wrist). APPROXIMATION: the relief is not capped at the relieved tendon's
+      // tension (a cap breaks the equal-and-opposite pair and the energy balance); how far it exceeds
+      // that tension is recorded in juncturaeExcessRelief (Stage B review)
       const Fk = this.muscles[j.k].hill!.F, F4 = this.muscles[j.four].hill!.F;
-      const addK = Math.max(-Fk, F), add4 = Math.max(-F4, -F);
-      for (const [js, add] of [[j.jk, addK], [j.j4, add4]] as [{ dof: number; r: number }[], number][]) {
+      this.juncturaeExcessRelief[q] = F >= 0 ? Math.max(0, F - F4) : Math.max(0, -F - Fk);
+      for (const [js, add] of [[j.jk, F], [j.j4, -F]] as [{ dof: number; r: number }[], number][]) {
         for (const jj of js) { qfrc[jj.dof] -= jj.r * add; byTissue[jj.dof] -= jj.r * add; this.armDofs.push(jj.dof); }
       }
     });
@@ -335,6 +340,8 @@ export class MuscleSystem {
     const j = this.junc[k];
     return j.jk.reduce((a, jj) => a + jj.r * (dq.get(jj.dof) ?? 0), 0) - j.j4.reduce((a, jj) => a + jj.r * (dq.get(jj.dof) ?? 0), 0);
   }
+  /** finger dofs the juncturae act on */
+  juncturaeDofs(): number[] { return this.junc.flatMap((j) => [...j.jk, ...j.j4].map((jj) => jj.dof)); }
   /** the juncturae bands' tendon pairs (muscle indices) */
   get juncturaePairs(): { k: number; four: number }[] { return this.junc.map((j) => ({ k: j.k, four: j.four })); }
   /** terminal-tendon (lateral band) DIP lever of intrinsic muscle i (m), 0 if none */

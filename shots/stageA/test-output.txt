@@ -1,5 +1,5 @@
 === Stage A — Support accounting ===
- PASS  residual (constraint-solver convergence) on every dof, sampled every 10 ms (finger-strike preset)                                 2.2e-12 N·m             expected < 1e-3
+ PASS  residual (constraint-solver convergence) on every dof, sampled every 10 ms (finger-strike preset)                                 7.1e-13 N·m             expected < 1e-3
  PASS  muscle + motor = MuJoCo actuator forces (+ attributed applied muscle forces)                                                      8.9e-16 N·m             expected < 1e-12
  PASS  passive = MuJoCo passive forces                                                                                                   0.0e+0 N·m              expected < 1e-12
  PASS  constraint categories = MuJoCo constraint forces                                                                                  8.9e-16 N·m             expected < 1e-12
@@ -7,15 +7,15 @@
  PASS  known load: external term at the elbow = Jᵀ·F of a 10 N downward force on the hand                                                -2.9319 vs -2.9319 N·m  expected within 1 %
  PASS  known load: with the hand clear of the keys, the elbow motor takes it up (static, servo mode)                                     Δmotor 2.930 N·m for an external -2.932 N·m  expected Δmotor ≈ −external (±15 %), no key contact
  PASS  observation only: recording support leaves trajectories and strikes bit-identical                                                 true                    expected true
- PASS  fingerStrike: auditable support record (750 samples, 206 columns)                                                                 25/29 joints motor-assisted; elbow motor 2.87 vs muscles 0.33 N·m RMS; solver residual 1.5e-4 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
- PASS  armDrop: auditable support record (950 samples, 206 columns)                                                                      28/29 joints motor-assisted; elbow motor 2.17 vs muscles 0.18 N·m RMS; solver residual 1.1e-6 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  fingerStrike: auditable support record (750 samples, 206 columns)                                                                 25/29 joints motor-assisted; elbow motor 2.88 vs muscles 0.33 N·m RMS; solver residual 1.3e-14 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  armDrop: auditable support record (950 samples, 206 columns)                                                                      28/29 joints motor-assisted; elbow motor 2.17 vs muscles 0.18 N·m RMS; solver residual 1.7e-6 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
  PASS  rotation: auditable support record (900 samples, 206 columns)                                                                     28/29 joints motor-assisted; elbow motor 2.51 vs muscles 0.20 N·m RMS; solver residual 1.4e-5 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
- PASS  fiveFinger: auditable support record (3350 samples, 206 columns)                                                                  29/29 joints motor-assisted; elbow motor 2.96 vs muscles 0.27 N·m RMS; solver residual 5.5e-5 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  fiveFinger: auditable support record (3350 samples, 206 columns)                                                                  29/29 joints motor-assisted; elbow motor 2.96 vs muscles 0.27 N·m RMS; solver residual 4.0e-5 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
  PASS  arm drop: elbow motor recorded as off with zero torque during its 0.45–0.53 s release                                             30 samples              expected all off
- PASS  named attribution: shoulder-girdle, thumb-opposition and DIP–PIP equality forces land in their own categories                     girdle 0.0e+0, thumb 0.0e+0, DIP–PIP 8.4e-19 N·m (11/1/4 rows)  expected each < 1e-12, all three present
- PASS  dense and sparse constraint Jacobians give the same categories (same state)                                                       8.9e-16 N·m             expected < 1e-9
+ PASS  named attribution: shoulder-girdle, thumb-opposition and DIP–PIP equality forces land in their own categories                     girdle 0.0e+0, thumb 0.0e+0, DIP–PIP 3.3e-18 N·m (11/1/4 rows)  expected each < 1e-12, all three present
+ PASS  dense and sparse constraint Jacobians give the same categories (same state)                                                       4.4e-16 N·m             expected < 1e-9
  PASS  provenance: changing servo gains after a step does not change that step's recorded motor flags (they change after the next step)  before 1, kept true, flipped after next step true  expected kept, then flipped
  PASS  provenance: snapshot is withheld after a teleport and resumes after the next step, with its evaluation time                       stale true; eval t 2.3000 vs state t 2.3010  expected stale, then eval = state − dt
  PASS  observation only: live snapshots + frame extras every step leave full state and strike records bit-identical                      true                    expected true
 --- 18/18 passed
-(stageA: 91.4 s)
+(stageA: 79.5 s)

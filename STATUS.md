@@ -225,25 +225,51 @@ Decision on how to handle what this stage broke: ChatGPT, "modified A". The docu
 - **Result:** +7.5 to +8.4 mm at 50–90° pronation (data 9.2–10.5). Full-range rms error halved, from 8.5 to 4.6 mm.
 - **The path is smooth:** no length jumps over −90…90° at three elbow angles, and dL/dq equals the moment arm to within 0.003 mm.
 - **Wrap side:** the side (anteromedial, toward the ulna) was confirmed by scanning 8 sides against Haugstvedt, so those data are partly calibration now.
-- **Elbow flexion moment arm** at 90° is 43.9 mm (within Murray 1995's range; corroboration only).
+- **Both biceps heads** are smooth and length-consistent, and supinate throughout 0–90° pronation at elbow 30/90/120°.
+- **Elbow flexion moment arm** is 43.9 mm at 90° (within Murray 1995's range; corroboration only) and 28.7–43.9 mm over elbow 30–120° × rotation −60/0/60°.
 - **This fix restored the posture hold:** the Phase 3 hold checks pass again with the documented forces.
 
 **Energy consistency of the custom forces:**
 - **Extensor hood:** the applied force disagreed with the effective-length change by 17.6 % on average. It is now 0.007 %: constant reference IP moment arms, plus the derivative of the MCP-dependent hood factors.
-- **Juncturae:** 59 % (median) disagreement → exact (0.000 %). The band stretch now uses constant reference moment arms at the finger joints only, and the force is applied there only.
+- **Juncturae:** 59 % (median) disagreement → exact. Each band is now a spring between the two tendons, with constant reference moment arms at the finger joints only. The applied torque equals −∇(½k·s²) to 0 N·m, tested for both stretch signs with relaxed tendons.
+  - The former cap ("relief never exceeds the relieved tendon's tension") broke the equal-and-opposite pair, so it is removed.
+  - APPROXIMATION: with relaxed tendons the relief does exceed the tendon's tension (1.2–8.4 N in the test cases, recorded each step in `juncturaeExcessRelief`).
+  - This choice moves V1 passive coupling by about 0.025: 0.930 uncapped, 0.905 capped.
 - **Lateral bands:** still approximate (expected failure). The intrinsic muscles' own length omits the DIP excursion, up to 12 % of their length envelope. Fix: route those tendons over the DIP.
 
 **Sensitivity, passive finger coupling (V1 protocol; report only, nothing tuned to it):**
-- Final model: passive index individuation 0.905 (large arc; Lang & Schieber: 0.87, pre-declared bound 0.80–0.95).
-- Juncturae stiffness ×0.5 → 0.876, ×2 → 0.906.
-- All muscle forces ±20 % → 0.902–0.908.
-- The lumped intrinsic split (all radial-side force in RI or in LU_RB) has no effect (0.905).
-- So the juncturae stiffness (an ESTIMATE) is the uncertainty that matters most for V1.
+- Final model: passive index individuation **0.930** (large arc; Lang & Schieber: 0.87, pre-declared bound 0.80–0.95).
+- Juncturae stiffness ×0.5 → 0.894, ×2 → 0.907. Non-monotonic: a stiffer band also pulls the instructed tendon's neighbours back.
+- All muscle forces ±20 % → 0.928–0.931.
+- Relief cap on (previous formulation) → 0.905.
+- The radial-intrinsic split has no passive effect (0.930).
+- So the juncturae (stiffness and slack-tendon behaviour, both ESTIMATES) are the uncertainties that matter most for V1.
+
+**Active split sensitivity, UNRESOLVED:** maximal isometric moments of the index intrinsics (RI2, LU_RB2, UI_UB2) at full activation in the playing posture:
+
+| Split | MCP flexion | PIP extension |
+|---|---|---|
+| Documented split | 258 N·mm | −142 N·mm |
+| All radial force in RI2 | 280 N·mm | −51 N·mm |
+| All radial force in LU_RB2 | 236 N·mm | −233 N·mm |
+
+The split changes intrinsic PIP extension 4.6×. Until the mapping is resolved (anatomical fibre-split data), **no Stage C/D claim may rest on intrinsic PIP-extension magnitudes** ("intrinsic plus" strength). MCP flexion varies ±8 %.
+
+**Hand-intrinsic mapping (auditable):** forces are Jacobson et al. 1992 Table I PCSA × 2.2/2.7 × 45 N/cm².
+
+| Digit | Radial side | Radial total | RI : LU_RB (MyoArm proportion) | Ulnar side (UI_UB) |
+|---|---|---|---|---|
+| Index | DI1 1.50 cm² + Lum1 0.11 cm² | 59.0 N | 29.5 : 29.5 N (61:61) | PI2 0.75 cm² → 27.5 N |
+| Middle | DI2 1.34 + Lum2 0.08 | 52.0 N | 19.9 : 32.1 N (61:98) | DI3 0.95 → 34.8 N |
+| Ring | PI3 0.65 + Lum3 0.08 | 26.7 N | 14.9 : 11.8 N (97:77) | DI4 0.91 → 33.4 N |
+| Little | PI4 0.61 + Lum4 0.06 | 24.6 N | 13.7 : 10.9 N (60:48) | AbDM 0.89 → 32.6 N |
+
+OP (opponens pollicis): OpP 1.02 cm² → 37.4 N.
 
 **Remaining discrepancies, which limit claims:**
 - **Pronator teres reverses beyond ≈ 65° pronation.** The model gives +1.5 mm at 70°, the data −2.2 mm. A bone-derived wrap reproduced the data on no side. Claims about pronation at high pronation must rely on pronator quadratus, which matches the data (−4.4 mm).
 - **Supinator moment arm is 2–3× the data.**
-- **Biceps moment arm is 37 % high at neutral and too large in full supination.** MyoArm's tuberosity orientation seems about 50° off; this hardly matters at playing angles.
+- **Biceps supination moment arm, outside the playing range:** about 23 % low at neutral rotation (8.9 vs 11.5 mm) and too large in full supination (10–13 vs 0.7–4 mm). MyoArm's tuberosity orientation seems about 50° off; at 50–90° pronation the error is ≤ 2.3 mm.
 - **Fibre operating range:** tendon slack lengths are derived from this model's geometry (3–5 cm longer than Holzbaur's for the extensors and thumb muscles). As a result, 11 muscles reach 0.16–0.39 L0 at combined wrist+finger extremes (rigid-tendon estimate), below the sarcomere limit. Forces in such combined extreme postures are unreliable; the piano postures are mid-range.
 - **Scripted presets:** the arm-drop and forearm-rotation presets no longer sound the intended notes (Phase 4, 3 expected failures). Their excitation bursts were tuned on the over-strong muscles; the rotation strokes relied on pronator quadratus at 285 N instead of 76 N. They will be re-derived after Stage C. The finger strike and the five-finger exercise still work.
 

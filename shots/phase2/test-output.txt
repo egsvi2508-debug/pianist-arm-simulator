@@ -28,4 +28,4 @@
  PASS  thumb opposition: thumb tip to little fingertip                        2.976e-5 mm             expected [0, 15] mm
  PASS  thumb CMC saddle: angle between its two axes                           80.85 °                 expected [45, 89] °
 --- 28/28 passed
-(phase2: 41.5 s)
+(phase2: 43.5 s)

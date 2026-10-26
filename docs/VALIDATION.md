@@ -187,7 +187,7 @@ No published data were found for an index lift with the other fingers resting on
 |---|---|
 | de Leva 1996 | segment masses and inertias |
 | Holzbaur, Murray & Delp 2005 (MoBL) / MyoArm | skeleton geometry, muscle paths, most muscle parameters |
-| Lieber et al. 1990, 1992; Jacobson et al. 1992 | optimal fibre lengths and pennation of the forearm and hand muscles (values were *recalled*; verification against the PDFs now in hand is a Stage B task) |
+| Lieber et al. 1990, 1992; Jacobson et al. 1992 | optimal fibre lengths and pennation of the forearm and hand muscles: verified and replaced with Holzbaur et al. 2005 Table 1 in Stage B (the recalled values were up to 55 % off) |
 | An et al. 1983 | finger moment arms; FDP/lumbrical routing corrections were tuned to these (`fingerRoutingCorrections`), so they are calibration |
 | Murray, Delp & Buchanan 1995 | elbow moment arms: compared during Phase 3 but not tuned to; treated as seen data, so not independent (Stage B uses it as corroboration only) |
 | Holzbaur et al. 2005 Table 1 (forces, fibre lengths, pennation) | peak forces of all muscles in its table and fibre lengths/pennation of the elastic-tendon muscles (Stage B; replaces MyoArm's values) |
@@ -225,8 +225,9 @@ Papers still to obtain (they affect Stage B and the tone study, not Stage A): An
   - T4 given press and release timing, a numerical rest criterion and a deadline after every release, including the last.
   - E1 now requires the motor enable flag to be off as well as zero motor torque.
 - 27 October 2026, Stage B: the V1 protocol was run as a **sensitivity analysis** (report only; nothing was tuned to it), so the V1 result has been seen before Stage D.
-  - With the final Stage B model (documented forces, biceps wrap, power-consistent hood, conservative juncturae, re-calibrated passive scale), the nominal passive index II is 0.905 (large arc), inside the pre-declared 0.80–0.95.
-  - Juncturae stiffness ×0.5 gives 0.876, ×2 gives 0.906.
-  - All muscle forces ±20 % give 0.902–0.908; the intrinsic split variants give 0.905.
-  - Earlier in Stage B, before the juncturae were made conservative (an energy fix, not motivated by V1), the nominal value was 0.950.
-  - The bound is unchanged.
+  - Final Stage B model (documented forces, biceps wrap, power-consistent hood, juncturae as a conservative spring without a relief cap, re-calibrated passive scale): nominal passive index II **0.930** (large arc), inside the pre-declared 0.80–0.95.
+  - Juncturae stiffness ×0.5 gives 0.894, ×2 gives 0.907.
+  - All muscle forces ±20 % give 0.928–0.931; intrinsic split variants give 0.930.
+  - With the former relief cap: 0.905.
+  - Earlier formulations seen during Stage B gave 0.950 (non-conservative juncturae) and 0.905 (capped).
+  - These changes came from the energy audit and the review, not from V1. The bound is unchanged.

@@ -49,15 +49,15 @@
  PASS  hold posture: worst shoulder/elbow/forearm/wrist error                                                         3.343 °                 expected [0, 5] °
  PASS  hold posture: worst joint error (any finger)                                                                   9.714 °                 expected [0, 25] °
  PASS  hold posture: no NaN                                                                                           true                    expected true
- PASS  physics + 63 muscles + hold optimiser cost (Node)                                                              0.9859 ms/step          expected [0, 3.5] ms/step
+ PASS  physics + 63 muscles + hold optimiser cost (Node)                                                              0.8552 ms/step          expected [0, 3.5] ms/step
  PASS  moment arms within the An 1983 / Murray 1995 ranges (docs/moment-arms.svg)                                     78.57 %                 expected [70, 100] %
  PASS  elbow flexion moment arms BIC, BRA, ECRL, PT, TRI within Murray 1995                                           true                    expected true
  PASS  deterministic: two identical 1 s runs with random excitations give bit-identical states                        true                    expected true
  PASS  60 s random activation, every muscle 0–20 % (physiological): no NaN                                            true                    expected true
- PASS    … worst joint-limit penetration (all joints except CMC4/5; 1.8–3.1° over 6 seeds)                            0.8° (md5_flexion_r)    expected ≤ 3.5°
+ PASS    … worst joint-limit penetration (all joints except CMC4/5; 1.8–3.1° over 6 seeds)                            1.1° (md4_flexion_r)    expected ≤ 3.5°
  PASS    … CMC4/5 (ligament-held, range starts at 0° extension) beyond range                                          0.7°                    expected ≤ 8°
- PASS    … peak joint speed                                                                                           13 rad/s (flexion_r)    expected ≤ 60 rad/s (fast finger movements reach ≈ 30–50)
- PASS    … wall time (Node)                                                                                           58 s for 60 s simulated  expected info
- PASS  robustness: 60 s random activation, every muscle 0–60 %: no NaN / blow-up                                      max speed 24 rad/s (hammer_67), worst limit +1.6° (ip_flexion_r), CMC4/5 +1.4°  expected no NaN, < 300 rad/s
+ PASS    … peak joint speed                                                                                           19 rad/s (mcp2_flexion_r)  expected ≤ 60 rad/s (fast finger movements reach ≈ 30–50)
+ PASS    … wall time (Node)                                                                                           53 s for 60 s simulated  expected info
+ PASS  robustness: 60 s random activation, every muscle 0–60 %: no NaN / blow-up                                      max speed 23 rad/s (hammer_67), worst limit +1.7° (ip_flexion_r), CMC4/5 +0.8°  expected no NaN, < 300 rad/s
 --- 60/60 passed
-(phase3: 181.0 s)
+(phase3: 160.0 s)
