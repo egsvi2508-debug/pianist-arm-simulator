@@ -154,8 +154,16 @@ export function buildTechniquePanel(client: SimClient, presets: PresetMeta[], pa
 
   setInterval(() => {
     const f = client.latest;
-    const sf = (f?.extra as { support?: SupportFrame } | undefined)?.support;
-    if (sf && !panel.root.classList.contains('collapsed')) drawSupport(sf);
+    const sfx = f?.extra as { support?: SupportFrame | null } | undefined;
+    if (sfx && 'support' in sfx && !panel.root.classList.contains('collapsed')) {
+      if (sfx.support) drawSupport(sfx.support);
+      else {
+        // stale (state changed outside a step): never show the previous values as current
+        sctx.clearRect(0, 0, supCanvas.width, supCanvas.height);
+        sctx.fillStyle = '#9aa'; sctx.font = '11px system-ui';
+        sctx.fillText('waiting for the next physics step…', 12, 20);
+      }
+    }
     const tech = (f?.extra as { tech?: TechFrame } | undefined)?.tech;
     if (!f || !tech) return;
     if (tech.running) {

@@ -178,7 +178,7 @@ Where it shows up:
 - **Technique panel:** a live "what holds each joint" display.
 - **Readout rename:** the old "muscle effort" readout is now "integrated model activation (not energy, fatigue or injury)".
 
-Tests: `tests/stageA-support.test.ts`, 17/17. They cover:
+Tests: `tests/stageA-support.test.ts`, 18/18. They cover:
 - bookkeeping closure;
 - the gravity term against independent inverse dynamics;
 - a known 10 N load at the hand, taken up by the elbow motor with the opposite sign (2.933 vs −2.933 N·m);
@@ -188,7 +188,8 @@ Tests: `tests/stageA-support.test.ts`, 17/17. They cover:
 - named-constraint attribution (girdle, thumb, DIP–PIP);
 - dense vs sparse Jacobians;
 - snapshot provenance after a teleport;
-- live snapshots every step leaving full state and strikes bit-identical.
+- live snapshots every step leaving full state and strikes bit-identical;
+- motor flags kept for the step that produced the forces, even when servo gains change before the snapshot.
 
 All of this was revised after ChatGPT's Stage A review (via the Codex CLI).
 

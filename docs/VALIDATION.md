@@ -27,7 +27,7 @@ Common to T1–T4: the reference configuration (rule 6), and the C–G playing p
 | T1 Hover hold | Fingertips 10 mm above the key tops; hold 2.0 s after a 0.5 s settling period | Fingertip positions, joint angles, support record, muscle excitations | E1–E6 over the 2.0 s |
 | T2 Supported hold | Fingertips resting on the key tops with 0.3–1.0 N per finger (no key moves past 1 mm of dip); hold 2.0 s after 0.5 s settling | As T1, plus contact force per finger and key dips | E1–E6, plus no key beyond 1 mm dip |
 | T3 Index lift | From T1 and from T2: index MCP extension of 20° (fingertip rise ≈ 30 mm for a ≈ 90 mm MCP-to-tip lever) in 0.25 s, hold 0.5 s, return in 0.25 s; other fingers and the wrist get no new command | Index trajectory, neighbouring-finger and wrist motion, contact forces (T2 start), support record, excitations | Index reaches 20° ± 3° and returns within 3° of start; E1, E5, E6 throughout; neighbouring motion is an **outcome** (compared in V2/V6), not a pass/fail item |
-| T4 Index key press | From T2: press the index key (D4 in the C–G posture, thumb on C4) to key bottom with a target hammer velocity of 2.0 m/s (mf) ± 0.3 m/s; hold 0.5 s; release; repeat 5 presses at 1 s intervals | Key travel, finger–key force–time profile, hammer velocity, let-off and strike times, release timing, support record | Each press sounds exactly its key at 2.0 ± 0.3 m/s; key returns to rest after release; E1, E5, E6 throughout |
+| T4 Index key press | From T2, 5 presses of the index key (D4 in the C–G posture, thumb on C4). Press k (k = 0…4) is commanded at t_k = 1.0 s·k after the 0.5 s settling period, aiming for key bottom with a hammer velocity of 2.0 m/s (mf) ± 0.3 m/s. The release is commanded at t_k + 0.5 s. | Key travel, finger–key force–time profile, hammer velocity, let-off and strike times, release timing, support record | Each press sounds exactly its key, once, at 2.0 ± 0.3 m/s, with key bottom reached by t_k + 0.15 s. After every release, **including the last**, the key is back at rest by release + 0.30 s (dip < 0.2 mm and key speed < 1 mm/s) and the hammer is back on its rest support (hammer angle within 0.5° of its settled rest value). E1, E5, E6 hold throughout, from the first command to the last release + 0.30 s. |
 
 Task targets and activation schedules are prescribed experimental inputs and are labelled as such. Task execution may not teleport or overwrite joint positions or velocities.
 
@@ -37,7 +37,7 @@ These are stability and tracking criteria: **engineering allowances** (rule 7), 
 
 | ID | Quantity | Criterion |
 |---|---|---|
-| E1 | Motor assistance during the evaluated interval (support record, `src/physics/support.ts`) | Arm joint motors disabled: motor torque exactly 0 on every evaluated joint. |
+| E1 | Motor assistance during the evaluated interval (support record, `src/physics/support.ts`) | Arm joint motors disabled: the recorded motor enable flag (`motorOn`) is 0 for every evaluated joint at every sample, **and** motor torque is exactly 0 on every evaluated joint. Zero torque alone is not enough: an enabled servo can momentarily exert none. |
 | E2 | Fingertip position error in T1/T2, all five tips, RMS over the 2 s | ≤ 3 mm (a white key is 22.5 mm wide; the fingertip pad is ≈ 15 mm wide) |
 | E3 | Fingertip drift (linear trend over the 2 s) | ≤ 1 mm/s |
 | E4 | Joint-angle error of proximal joints (shoulder, elbow, forearm, wrist) | ≤ 2°; fingers ≤ 5° |
@@ -134,9 +134,11 @@ Each criterion records its source, population and sample size, measurement metho
 - **Extraction:** Table II *(scanned page, read directly)*:
   - Normal active ROM: MCP 0–100°, PIP 0–105°, DIP 0–85°; thumb MCP 0–56° (85 % of subjects), thumb IP −5 to 73°.
   - Functional ROM (mean ± SD): MCP 61 ± 12°, PIP 60 ± 12°, DIP 39 ± 14°; thumb MCP 21 ± 5°, thumb IP 18 ± 5°.
-- **Bound V3a (data-derived):**
-  - Each model joint's limit range must include the **functional mean + 2 SD**, i.e. ≈ 97.5 % of functional positions if normally distributed.
+- **Bound V3a (engineering allowance, rule 7):**
+  - Each model joint's limit range must include 0° (the neutral, straight joint, which Hume's normal ROM starts from) up to the **functional mean + 2 SD**.
   - Values: MCP 0–85°, PIP 0–84°, DIP 0–67°, thumb MCP 0–31°, thumb IP 0–28°.
+  - These intervals are a chosen usability requirement, so that the model can adopt postures well beyond the average functional flexion. They are **not** a statistical coverage claim. Hume's functional values are averages over activities and subjects, not a distribution of positions, so no percentage of positions follows from them.
+  - Exception to rule 8: a joint range must accommodate postures beyond the average, so it is not compared with the population mean.
   - The model ranges (MCP up to 90° flexion, etc.) can be checked directly.
 - **V3b active reachable ROM (exploratory):** the range the muscles can actually reach is compared with the normal active ROM above and reported. There is no acceptance bound, because Hume reports no SD for active ROM. Known: the model's MCP flexion limit is 90° (MyoArm) against 100° normal.
 
@@ -214,3 +216,7 @@ Papers still to obtain (they affect Stage B and the tone study, not Stage A): An
   - V4 made exploratory: an upright piano and no hammer velocity, so the factor 1.5 and the 2–8 ms window are withdrawn.
   - T1–T4 targets and pass/fail rules specified as engineering allowances.
   - Populations, measurement methods and extraction details added for each criterion; V6 gap added; later-stage IDs renamed RN1/RN2 to avoid clashing with E1–E7.
+- 27 October 2026, review round 2:
+  - V3a relabelled as an engineering allowance, with no coverage claim.
+  - T4 given press and release timing, a numerical rest criterion and a deadline after every release, including the last.
+  - E1 now requires the motor enable flag to be off as well as zero motor torque.

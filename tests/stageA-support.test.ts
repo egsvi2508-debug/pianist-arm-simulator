@@ -180,7 +180,19 @@ export async function run(): Promise<boolean> {
     const stale = ledger.snapshot(['elbow_flexion_r']) === null;
     core.step(1);
     const fresh = ledger.snapshot(['elbow_flexion_r']);
-    s.check('provenance: snapshot is withheld after a teleport and resumes after the next step, with its evaluation time', `stale ${stale}; eval t ${fresh?.evalTime.toFixed(4)} vs state t ${core.time.toFixed(4)}`, 'stale, then eval = state − dt', stale && !!fresh && Math.abs(fresh.evalTime - (core.time - core.dt)) < 1e-12);
+    const freshOk = !!fresh && Math.abs(fresh.evalTime - (core.time - core.dt)) < 1e-12;
+    const freshMsg = `stale ${stale}; eval t ${fresh?.evalTime.toFixed(4)} vs state t ${core.time.toFixed(4)}`;
+    // servo gains changed between a completed step and its snapshot: the snapshot keeps the flags
+    // of the step that produced the forces
+    const elIdx = cmd.arm.joints.findIndex((j) => j.name === 'elbow_flexion_r');
+    const onBefore = ledger.compute().motorOn[elIdx];
+    cmd.arm.setServoFor(['elbow_flexion_r'], onBefore ? false : true);
+    const kept = ledger.compute().motorOn[elIdx] === onBefore;
+    core.step(1);
+    const flipped = ledger.compute().motorOn[elIdx] !== onBefore;
+    cmd.arm.setServoFor(['elbow_flexion_r'], !!onBefore);
+    s.check('provenance: changing servo gains after a step does not change that step\'s recorded motor flags (they change after the next step)', `before ${onBefore}, kept ${kept}, flipped after next step ${flipped}`, 'kept, then flipped', kept && flipped);
+    s.check('provenance: snapshot is withheld after a teleport and resumes after the next step, with its evaluation time', freshMsg, 'stale, then eval = state − dt', stale && freshOk);
     core.dispose();
   }
   {
