@@ -168,23 +168,29 @@ Done in the order the user asked: real-time performance first, then README, the 
 - motors (joint servos: torque, on/off state, mechanical power and work);
 - MuJoCo joint springs and damping;
 - custom tissue (end range, juncturae, DIP–PIP link);
-- end stops, shoulder-girdle coupling reactions, key contact, other contact, friction, external loads;
+- end stops, shoulder-girdle coupling reactions, thumb-opposition coupling reactions, key contact, other contact, friction, external loads;
 - gravity, velocity effects, inertia, and the residual.
 
-The categories reproduce MuJoCo's force arrays exactly (≤ 1e-15 N·m). The residual is the constraint solver's convergence error: ~1e-12 N·m normally, up to ~1e-3 N·m at contact onsets. It is reported, not hidden.
+The categories reproduce MuJoCo's force arrays exactly (≤ 1e-15 N·m). The residual equals the constraint solver's stationarity gradient: ~1e-12 N·m normally, up to ~1e-3 N·m at contact onsets (1–2 solver iterations there). It is reported, not hidden. Every equality constraint is classified explicitly. Each sample carries the time its forces were evaluated (the start of the completed step) and the motor flags of that step. The live snapshot is withheld after a reset or teleport until the next step.
 
 Where it shows up:
 - **Preset recorder:** a support record (12 featured joints × 14 quantities, every 2 ms) and a per-joint summary for all 29 pose joints. There is a separate support CSV export.
 - **Technique panel:** a live "what holds each joint" display.
 - **Readout rename:** the old "muscle effort" readout is now "integrated model activation (not energy, fatigue or injury)".
 
-Tests: `tests/stageA-support.test.ts`, 13/13. They cover:
+Tests: `tests/stageA-support.test.ts`, 17/17. They cover:
 - bookkeeping closure;
 - the gravity term against independent inverse dynamics;
 - a known 10 N load at the hand, taken up by the elbow motor with the opposite sign (2.933 vs −2.933 N·m);
 - observation-only recording (trajectories and strikes bit-identical);
 - an auditable record for every preset;
-- the arm-drop elbow motor recorded as off during its release.
+- the arm-drop elbow motor recorded as off during its release;
+- named-constraint attribution (girdle, thumb, DIP–PIP);
+- dense vs sparse Jacobians;
+- snapshot provenance after a teleport;
+- live snapshots every step leaving full state and strikes bit-identical.
+
+All of this was revised after ChatGPT's Stage A review (via the Codex CLI).
 
 **What it shows about the current presets (the audit the plan asked for):**
 - Motors assist 27–29 of the 29 pose joints in every preset.

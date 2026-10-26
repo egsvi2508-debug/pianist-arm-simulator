@@ -4,8 +4,9 @@
  * After a physics step, every arm degree of freedom's equation of motion is split into the
  * generalised forces acting ON it (N·m for hinges; + = the joint's positive direction):
  *
- *   inertia = M·q̈ = muscle + motor + passive + tissue + limit + coupling + contactKeys
- *                  + contactOther + friction + external + gravity + velocity   (+ residual)
+ *   inertia = M·q̈ = muscle + motor + passive + tissue + limit + girdleCoupling + thumbCoupling
+ *                  + contactKeys + contactOther + friction + external + gravity + velocity
+ *                  (+ residual)
  *
  *  muscle       native MuJoCo muscles, elastic-tendon Hill muscles, extensor-hood and lateral-band
  *               muscle tension (the last two are written into qfrc_applied by MuscleSystem.apply)
@@ -14,8 +15,10 @@
  *  tissue       custom passive tissue: finger end-range moments, juncturae bands, the soft
  *               DIP–PIP coupling (oblique retinacular ligament, an equality constraint)
  *  limit        joint/tendon limit reactions (end stops)
- *  coupling     equality-constraint reactions of the shoulder-girdle rhythm (a kinematic
- *               boundary assumption, not a muscle or tissue model)
+ *  girdleCoupling  equality-constraint reactions of the shoulder-girdle rhythm (MoBL: clavicle
+ *               and scapula follow humeral elevation; a kinematic boundary assumption)
+ *  thumbCoupling   reaction of the prescribed thumb CMC opposition rotation (cmc_rotation =
+ *               −0.3·cmc_flexion; a kinematic assumption, not a muscle or tissue model)
  *  contactKeys  contacts between the arm and piano keys; contactOther: all other contacts
  *  friction     dof/tendon friction loss
  *  external     user-applied body forces (xfrc_applied) and any qfrc_applied not attributed above
@@ -23,11 +26,18 @@
  *
  * The balance uses MuJoCo's forward dynamics of the step (the stored q̈ belongs to the stored
  * forces; the implicit integrator's damping correction enters only the velocity update). The
- * categories reproduce MuJoCo's force arrays exactly; the residual is the constraint solver's
- * convergence error (~1e-12 N·m normally, up to ~1e-3 N·m at contact onsets, where the solver
- * stops after 1–2 Newton iterations once its tolerance is met). Reported, never hidden. The trunk is fixed and the
- * shoulder girdle is coupled to humeral elevation: the support the trunk provides is NOT
+ * categories reproduce MuJoCo's force arrays exactly; the residual equals the constraint solver's
+ * stationarity gradient (M·q̈ − f_smooth − Jᵀf at the solver's final iterate): ~1e-12 N·m
+ * normally, up to ~1e-3 N·m at contact onsets, where the solver reported 1–2 Newton iterations
+ * (its exact stopping condition is not recorded here). Reported, never hidden. The trunk is fixed
+ * and the shoulder girdle is coupled to humeral elevation: the support the trunk provides is NOT
  * accounted here (disclosed boundary condition).
+ *
+ * Provenance: after mj_step the force arrays describe the dynamics evaluated at the START of that
+ * step (time t − dt), while qpos/time have already advanced. Each sample therefore carries its
+ * evaluation time, and the motor on/off flags captured right after that step (commands may change
+ * servo gains between steps). A sample is stale (null snapshot) after a reset or teleport until the
+ * next step completes.
  *
  * Observation only: it reads simulation data and writes only its own buffers.
  */
@@ -36,7 +46,7 @@ import type { Arm } from './arm';
 import type { MuscleSystem } from './muscles';
 import type { MJ } from './mujoco-loader';
 
-export const SUPPORT_CATEGORIES = ['muscle', 'motor', 'passive', 'tissue', 'limit', 'coupling', 'contactKeys', 'contactOther', 'friction', 'external', 'gravity', 'velocity'] as const;
+export const SUPPORT_CATEGORIES = ['muscle', 'motor', 'passive', 'tissue', 'limit', 'girdleCoupling', 'thumbCoupling', 'contactKeys', 'contactOther', 'friction', 'external', 'gravity', 'velocity'] as const;
 export type SupportCategory = (typeof SUPPORT_CATEGORIES)[number];
 
 export interface SupportSample {
@@ -46,8 +56,12 @@ export interface SupportSample {
   residual: Float64Array;
   /** motor (servo) mechanical power per pose joint (W, + = motor does positive work) */
   motorPower: Float64Array;
-  /** whether each pose joint's servo is enabled (gain > 0) */
+  /** whether each pose joint's servo was enabled (gain > 0) during the evaluated step */
   motorOn: Uint8Array;
+  /** simulation time at which these forces were evaluated (start of the completed step) */
+  evalTime: number;
+  /** false if the state changed outside a step since the last completed step (stale arrays) */
+  valid: boolean;
 }
 
 export class SupportLedger {
@@ -57,7 +71,9 @@ export class SupportLedger {
   private ftBuf: { GetView(): Float64Array; delete(): void };
   private actKind: Int8Array; // 0 none, 1 muscle, 2 motor
   private keyBody: Uint8Array;
-  private eqKind: Int8Array; // per equality: 1 coupling, 2 tissue
+  private eqKind: Int8Array; // per equality: 1 girdle coupling, 2 tissue (DIP–PIP), 3 thumb coupling
+  /** captured right after each step: which step, its evaluation time, the servo flags it used */
+  private last = { stepCount: -1, epoch: -1, evalTime: NaN, motorOn: new Uint8Array(0) };
   private hinge: { dof: number; jid: number; body: number; slide: boolean }[] = [];
   private mj: MJ;
 
@@ -70,7 +86,9 @@ export class SupportLedger {
       by: Object.fromEntries(SUPPORT_CATEGORIES.map((c) => [c, z()])) as Record<SupportCategory, Float64Array>,
       inertia: z(), residual: z(),
       motorPower: new Float64Array(arm.joints.length), motorOn: new Uint8Array(arm.joints.length),
+      evalTime: NaN, valid: false,
     };
+    this.last.motorOn = new Uint8Array(arm.joints.length);
     this.mulBuf = new mj.DoubleBuffer(m.nv);
     this.ftBuf = new mj.DoubleBuffer(m.nv);
     this.actKind = new Int8Array(m.nu);
@@ -84,8 +102,18 @@ export class SupportLedger {
     this.eqKind = new Int8Array(m.neq);
     for (let e = 0; e < m.neq; e++) {
       const nm = mj.mj_id2name(m, mj.mjtObj.mjOBJ_EQUALITY.value, e) ?? '';
-      this.eqKind[e] = nm.startsWith('dip_pip') ? 2 : 1;
+      // every equality must be classified explicitly (an unknown one would be mislabelled)
+      if (nm.startsWith('dip_pip')) this.eqKind[e] = 2;
+      else if (nm === 'thumb_opposition_rotation') this.eqKind[e] = 3;
+      else if (/_con_r$/.test(nm)) this.eqKind[e] = 1;
+      else throw new Error(`support accounting: unclassified equality constraint '${nm}'`);
     }
+    // capture the step's provenance (registered before any recorder so it runs first)
+    core.postStep.push(() => {
+      const g = core.model.actuator_gainprm;
+      this.last.stepCount = core.stepCount; this.last.epoch = core.epoch; this.last.evalTime = core.data.time - core.dt;
+      arm.joints.forEach((j, k) => { this.last.motorOn[k] = j.servo >= 0 && g[10 * j.servo] > 0 ? 1 : 0; });
+    });
     const HINGE = mj.mjtJoint.mjJNT_HINGE.value, SLIDE = mj.mjtJoint.mjJNT_SLIDE.value;
     for (let j = 0; j < m.njnt; j++) {
       const t = m.jnt_type[j];
@@ -147,7 +175,7 @@ export class SupportLedger {
       if (f === 0) continue;
       const t = et[r];
       let tgt: Float64Array;
-      if (t === EQ) tgt = this.eqKind[eid[r]] === 2 ? B.tissue : B.coupling;
+      if (t === EQ) { const k = this.eqKind[eid[r]]; tgt = k === 2 ? B.tissue : k === 3 ? B.thumbCoupling : B.girdleCoupling; }
       else if (t === FD || t === FT) tgt = B.friction;
       else if (t === LJ || t === LT) tgt = B.limit;
       else {
@@ -180,19 +208,22 @@ export class SupportLedger {
       for (const c of SUPPORT_CATEGORIES) sum += B[c][i];
       S.residual[i] = Ma[i] - sum;
     }
-    // motors: enable state and mechanical power
-    const gp = m.actuator_gainprm, av = d.actuator_velocity;
+    // motors: enable state (as captured after the evaluated step) and mechanical power
+    const av = d.actuator_velocity, L = this.last;
+    S.valid = L.stepCount === this.core.stepCount && L.epoch === this.core.epoch;
+    S.evalTime = L.evalTime;
     this.arm.joints.forEach((j, k) => {
       if (j.servo < 0) { S.motorOn[k] = 0; S.motorPower[k] = 0; return; }
-      S.motorOn[k] = gp[10 * j.servo] > 0 ? 1 : 0;
+      S.motorOn[k] = L.motorOn[k];
       S.motorPower[k] = af[j.servo] * av[j.servo];
     });
     return S;
   }
 
   /** Compact per-pose-joint snapshot for the UI: [joint, values by category…, inertia, residual]. */
-  snapshot(joints: string[]): { joints: string[]; categories: readonly string[]; values: number[][]; motorOn: number[]; motorPower: number[] } {
+  snapshot(joints: string[]): { joints: string[]; categories: readonly string[]; values: number[][]; motorOn: number[]; motorPower: number[]; evalTime: number } | null {
     const S = this.compute();
+    if (!S.valid) return null; // state changed outside a step: wait for the next completed step
     const idx = joints.map((n) => this.arm.joints.findIndex((j) => j.name === n));
     return {
       joints, categories: [...SUPPORT_CATEGORIES, 'inertia', 'residual'],
@@ -203,6 +234,7 @@ export class SupportLedger {
       }),
       motorOn: idx.map((k) => (k >= 0 ? S.motorOn[k] : 0)),
       motorPower: idx.map((k) => (k >= 0 ? S.motorPower[k] : 0)),
+      evalTime: S.evalTime,
     };
   }
 

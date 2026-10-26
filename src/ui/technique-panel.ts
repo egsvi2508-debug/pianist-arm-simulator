@@ -9,7 +9,7 @@ import type { SimClient } from '../sim-client';
 
 interface PresetMeta { id: string; label: string; text: string }
 interface TechFrame { running: string | null; last: { name: string; readouts: [string, string][]; n: number } | null; pad: number[] }
-interface SupportFrame { joints: string[]; categories: string[]; values: number[][]; motorOn: number[]; motorPower: number[] }
+interface SupportFrame { joints: string[]; categories: string[]; values: number[][]; motorOn: number[]; motorPower: number[]; evalTime: number }
 
 /** support categories as a pianist would name them, and their colours */
 const SUPPORT_VIEW: { key: string; label: string; color: string }[] = [
@@ -18,12 +18,15 @@ const SUPPORT_VIEW: { key: string; label: string; color: string }[] = [
   { key: 'passive', label: 'joint springs & damping', color: '#8fa3b8' },
   { key: 'tissue', label: 'tissue (end range, tendon bands, DIP–PIP link)', color: '#c58cf0' },
   { key: 'limit', label: 'end stops', color: '#6b7a8c' },
-  { key: 'coupling', label: 'shoulder-girdle coupling (assumed)', color: '#4c5a6a' },
+  { key: 'girdleCoupling', label: 'shoulder-girdle coupling (assumed)', color: '#4c5a6a' },
+  { key: 'thumbCoupling', label: 'thumb opposition coupling (assumed)', color: '#7a6a4c' },
   { key: 'contactKeys', label: 'keys pushing back', color: '#62c27a' },
   { key: 'contactOther', label: 'other contact', color: '#3f8a52' },
+  { key: 'friction', label: 'friction', color: '#9c7b5a' },
   { key: 'external', label: 'external', color: '#ffffff' },
   { key: 'gravity', label: 'gravity', color: '#5aa7e0' },
   { key: 'velocity', label: 'motion (velocity effects)', color: '#a0a0a0' },
+  { key: 'residual', label: 'residual (solver convergence)', color: '#ff00ff' },
 ];
 const SUPPORT_JOINT_LABEL: Record<string, string> = {
   shoulder_elv_r: 'shoulder elev.', elv_angle_r: 'shoulder plane', shoulder_rot_r: 'shoulder rot.', elbow_flexion_r: 'elbow',

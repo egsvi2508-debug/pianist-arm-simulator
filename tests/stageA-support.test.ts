@@ -59,7 +59,7 @@ export async function run(): Promise<boolean> {
         maxRes = Math.max(maxRes, Math.abs(S.residual[i]));
         maxAct = Math.max(maxAct, Math.abs(S.by.muscle[i] + S.by.motor[i] - app.muscle[i] - d.qfrc_actuator[i]));
         maxPas = Math.max(maxPas, Math.abs(S.by.passive[i] - d.qfrc_passive[i]));
-        maxCon = Math.max(maxCon, Math.abs(S.by.limit[i] + S.by.coupling[i] + S.by.contactKeys[i] + S.by.contactOther[i] + S.by.friction[i] + S.by.tissue[i] - app.tissue[i] - d.qfrc_constraint[i]));
+        maxCon = Math.max(maxCon, Math.abs(S.by.limit[i] + S.by.girdleCoupling[i] + S.by.thumbCoupling[i] + S.by.contactKeys[i] + S.by.contactOther[i] + S.by.friction[i] + S.by.tissue[i] - app.tissue[i] - d.qfrc_constraint[i]));
       }
     }
     core.dispose();
@@ -140,6 +140,67 @@ export async function run(): Promise<boolean> {
     const win = r.support!.rows.filter((x) => x[0] > 0.46 && x[0] < 0.52);
     const off = win.every((x) => x[on] === 0 && Math.abs(x[mt]) < 1e-9);
     s.check('arm drop: elbow motor recorded as off with zero torque during its 0.45–0.53 s release', `${win.length} samples`, 'all off', win.length > 0 && off);
+  }
+  // ---------------------------------------------------------------- named-constraint attribution
+  {
+    // per equality row, Jᵀf computed independently and grouped by constraint NAME, compared with
+    // the ledger's categories (aggregate closure cannot detect category swaps)
+    const { core, cmd, ledger } = await setup();
+    const { mj, model: m, data: d } = core;
+    await cmd.run('preset', ['fingerStrike'], h);
+    core.step(1200);
+    const S = ledger.compute();
+    const nv = m.nv, EQ = mj.mjtConstraint.mjCNSTR_EQUALITY.value;
+    const girdle = new Float64Array(nv), thumb = new Float64Array(nv), dip = new Float64Array(nv);
+    const jr = d.efc_J_rowadr, jn = d.efc_J_rownnz, jc = d.efc_J_colind, J = d.efc_J, et = d.efc_type, ei = d.efc_id, ef = d.efc_force;
+    let nThumb = 0, nDip = 0, nGirdle = 0;
+    for (let r = 0; r < d.nefc; r++) {
+      if (et[r] !== EQ) continue;
+      const nm = mj.mj_id2name(m, mj.mjtObj.mjOBJ_EQUALITY.value, ei[r]) ?? '';
+      const tgt = nm === 'thumb_opposition_rotation' ? (nThumb++, thumb) : nm.startsWith('dip_pip') ? (nDip++, dip) : (nGirdle++, girdle);
+      for (let q = jr[r]; q < jr[r] + jn[r]; q++) tgt[jc[q]] += J[q] * ef[r];
+    }
+    const app = cmd.muscles!.appliedBy.tissue;
+    let eG = 0, eT = 0, eD = 0;
+    for (let i = 0; i < nv; i++) { eG = Math.max(eG, Math.abs(S.by.girdleCoupling[i] - girdle[i])); eT = Math.max(eT, Math.abs(S.by.thumbCoupling[i] - thumb[i])); eD = Math.max(eD, Math.abs(S.by.tissue[i] - app[i] - dip[i])); }
+    s.check('named attribution: shoulder-girdle, thumb-opposition and DIP–PIP equality forces land in their own categories', `girdle ${eG.toExponential(1)}, thumb ${eT.toExponential(1)}, DIP–PIP ${eD.toExponential(1)} N·m (${nGirdle}/${nThumb}/${nDip} rows)`, 'each < 1e-12, all three present', eG < 1e-12 && eT < 1e-12 && eD < 1e-12 && nGirdle > 0 && nThumb > 0 && nDip > 0);
+    // forced-dense Jacobian: same categories as the sparse evaluation of the same state
+    mj.mj_forward(m, d);
+    const sparse = Object.fromEntries(SUPPORT_CATEGORIES.map((c) => [c, Float64Array.from(ledger.compute().by[c])]));
+    const jac0 = m.opt.jacobian;
+    m.opt.jacobian = mj.mjtJacobian.mjJAC_DENSE.value;
+    mj.mj_forward(m, d);
+    const dense = ledger.compute();
+    let eDense = 0;
+    for (const c of SUPPORT_CATEGORIES) for (let i = 0; i < nv; i++) eDense = Math.max(eDense, Math.abs(dense.by[c][i] - sparse[c][i]));
+    m.opt.jacobian = jac0;
+    s.check('dense and sparse constraint Jacobians give the same categories (same state)', `${eDense.toExponential(1)} N·m`, '< 1e-9', eDense < 1e-9);
+    // a teleport makes the stored forces stale until the next completed step
+    cmd.arm.teleport(cmd.arm.angles());
+    const stale = ledger.snapshot(['elbow_flexion_r']) === null;
+    core.step(1);
+    const fresh = ledger.snapshot(['elbow_flexion_r']);
+    s.check('provenance: snapshot is withheld after a teleport and resumes after the next step, with its evaluation time', `stale ${stale}; eval t ${fresh?.evalTime.toFixed(4)} vs state t ${core.time.toFixed(4)}`, 'stale, then eval = state − dt', stale && !!fresh && Math.abs(fresh.evalTime - (core.time - core.dt)) < 1e-12);
+    core.dispose();
+  }
+  {
+    // repeated live-frame calls (as the UI does every frame) must not perturb the simulation:
+    // full state and complete strike records identical with and without a snapshot every step
+    const runLive = async (live: boolean) => {
+      const { core, cmd, ledger } = await setup();
+      await cmd.run('preset', ['fingerStrike'], h);
+      const T = cmd.technique!;
+      let n = 0;
+      while (T.running && n++ < 12000) { core.step(1); core.drainEvents(); if (live) { ledger.snapshot(['elbow_flexion_r', 'mcp2_flexion_r']); cmd.frameExtra(); } }
+      const d = core.data;
+      const state = [...Array.from(d.qpos), ...Array.from(d.qvel), ...Array.from(d.act)];
+      const strikes = JSON.stringify(T.last!.strikes);
+      core.dispose();
+      return { state, strikes };
+    };
+    const a = await runLive(true), b = await runLive(false);
+    const same = a.state.length === b.state.length && a.state.every((v, i) => v === b.state[i]) && a.strikes === b.strikes;
+    s.check('observation only: live snapshots + frame extras every step leave full state and strike records bit-identical', same, 'true', same);
   }
   return s.print();
 }

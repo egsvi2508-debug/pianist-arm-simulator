@@ -22,6 +22,10 @@ export class SimCore {
   piano!: PianoAction;
   dt = 0.001;
   stepCount = 0;
+  /** incremented whenever the state is changed outside a step (reset, teleport): observers use it
+   *  to know that the stored forces no longer belong to a completed step */
+  epoch = 0;
+  touch() { this.epoch++; }
   /** hooks run before each mj_step (controllers, presets, muscles) */
   preStep: ((core: SimCore) => void)[] = [];
   postStep: ((core: SimCore) => void)[] = [];
@@ -79,6 +83,7 @@ export class SimCore {
     this.piano.resetState();
     this.mj.mj_forward(this.model, this.data);
     this.stepCount = 0;
+    this.epoch++;
   }
 
   /** Lets the model settle at rest (keys onto their rails, hammers onto the jacks). */

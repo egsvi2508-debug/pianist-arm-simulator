@@ -125,6 +125,7 @@ export class Arm {
     this.applyCouplings(data.qpos);
     for (let i = 0; i < model.nv; i++) data.qvel[i] = 0;
     this.mj.mj_forward(model, data);
+    this.core.touch();
   }
 
   applyCouplings(qpos: Float64Array) {

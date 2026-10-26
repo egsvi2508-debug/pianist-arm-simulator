@@ -530,7 +530,9 @@ export class Technique {
 
   private static SUPPORT_COLS = [...SUPPORT_CATEGORIES, 'inertia', 'residual'] as const;
   private startSupportRecord() {
-    const cols = ['t_s'];
+    // t_eval_s: when these forces were evaluated (start of the completed step); t_state_s: the
+    // recorder's time base (state after the step, as in the main recording)
+    const cols = ['t_eval_s', 't_state_s'];
     for (const j of FEATURED_SUPPORT_JOINTS) for (const c of Technique.SUPPORT_COLS) cols.push(`${j}_${c}_Nm`);
     for (const j of FEATURED_SUPPORT_JOINTS) cols.push(`${j}_motor_on`, `${j}_motor_power_W`);
     this.supRec = { columns: cols, rows: [] };
@@ -542,7 +544,7 @@ export class Technique {
     if (!this.supRec || !this.supAcc) return;
     const S = this.ledger.compute(), A = this.supAcc, dtS = 2 * this.core.dt;
     const val = (c: string, dof: number) => (c === 'inertia' ? S.inertia[dof] : c === 'residual' ? S.residual[dof] : S.by[c as keyof typeof S.by][dof]);
-    const row: number[] = [t];
+    const row: number[] = [S.evalTime - this.t0, t];
     const fIdx = FEATURED_SUPPORT_JOINTS.map((n) => this.arm.joints.findIndex((j) => j.name === n));
     for (const k of fIdx) { const dof = k >= 0 ? this.arm.joints[k].dadr : -1; for (const c of Technique.SUPPORT_COLS) row.push(dof >= 0 ? val(c, dof) : 0); }
     for (const k of fIdx) row.push(k >= 0 ? S.motorOn[k] : 0, k >= 0 ? S.motorPower[k] : 0);
@@ -621,10 +623,19 @@ export class Technique {
 /** CSV of a recording's support record (what holds and moves each featured joint, N·m). */
 export function supportCsv(r: PresetRecord | null, dt: number): string {
   if (!r?.support) return '';
-  const lines = [`# preset ${r.name}: support accounting (generalised forces acting on each joint, + = joint's positive direction; inertia = sum of categories + residual); fixed timestep ${dt * 1000} ms, sampled every 2 ms`,
-    '# trunk fixed and shoulder girdle coupled to humeral elevation (boundary conditions; their support is not accounted)'];
+  const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toExponential(5));
+  const lines = [`# preset ${r.name}: support accounting (generalised forces acting on each joint, + = joint's positive direction; inertia = sum of categories + residual; residual = constraint-solver stationarity gradient); fixed timestep ${dt * 1000} ms, sampled every 2 ms`,
+    '# t_eval_s = time the forces were evaluated (start of the completed step); t_state_s = state time after that step',
+    '# boundary conditions: trunk fixed; shoulder girdle coupled to humeral elevation; thumb CMC opposition rotation prescribed (their support is not muscle and not accounted further)'];
   lines.push(r.support.columns.join(','));
-  for (const row of r.support.rows) lines.push(row.map((v) => (Number.isInteger(v) ? String(v) : v.toExponential(5))).join(','));
+  for (const row of r.support.rows) lines.push(row.map(fmt).join(','));
+  // summary over the whole recording for every pose joint (RMS torque per category, motor peak, work, on-time)
+  const sum = r.supportSummary ?? [];
+  if (sum.length) {
+    const cats = Object.keys(sum[0].rms);
+    lines.push('', '# summary per pose joint over the recording', ['joint', ...cats.map((c) => `${c}_rms_Nm`), 'motor_peak_Nm', 'motor_work_J', 'motor_abs_work_J', 'motor_on_fraction'].join(','));
+    for (const x of sum) lines.push([x.joint, ...cats.map((c) => fmt(x.rms[c])), fmt(x.motorPeak), fmt(x.motorWork), fmt(x.motorAbsWork), fmt(x.motorOnFraction)].join(','));
+  }
   return lines.join('\n') + '\n';
 }
 
