@@ -1,3 +1,4 @@
+export {};
 /** Runs one acceptance suite in its own process (each suite creates many MuJoCo simulations; separate
  *  processes keep the 2 GB WebAssembly heap from fragmenting across suites). */
 const loaders: Record<string, () => Promise<{ run: () => Promise<boolean> }>> = {
