@@ -7,7 +7,8 @@ import { Arm } from './arm';
 import { fiveFingerPosture } from './postures';
 import { MuscleSystem, type HillSpecJson } from './muscles';
 import { HoldPosture } from './posture';
-import { Technique, type PresetName, PRESET_INFO } from './technique';
+import { Technique, type PresetName, PRESET_INFO, supportCsv } from './technique';
+import { FEATURED_SUPPORT_JOINTS } from './support';
 import type { PianoEvent } from './piano-action';
 import type { SimCore } from './sim-core';
 
@@ -152,7 +153,9 @@ export class ArmCommands extends WorkerCommands {
     const force = Float32Array.from(this.muscles.forces());
     const T = this.technique;
     const tech = T ? { running: T.running, last: T.last ? { name: T.last.name, readouts: T.last.readouts, n: T.last.rows.length } : null, pad: T.padForces() } : null;
-    return { ...base, act, force, paths: this.musclePaths(), holdResidual: this.hold?.lastResidual ?? 0, tech };
+    // live support accounting of the featured joints (what holds the arm right now)
+    const support = T ? T.ledger.snapshot(FEATURED_SUPPORT_JOINTS) : null;
+    return { ...base, act, force, paths: this.musclePaths(), holdResidual: this.hold?.lastResidual ?? 0, tech, support };
   }
 
   /**
@@ -244,9 +247,10 @@ export class ArmCommands extends WorkerCommands {
       }
       case 'presetData': {
         const r = this.technique?.last;
-        return r ? { name: r.name, columns: r.columns, rows: r.rows, strikes: r.strikes, readouts: r.readouts } : null;
+        return r ? { name: r.name, columns: r.columns, rows: r.rows, strikes: r.strikes, readouts: r.readouts, supportSummary: r.supportSummary ?? [] } : null;
       }
       case 'presetCSV': return this.technique?.csv() ?? '';
+      case 'presetSupportCSV': return supportCsv(this.technique?.last ?? null, this.core.dt);
       case 'muscleState': {
         if (!ms) return null;
         const f = ms.forces(), a = ms.activations();

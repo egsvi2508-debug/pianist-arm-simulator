@@ -13,7 +13,9 @@
  * movement itself is driven by muscles (finger stroke, forearm rotation) or by gravity (arm weight).
  *
  * The recorder samples every 2 ms while a preset runs: fingertip–key contact force per finger, key
- * dip and speed, joint angles, muscle activations; strike events come from the piano action.
+ * dip and speed, joint angles, muscle activations; strike events come from the piano action. It also
+ * keeps a support record (src/physics/support.ts): what holds and moves each joint — muscles,
+ * motors, passive tissue, contact, constraints, gravity — so the servo assistance is auditable.
  */
 import type { SimCore } from './sim-core';
 import type { Arm } from './arm';
@@ -23,6 +25,7 @@ import type { StrikeEvent } from './piano-action';
 import { fiveFingerPosture } from './postures';
 import { midiFromName, buildKeys } from '../shared/keyboard';
 import { SIM } from '../../config/sim.config';
+import { SupportLedger, SUPPORT_CATEGORIES, FEATURED_SUPPORT_JOINTS } from './support';
 
 const FINGER_ANGLE_JOINTS = ['cmc_flexion', 'ip_flexion_r', 'mcp2_flexion_r', 'pm2_flexion_r', 'mcp3_flexion_r', 'pm3_flexion_r', 'mcp4_flexion_r', 'pm4_flexion', 'mcp5_flexion_r', 'pm5_flexion_r'];
 const TIP_COLS = ['th', 'f2', 'f3', 'f4', 'f5'].flatMap((f) => [`${f}_tip_across_mm`, `${f}_tip_in_mm`, `${f}_tip_height_mm`]);
@@ -207,6 +210,22 @@ export interface PresetRecord {
   rows: number[][];
   strikes: StrikeEvent[];
   readouts: [string, string][];
+  /** support record: per featured joint and category (N·m), same 2 ms sampling as `rows` */
+  support?: { columns: string[]; rows: number[][] };
+  /** per pose joint over the whole recording (torques N·m, power W, work J) */
+  supportSummary?: SupportJointSummary[];
+}
+
+export interface SupportJointSummary {
+  joint: string;
+  /** RMS of each category's torque */
+  rms: Record<string, number>;
+  /** peak |motor torque| */
+  motorPeak: number;
+  /** ∫ motor power dt (net mechanical work) and ∫ |motor power| dt */
+  motorWork: number; motorAbsWork: number;
+  /** fraction of samples with the joint's servo enabled */
+  motorOnFraction: number;
 }
 
 /** Hammer speed → dynamic marking (Askenfelt & Jansson 1991: pp ≈ 1 m/s … ff ≈ 5–6 m/s at C4). */
@@ -226,6 +245,10 @@ export class Technique {
   private tick = 0;
   private armWeight: number;
   private watchedMuscles = ['FDS3', 'FDP3', 'EDC3', 'ECRB', 'FCU', 'PT', 'SUP', 'DELT1', 'BIClong', 'TRIlong'];
+  /** support accounting (observation only) */
+  readonly ledger: SupportLedger;
+  private supRec: { columns: string[]; rows: number[][] } | null = null;
+  private supAcc: { sq: Float64Array[]; motorPeak: Float64Array; work: Float64Array; absWork: Float64Array; on: Float64Array; n: number } | null = null;
 
   /** called when a preset ends (the owner restores its control mode) */
   onFinish: (() => void) | null = null;
@@ -243,6 +266,7 @@ export class Technique {
     // weight of the whole free arm (upper arm + forearm + hand), de Leva 1996
     const P = SIM.pianist;
     this.armWeight = (P.upperArmMassFraction.v + P.forearmMassFraction.v + P.handMassFraction.v) * P.bodyMass.v * SIM.physics.gravity.v;
+    this.ledger = new SupportLedger(core, arm, muscles);
     core.postStep.push(() => this.record());
   }
 
@@ -410,6 +434,7 @@ export class Technique {
     this.running = name;
     const cols = ['t_s', ...P.keys.map((k) => `dip_${k}_mm`), ...P.keys.map((k) => `keyvel_${k}_mps`), 'force_thumb_N', 'force_f2_N', 'force_f3_N', 'force_f4_N', 'force_f5_N', 'wrist_flex_deg', 'elbow_flex_deg', 'pro_sup_deg', 'shoulder_elv_deg', ...FINGER_ANGLE_COLS, ...TIP_COLS, 'sum_activation', ...this.watchedMuscles.map((n) => `act_${n}`)];
     this.rec = { name, columns: cols, rows: [], strikes: [], readouts: [], t0: this.t0 };
+    this.startSupportRecord();
     this.keyMidis = P.keys.map(midiFromName);
     const all = buildKeys();
     this.keyGeo = this.keyMidis.map((m) => { const k = all.find((x) => x.midi === m)!; return { x: k.xCenter, z: k.topZ }; });
@@ -500,6 +525,43 @@ export class Technique {
     row.push(sum);
     for (const n of this.watchedMuscles) { const i = this.muscles.muscles.findIndex((x) => x.name === n); row.push(i >= 0 ? act[i] : 0); }
     this.rec.rows.push(row);
+    this.recordSupport(row[0]);
+  }
+
+  private static SUPPORT_COLS = [...SUPPORT_CATEGORIES, 'inertia', 'residual'] as const;
+  private startSupportRecord() {
+    const cols = ['t_s'];
+    for (const j of FEATURED_SUPPORT_JOINTS) for (const c of Technique.SUPPORT_COLS) cols.push(`${j}_${c}_Nm`);
+    for (const j of FEATURED_SUPPORT_JOINTS) cols.push(`${j}_motor_on`, `${j}_motor_power_W`);
+    this.supRec = { columns: cols, rows: [] };
+    const nJ = this.arm.joints.length, nC = Technique.SUPPORT_COLS.length;
+    this.supAcc = { sq: Array.from({ length: nC }, () => new Float64Array(nJ)), motorPeak: new Float64Array(nJ), work: new Float64Array(nJ), absWork: new Float64Array(nJ), on: new Float64Array(nJ), n: 0 };
+  }
+  /** one support sample (every recorded row, 2 ms): featured joints in full, all pose joints summarised */
+  private recordSupport(t: number) {
+    if (!this.supRec || !this.supAcc) return;
+    const S = this.ledger.compute(), A = this.supAcc, dtS = 2 * this.core.dt;
+    const val = (c: string, dof: number) => (c === 'inertia' ? S.inertia[dof] : c === 'residual' ? S.residual[dof] : S.by[c as keyof typeof S.by][dof]);
+    const row: number[] = [t];
+    const fIdx = FEATURED_SUPPORT_JOINTS.map((n) => this.arm.joints.findIndex((j) => j.name === n));
+    for (const k of fIdx) { const dof = k >= 0 ? this.arm.joints[k].dadr : -1; for (const c of Technique.SUPPORT_COLS) row.push(dof >= 0 ? val(c, dof) : 0); }
+    for (const k of fIdx) row.push(k >= 0 ? S.motorOn[k] : 0, k >= 0 ? S.motorPower[k] : 0);
+    this.supRec.rows.push(row);
+    this.arm.joints.forEach((j, k) => {
+      Technique.SUPPORT_COLS.forEach((c, ci) => { const v = val(c, j.dadr); A.sq[ci][k] += v * v; });
+      A.motorPeak[k] = Math.max(A.motorPeak[k], Math.abs(S.by.motor[j.dadr]));
+      A.work[k] += S.motorPower[k] * dtS; A.absWork[k] += Math.abs(S.motorPower[k]) * dtS; A.on[k] += S.motorOn[k];
+    });
+    A.n++;
+  }
+  private supportSummary(): SupportJointSummary[] {
+    const A = this.supAcc;
+    if (!A || !A.n) return [];
+    return this.arm.joints.map((j, k) => ({
+      joint: j.name,
+      rms: Object.fromEntries(Technique.SUPPORT_COLS.map((c, ci) => [c, Math.sqrt(A.sq[ci][k] / A.n)])),
+      motorPeak: A.motorPeak[k], motorWork: A.work[k], motorAbsWork: A.absWork[k], motorOnFraction: A.on[k] / A.n,
+    }));
   }
 
   noteStrikes(ev: { type: string }[]) {
@@ -529,7 +591,17 @@ export class Technique {
     ro.push(['peak fingertip force', `${peakF.toFixed(1)} N (${digitName(peakDigit)})`]);
     ro.push(['= share of the arm’s weight', `${((100 * peakF) / this.armWeight).toFixed(0)} % of ${this.armWeight.toFixed(0)} N`]);
     ro.push(['wrist movement during the preset', `${(Math.max(...wristFlex) - Math.min(...wristFlex)).toFixed(1)}°`]);
-    ro.push(['muscle effort (∫ Σ activation dt)', `${effort.toFixed(2)} s`]);
+    ro.push(['integrated model activation (∫ Σ a dt; not energy, fatigue or injury)', `${effort.toFixed(2)} s`]);
+    // support accounting: how much of the result depends on the motors (joint servos)
+    r.support = this.supRec ?? undefined;
+    r.supportSummary = this.supportSummary();
+    const label = (n: string) => this.arm.byName.get(n)?.label ?? n;
+    const assisted = r.supportSummary.filter((x) => x.rms.motor > 0.005).sort((a, b) => b.rms.motor - a.rms.motor);
+    const maxRes = Math.max(0, ...r.supportSummary.map((x) => x.rms.residual));
+    ro.push(['joints assisted by motors (RMS torque > 0.005 N·m)', `${assisted.length} of ${r.supportSummary.length}`]);
+    for (const x of assisted.slice(0, 4)) ro.push([`  ${label(x.joint)}`, `motor ${x.rms.motor.toFixed(3)} N·m RMS (peak ${x.motorPeak.toFixed(2)}), muscles ${x.rms.muscle.toFixed(3)}, gravity ${x.rms.gravity.toFixed(3)} N·m RMS; motor on ${(100 * x.motorOnFraction).toFixed(0)} % of the time, work ${x.motorWork.toFixed(3)} J (|work| ${x.motorAbsWork.toFixed(3)} J)`]);
+    ro.push(['torque-balance residual (constraint-solver convergence)', `${maxRes.toExponential(1)} N·m RMS (max over joints)`]);
+    this.supRec = null; this.supAcc = null;
     r.readouts = ro;
     this.last = r;
     this.rec = null;
@@ -544,6 +616,16 @@ export class Technique {
     for (const row of r.rows) lines.push(row.map((v) => (Number.isInteger(v) ? String(v) : v.toFixed(5))).join(','));
     return lines.join('\n') + '\n';
   }
+}
+
+/** CSV of a recording's support record (what holds and moves each featured joint, N·m). */
+export function supportCsv(r: PresetRecord | null, dt: number): string {
+  if (!r?.support) return '';
+  const lines = [`# preset ${r.name}: support accounting (generalised forces acting on each joint, + = joint's positive direction; inertia = sum of categories + residual); fixed timestep ${dt * 1000} ms, sampled every 2 ms`,
+    '# trunk fixed and shoulder girdle coupled to humeral elevation (boundary conditions; their support is not accounted)'];
+  lines.push(r.support.columns.join(','));
+  for (const row of r.support.rows) lines.push(row.map((v) => (Number.isInteger(v) ? String(v) : v.toExponential(5))).join(','));
+  return lines.join('\n') + '\n';
 }
 
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

@@ -6,7 +6,7 @@ A browser simulation of a seated pianist's right arm at a grand piano.
 
 There is no autonomous playing. The arm moves only when you pose it, excite muscles, press keys, or start one of the four fixed technique presets. What then happens at the keys is the physics' answer.
 
-Project state, review scores and known deviations are in [STATUS.md](STATUS.md); the design is in [PLAN.md](PLAN.md).
+Project state, review scores and known deviations are in [STATUS.md](STATUS.md); the design is in [PLAN.md](PLAN.md); the agreed goal and execution plan are in [docs/VISION.md](docs/VISION.md), and the validation protocol in [docs/VALIDATION.md](docs/VALIDATION.md).
 
 ## Start
 
@@ -43,7 +43,7 @@ Then open **http://127.0.0.1:5173/**.
   - forearm rotation (two thumb strokes on C4, the stronger one louder);
   - five fingers C–D–E–F–G.
 
-  Alongside them: a live chart of fingertip force per finger and key dip, technique readouts, and CSV export of the full 2 ms recording.
+  Alongside them: a live chart of fingertip force per finger and key dip, technique readouts, and CSV export of the full 2 ms recording. A **support display** shows, live, what holds each joint (muscles, motors, passive tissue, key contact, gravity …); yellow = joint motors, i.e. artificial assistance. The support record is exported as a separate CSV.
 - **Mouse:** click a key to press it with a virtual finger; drag to orbit, scroll to zoom.
 
 URL parameters (for testing):
