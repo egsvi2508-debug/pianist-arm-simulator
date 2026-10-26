@@ -9,6 +9,7 @@
 | 4 Playing | done, review pending | |
 | 5 Visuals | **deferred** (at the user's request: purely visual; skipped to go straight to Phase 6) | |
 | 6 Polish | done (performance, README, clean reinstall; review not run) | |
+| **Execution plan** | docs/VISION.md (agreed by Claude and ChatGPT, PR #1). Stage A in progress | |
 
 ## Phase 5 — Visuals: DEFERRED
 Skipped at the user's request (purely visual), to go straight to Phase 6 after Phase 4. Not done: skinned arm/hand mesh with skin and nails, shirt torso, skin/anatomy toggle, the piano interior materials and the other Phase 1 visual carry-overs. Unfinished groundwork for a procedural skin (signed-distance surface from the simulated skeleton, marching cubes, linear-blend skinning) is kept in `deferred/phase5-skin.ts`; it is not built or type-checked.
@@ -160,4 +161,49 @@ Done in the order the user asked: real-time performance first, then README, the 
 - quality low / medium / high with dynamic resolution and automatic downgrade.
 
 **Reviews:** the Phase 3 round-2 anatomist review, the Phase 4 piano-technician and anatomist reviews, and a Phase 6 review have not been run.
+
+## Stage A — Support accounting and validation protocol (docs/VISION.md §4)
+**Support accounting** (`src/physics/support.ts`): after a step, each arm joint's equation of motion is split into the torques acting on it:
+- muscles (native, elastic-tendon, extensor hood, lateral bands);
+- motors (joint servos: torque, on/off state, mechanical power and work);
+- MuJoCo joint springs and damping;
+- custom tissue (end range, juncturae, DIP–PIP link);
+- end stops, shoulder-girdle coupling reactions, thumb-opposition coupling reactions, key contact, other contact, friction, external loads;
+- gravity, velocity effects, inertia, and the residual.
+
+The categories reproduce MuJoCo's force arrays exactly (≤ 1e-15 N·m). The residual equals the constraint solver's stationarity gradient: ~1e-12 N·m normally, up to ~1e-3 N·m at contact onsets (1–2 solver iterations there). It is reported, not hidden. Every equality constraint is classified explicitly. Each sample carries the time its forces were evaluated (the start of the completed step) and the motor flags of that step. The live snapshot is withheld after a reset or teleport until the next step.
+
+Where it shows up:
+- **Preset recorder:** a support record (12 featured joints × 14 quantities, every 2 ms) and a per-joint summary for all 29 pose joints. There is a separate support CSV export.
+- **Technique panel:** a live "what holds each joint" display.
+- **Readout rename:** the old "muscle effort" readout is now "integrated model activation (not energy, fatigue or injury)".
+
+Tests: `tests/stageA-support.test.ts`, 18/18. They cover:
+- bookkeeping closure;
+- the gravity term against independent inverse dynamics;
+- a known 10 N load at the hand, taken up by the elbow motor with the opposite sign (2.933 vs −2.933 N·m);
+- observation-only recording (trajectories and strikes bit-identical);
+- an auditable record for every preset;
+- the arm-drop elbow motor recorded as off during its release;
+- named-constraint attribution (girdle, thumb, DIP–PIP);
+- dense vs sparse Jacobians;
+- snapshot provenance after a teleport;
+- live snapshots every step leaving full state and strikes bit-identical;
+- motor flags kept for the step that produced the forces, even when servo gains change before the snapshot.
+
+All of this was revised after ChatGPT's Stage A review (via the Codex CLI).
+
+**What it shows about the current presets (the audit the plan asked for):**
+- Motors assist 27–29 of the 29 pose joints in every preset.
+- At the elbow, motor torque is 2.5–3.2 N·m RMS against 0.34–0.62 N·m from muscles, while gravity is about 2.5 N·m.
+- So the presets' arm support is mostly artificial, as STATUS already stated qualitatively. This is now measured. Stage C addresses it.
+
+**Validation protocol:** `docs/VALIDATION.md`, declared before any tuning. It contains:
+- rules (calibration kept apart from validation; conditions matched or the mismatch stated; data-derived tolerances; unvalidated items labelled);
+- the first-milestone tasks;
+- engineering criteria E1–E7 (Stage C gate);
+- human-agreement criteria V1–V5 for Stage D: passive finger coupling (Lang & Schieber 2004, primary), active individuation (Häger-Ross & Schieber 2000), range of motion (Hume 1990), key force profile (Kinoshita 2007, upright piano: indicative), grand-action timing (Goebl 2005);
+- later-stage criteria;
+- the list of calibration data;
+- gaps and measurement routes.
 

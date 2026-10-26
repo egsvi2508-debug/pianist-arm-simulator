@@ -62,6 +62,13 @@ export class MuscleSystem {
   /** effective musculotendon length used by each compliant muscle's fibre (m) */
   effLength: Float64Array;
   private armDofs: number[] = [];
+  /**
+   * Support accounting (observation only): the generalised forces this system wrote into
+   * qfrc_applied during the last step, attributed where they are written (the summed array cannot
+   * be separated afterwards). muscle = extensor-hood and lateral-band muscle tension; tissue =
+   * finger end-range moments and juncturae tendinum bands.
+   */
+  appliedBy: { muscle: Float64Array; tissue: Float64Array };
   /** finger/thumb joints with an exponential end-range (capsule/ligament) passive moment */
   private endRange: { q: number; dof: number; lo: number; hi: number }[] = [];
 
@@ -89,6 +96,7 @@ export class MuscleSystem {
     this.excitation = new Float64Array(n);
     this.holdGain = new Float64Array(n).fill(NaN);
     this.effLength = new Float64Array(n);
+    this.appliedBy = { muscle: new Float64Array(m.nv), tissue: new Float64Array(m.nv) };
     const jq = (nm: string) => m.jnt_qposadr[core.id('joint', nm)], jd = (nm: string) => m.jnt_dofadr[core.id('joint', nm)];
     const pipN = (dg: number) => (dg === 4 ? 'pm4_flexion' : `pm${dg}_flexion_r`), dipN = (dg: number) => (dg === 3 ? 'md3_flexion' : `md${dg}_flexion_r`);
     const H0 = SIM.muscles.extensorHood.v;
@@ -217,6 +225,7 @@ export class MuscleSystem {
     const kF = SIM.muscles.holdForceGain.v;
     for (const dof of this.armDofs) qfrc[dof] = 0;
     this.armDofs.length = 0;
+    const byMuscle = this.appliedBy.muscle.fill(0), byTissue = this.appliedBy.tissue.fill(0);
     for (let i = 0; i < n; i++) {
       const mu = this.muscles[i];
       let u = this.enabled ? this.excitation[i] : 0;
@@ -228,14 +237,14 @@ export class MuscleSystem {
       // extensor hood: generalised force with the hood-scaled moment arms
       ctrl[mu.act] = 0;
       const row = this.momentRow(i);
-      row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * F; this.armDofs.push(c); });
+      row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * F; byMuscle[c] -= row.vals[k] * F; this.armDofs.push(c); });
     }
     // lateral bands: share of each intrinsic muscle's tension extends the DIP via the terminal tendon
     if (this.enabled) {
       const af = data.actuator_force;
       for (const [i, lb] of this.lateralBand) {
         const F = Math.max(0, -af[this.muscles[i].act]);
-        if (F > 0) { qfrc[lb.dip] -= lb.r * F; this.armDofs.push(lb.dip); }
+        if (F > 0) { qfrc[lb.dip] -= lb.r * F; byMuscle[lb.dip] -= lb.r * F; this.armDofs.push(lb.dip); }
       }
     }
     // end-range passive moment of the finger joints: rises exponentially over the last few degrees
@@ -251,7 +260,7 @@ export class MuscleSystem {
       let t = 0;
       if (over > 0) t = -er(over);
       else if (under > 0) t = er(under);
-      if (t !== 0) { qfrc[e.dof] += t; this.armDofs.push(e.dof); }
+      if (t !== 0) { qfrc[e.dof] += t; byTissue[e.dof] += t; this.armDofs.push(e.dof); }
     }
     // juncturae tendinum: E = ½k(Δe − slack)², Δe = excursion difference; tension +F on the more
     // lengthened tendon, −F (relief) on the other
@@ -272,7 +281,7 @@ export class MuscleSystem {
       const addK = Math.max(-Fk, F), add4 = Math.max(-F4, -F);
       for (const [idx, add] of [[j.k, addK], [j.four, add4]] as [number, number][]) {
         const row = this.momentRow(idx);
-        row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * add; this.armDofs.push(c); });
+        row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * add; byTissue[c] -= row.vals[k] * add; this.armDofs.push(c); });
       }
     });
   }
