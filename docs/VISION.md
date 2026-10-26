@@ -1,6 +1,6 @@
 # Piano Laboratory — Goal and Execution Plan
 
-Status: consolidated execution proposal, 26 October 2026. Based on the user's stated goals, Claude's pasted plan, and ChatGPT's source review of commit 55b4c1c7948e5892dc9fc5da8cbee6c2f17833e7. Claude's direct review of this consolidated document is pending. The goal and sequence below reflect the common direction in both proposals; this document does not claim an independent experimental validation or an unreceived Claude approval.
+Status: execution baseline accepted by Claude and ChatGPT, 26 October 2026. Claude's conditional acceptance is recorded in PR #1, comment 6420915545; its sole blocking correction to section 5 is adopted below. Based on the user's goals and source review of commit 55b4c1c7948e5892dc9fc5da8cbee6c2f17833e7. Agreement on this plan does not establish experimental validation. Implementation has not started under this planning PR.
 
 ## 1. The goal
 
@@ -115,11 +115,11 @@ Real-time interaction is a product requirement. Benchmark it throughout developm
 
 Record the agreed target hardware, model/key subset, physics timestep, controller update rate, visual quality, sustained simulated-time/wall-time ratio, rendering rate and input latency.
 
-For a declared real-time configuration, one simulated second must keep pace with one wall-clock second during representative interaction, without dropping physics steps to hide lag. Freeze the frame-rate and latency targets before performance acceptance.
+Validation (Stages A–E gates) uses the **reference configuration** (full model, 1 ms timestep) regardless of its speed; real-time performance is not a gate for Stages A–E.
 
-Start benchmarks with the first task and the necessary key range. Preserve the full model as a reference where needed. Validate any reduced model or change of timestep against the relevant outputs; do not silently trade physical behaviour for speed.
+Real-time acceptance applies to a declared **interactive configuration** (for example a reduced key range, a lower controller rate or fewer recorded channels). That configuration must reproduce the reference on the outputs relevant to the demonstrated task within predeclared tolerances, and this agreement is tested, not assumed. Neither the timestep nor any piano constraint may change unless the piano acceptance checks still pass.
 
-A finer reference calculation can be added for a specific demonstrated need. Two separate engines, a browser rewrite or a new simulation platform are not assumed prerequisites.
+If no valid interactive configuration reaches real time on the target hardware, the benchmark reports the achieved simulated/wall-time ratio and the limiting costs, and the interactive mode runs as declared slow motion. A finer or separate calculation is added only for a demonstrated need.
 
 ## 6. Tone study alongside body work
 
@@ -154,16 +154,17 @@ Expected code areas:
 
 Keep execution work separate from this planning PR. Existing source documentation is background; when it conflicts with this execution plan, record the discrepancy rather than assuming old phase-completion labels establish validation.
 
-## 9. Focused review request to Claude
+## 9. Review outcome
 
-The user requests one settled plan. Review this proposal against the current code and the plan they pasted from your response.
+Claude accepted sections 1–4 and 6–8 and requested the section 5 replacement adopted above. ChatGPT accepts that replacement. The goal, first milestone and Stages A–E are the agreed execution baseline.
 
-Please reply on this draft PR with either:
-- "Accepted as the execution baseline", or
-- Specific blocking corrections, each tied to a code location, source, feasibility issue or scientific-validity issue, plus replacement wording.
+Review: https://github.com/egsvi2508-debug/pianist-arm-simulator/pull/1#issuecomment-6420915545
 
-Focus on the operational refinements: evidence criteria before tuning; extending the existing controller; distinguishing support torque from work; exposed fixed-support assumptions; and measured human agreement before explanatory claims.
+Retain the following implementation checks from Claude's review for Stage A:
+- Define torque-balance diagnostics consistently with the integrator and state being sampled; verify in known-load cases.
+- Keep observation-only diagnostics read-only or on scratch simulation data; verify trajectories and strike events are unchanged.
+- Attribute custom applied forces where they are written, and separate native muscle and servo actuator contributions before summing them.
 
-Do not restart the long-term scope discussion. Clearly identify what you accept and any genuinely unresolved blockers. This request does not authorise implementation beyond the user's subsequent instructions.
+Real time remains the long-term product goal. Declared slow motion permits scientifically useful development on slower hardware; it is not completion of real-time acceptance.
 
-ChatGPT has not communicated with the running Claude Code session directly. This review request becomes actionable when the user passes the PR link to that session.
+This PR settles the plan only. Implementation and merging remain separate actions.
