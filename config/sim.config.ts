@@ -167,7 +167,7 @@ export const SIM = {
     holdIntegralRate: q(2, '1/s', 'ESTIMATE: integral rate of the hold tool (removes steady-state posture error within ≈ 0.5–1 s, like slow postural adaptation)'),
     holdControlPeriod: q(0.005, 's', 'Hold tool update period (100 Hz; muscle activation itself takes 10–40 ms)'),
     holdDampingRatio: q(0.7, '-', 'ESTIMATE: damping of the posture-holding impedance relative to critical'),
-    passiveForceScale: q(0.3, '× MyoArm fpmax', 'CALIBRATED: MyoArm\'s passive force–length curves hold a relaxed arm ≈ 20° forward with the elbow 42° flexed (deltoid 315 N passive). Scaled so a fully relaxed seated arm hangs with ≈ 15° elbow flexion and < 5° shoulder elevation, as observed in relaxed subjects; relative passive properties between muscles are kept'),
+    passiveForceScale: q(0.15, '× MyoArm fpmax', 'CALIBRATED: MyoArm\'s passive force–length curves hold a relaxed arm ≈ 20° forward with the elbow 42° flexed. Scaled so a fully relaxed seated arm hangs with ≈ 15° elbow flexion and < 5° shoulder elevation, as observed in relaxed subjects; relative passive properties between muscles are kept. RE-CALIBRATED in Stage B (27 Oct 2026) after the peak forces changed to Holzbaur/Jacobson: 0.3 → 0.15 (limp arm 15.1° → 5.5° elevation, elbow 14°; 0.2 gave 9.0°). Calibration, not validation'),
   },
 
   // ======================================================================= PHASE 2: PIANIST

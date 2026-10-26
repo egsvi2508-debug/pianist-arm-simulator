@@ -22,6 +22,4 @@ export const KNOWN_FAILURES: Record<string, KnownFailure> = {
   'arm-weight drop: E4 sounds (only E4)': { owner: 'presets (after Stage C)', reason: STRENGTH },
   'forearm rotation: two pronation strokes sound C4 twice (thumb), nothing else': { owner: 'presets (after Stage C)', reason: `${STRENGTH} (the strokes relied on pronator quadratus at 285 N; documented 76 N)` },
   'forearm rotation: the stronger pronator burst gives the louder note': { owner: 'presets (after Stage C)', reason: STRENGTH },
-  'five fingers: C D E F G each sound once, in order': { owner: 'presets (after Stage C)', reason: STRENGTH },
-  'five fingers: strikes ≈ 1.3 s apart (the timeline’s pace)': { owner: 'presets (after Stage C)', reason: STRENGTH },
 };

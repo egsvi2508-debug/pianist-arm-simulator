@@ -224,4 +224,9 @@ Papers still to obtain (they affect Stage B and the tone study, not Stage A): An
   - V3a relabelled as an engineering allowance, with no coverage claim.
   - T4 given press and release timing, a numerical rest criterion and a deadline after every release, including the last.
   - E1 now requires the motor enable flag to be off as well as zero motor torque.
-- 27 October 2026, Stage B: the V1 protocol was run as a **sensitivity analysis** (report only; nothing was tuned to it). The nominal model gave passive index II 0.950 (large arc), at the upper edge of the pre-declared 0.80–0.95. Juncturae stiffness ×0.5 gives 0.904, all muscle forces ×0.8 give 0.906, ×1.2 give 0.947, and the intrinsic split variants 0.949–0.950. The bound is unchanged. Recorded here because the result has now been seen before Stage D.
+- 27 October 2026, Stage B: the V1 protocol was run as a **sensitivity analysis** (report only; nothing was tuned to it), so the V1 result has been seen before Stage D.
+  - With the final Stage B model (documented forces, biceps wrap, power-consistent hood, conservative juncturae, re-calibrated passive scale), the nominal passive index II is 0.905 (large arc), inside the pre-declared 0.80–0.95.
+  - Juncturae stiffness ×0.5 gives 0.876, ×2 gives 0.906.
+  - All muscle forces ±20 % give 0.902–0.908; the intrinsic split variants give 0.905.
+  - Earlier in Stage B, before the juncturae were made conservative (an energy fix, not motivated by V1), the nominal value was 0.950.
+  - The bound is unchanged.

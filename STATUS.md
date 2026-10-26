@@ -234,17 +234,20 @@ Decision on how to handle what this stage broke: ChatGPT, "modified A". The docu
 - **Lateral bands:** still approximate (expected failure). The intrinsic muscles' own length omits the DIP excursion, up to 12 % of their length envelope. Fix: route those tendons over the DIP.
 
 **Sensitivity, passive finger coupling (V1 protocol; report only, nothing tuned to it):**
-- After the fixes, the nominal passive index individuation is ≈ 0.905 (large arc; Lang & Schieber: 0.87, bound 0.80–0.95).
-- It moves by about ±0.05 with juncturae stiffness ×0.5–2 or all muscle forces ±20 %.
-- The lumped intrinsic split (all radial-side force in RI or in LU_RB) has no material effect.
-- See the `stageB` test output for the full table.
+- Final model: passive index individuation 0.905 (large arc; Lang & Schieber: 0.87, pre-declared bound 0.80–0.95).
+- Juncturae stiffness ×0.5 → 0.876, ×2 → 0.906.
+- All muscle forces ±20 % → 0.902–0.908.
+- The lumped intrinsic split (all radial-side force in RI or in LU_RB) has no effect (0.905).
+- So the juncturae stiffness (an ESTIMATE) is the uncertainty that matters most for V1.
 
 **Remaining discrepancies, which limit claims:**
 - **Pronator teres reverses beyond ≈ 65° pronation.** The model gives +1.5 mm at 70°, the data −2.2 mm. A bone-derived wrap reproduced the data on no side. Claims about pronation at high pronation must rely on pronator quadratus, which matches the data (−4.4 mm).
 - **Supinator moment arm is 2–3× the data.**
 - **Biceps moment arm is 37 % high at neutral and too large in full supination.** MyoArm's tuberosity orientation seems about 50° off; this hardly matters at playing angles.
 - **Fibre operating range:** tendon slack lengths are derived from this model's geometry (3–5 cm longer than Holzbaur's for the extensors and thumb muscles). As a result, 11 muscles reach 0.16–0.39 L0 at combined wrist+finger extremes (rigid-tendon estimate), below the sarcomere limit. Forces in such combined extreme postures are unreliable; the piano postures are mid-range.
-- **Scripted presets:** they no longer sound the intended notes (Phase 4, 5 expected failures). Their excitation bursts were tuned on the over-strong muscles. They will be re-derived after Stage C.
+- **Scripted presets:** the arm-drop and forearm-rotation presets no longer sound the intended notes (Phase 4, 3 expected failures). Their excitation bursts were tuned on the over-strong muscles; the rotation strokes relied on pronator quadratus at 285 N instead of 76 N. They will be re-derived after Stage C. The finger strike and the five-finger exercise still work.
+
+**Re-calibration forced by the corrected forces:** the passive-force scale of MuJoCo's native muscles was calibrated to MyoArm's forces so that a limp arm hangs naturally. It is re-calibrated from 0.3 to 0.15, which gives 5.5° shoulder elevation and 14° elbow flexion (target < 5° and ≈ 15°). Labelled as calibration in the config.
 
 Tests: `tests/stageB-mechanics.test.ts`.
 
