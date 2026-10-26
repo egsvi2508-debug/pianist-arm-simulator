@@ -171,8 +171,9 @@ No published data were found for an index lift with the other fingers resting on
 
 | ID | Stage | Behaviour | Source | Status |
 |---|---|---|---|---|
-| B1 | B | Forearm-rotation torque of the pronators and supinators across the pronation range | Haugstvedt, Berger & Berglund 2001, Acta Orthop Scand 72:629–634 | values to extract; not used for tuning |
-| B2 | B | Finger-flexor tendon excursion and moment arms (index) | *Modelling tendon excursions and moment arms of the finger flexors: anatomic fidelity versus function*, J Biomech 44 (2011) 1967–1973 | independent of the An 1983 data used for routing (§6) |
+| B1 | B | Forearm-rotation moment arms across the pronation range (elbow 90°) | Haugstvedt, Berger & Berglund 2001, Acta Orthop Scand 72:629–634 (8 cadavers; Fig. 3, read ±0.5 mm) | **partly calibration since Stage B**: the biceps wrap side was confirmed on these data (one discrete choice of 8); the wrap geometry itself comes from the bone mesh |
+| B2 | B | Finger-flexor tendon excursion and moment arms (index) | *Modelling tendon excursions and moment arms of the finger flexors: anatomic fidelity versus function*, J Biomech 44 (2011) 1967–1973 | independent of the An 1983 data used for routing (§6); not yet evaluated |
+| B5 | B | Peak isometric wrist flexion/extension moments | Delp, Grierson & Buchanan 1996, as reported by Holzbaur et al. 2005 (11 / 6.5 N·m) | **calibration consistency, not independent**: Holzbaur's forces reproduce these values; the model's 13.5 / 7.5 N·m confirm that the forces were transferred correctly |
 | B3 | B | Extensor-mechanism force transmission and stiffness | Garcia-Elias et al. 1991 (II, in folder); Valero-Cuevas et al. 2007 | B3 is the energy-consistency audit's reference |
 | B4 | B | Deep-flexor interconnections (FDP force transfer) | Leijnse 1995 thesis / Leijnse 1997 | shared-belly fraction 0.4 was an estimate citing Leijnse: calibration-adjacent, to be checked quantitatively |
 | D1 | D | Force enslaving in isometric pressing | Zatsiorsky, Li & Latash 2000, Exp Brain Res 131:187–195 | needs the controller; quantify at Stage D |
@@ -188,7 +189,10 @@ No published data were found for an index lift with the other fingers resting on
 | Holzbaur, Murray & Delp 2005 (MoBL) / MyoArm | skeleton geometry, muscle paths, most muscle parameters |
 | Lieber et al. 1990, 1992; Jacobson et al. 1992 | optimal fibre lengths and pennation of the forearm and hand muscles (values were *recalled*; verification against the PDFs now in hand is a Stage B task) |
 | An et al. 1983 | finger moment arms; FDP/lumbrical routing corrections were tuned to these (`fingerRoutingCorrections`), so they are calibration |
-| Murray, Delp & Buchanan 1995 | elbow moment arms: compared during Phase 3 but not tuned to; treated as seen data, so not independent |
+| Murray, Delp & Buchanan 1995 | elbow moment arms: compared during Phase 3 but not tuned to; treated as seen data, so not independent (Stage B uses it as corroboration only) |
+| Holzbaur et al. 2005 Table 1 (forces, fibre lengths, pennation) | peak forces of all muscles in its table and fibre lengths/pennation of the elastic-tendon muscles (Stage B; replaces MyoArm's values) |
+| Jacobson et al. 1992 Table I PCSA | hand-intrinsic peak forces (× 2.2/2.7 × 45 N/cm², Holzbaur's method; radial-side totals split between MyoHand's lumped RI and LU_RB in MyoArm's proportion, an assumption shown in Stage B to have no effect on V1) |
+| Haugstvedt et al. 2001 | the side the biceps tendon wraps around the radial neck (one discrete choice, confirmed on these data) |
 | Serina, Mote & Rempel 1997 | fingertip-pad stiffness and damping (Phase 4 calibration) |
 | Kilbreath & Gandevia 1994 | qualitative juncturae enslaving (juncturae stiffness estimate) |
 | Askenfelt & Jansson; Phase 1 piano sources | piano-action regulation and timing (the Phase 1 calibration targets) |
@@ -220,3 +224,4 @@ Papers still to obtain (they affect Stage B and the tone study, not Stage A): An
   - V3a relabelled as an engineering allowance, with no coverage claim.
   - T4 given press and release timing, a numerical rest criterion and a deadline after every release, including the last.
   - E1 now requires the motor enable flag to be off as well as zero motor torque.
+- 27 October 2026, Stage B: the V1 protocol was run as a **sensitivity analysis** (report only; nothing was tuned to it). The nominal model gave passive index II 0.950 (large arc), at the upper edge of the pre-declared 0.80–0.95. Juncturae stiffness ×0.5 gives 0.904, all muscle forces ×0.8 give 0.906, ×1.2 give 0.947, and the intrinsic split variants 0.949–0.950. The bound is unchanged. Recorded here because the result has now been seen before Stage D.

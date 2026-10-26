@@ -53,12 +53,15 @@ export class MuscleSystem {
   holdGain: Float64Array;
   /** current juncturae band forces (N), EDC3–EDC4 and EDC5–EDC4 */
   juncturae = [0, 0];
-  private junc: { k: number; four: number; jk: { q: number; dof: number; rest: number }[]; j4: { q: number; dof: number; rest: number }[] }[] = [];
+  /** juncturae bands: tendon k (EDC3 or EDC5) and EDC4, each with its finger joints, the relaxed
+   *  cascade angle and the CONSTANT reference moment arm r̄ (hood-scaled, at the cascade), so the
+   *  band energy ½k·s² has an exact gradient and the applied force is conservative (Stage B audit) */
+  private junc: { k: number; four: number; jk: { q: number; dof: number; rest: number; r: number }[]; j4: { q: number; dof: number; rest: number; r: number }[] }[] = [];
   enabled = true;
   /** intrinsic muscles joining the lateral bands: muscle index → DIP dof and terminal-tendon lever (m) */
   private lateralBand = new Map<number, { dip: number; r: number }>();
   /** extensor-hood muscles: muscle index → digit dofs */
-  private hood = new Map<number, { mcpQ: number; pip: number; dip: number; pipQ: number; dipQ: number }>();
+  private hood = new Map<number, { mcpQ: number; mcp: number; pip: number; dip: number; pipQ: number; dipQ: number; rPip: number; rDip: number }>();
   /** effective musculotendon length used by each compliant muscle's fibre (m) */
   effLength: Float64Array;
   private armDofs: number[] = [];
@@ -109,8 +112,23 @@ export class MuscleSystem {
       const mm = /^(?:EDC([2-5])|(EIP)|(EDM))$/.exec(mu.name);
       if (!mm || mu.kind !== 'compliant') return;
       const dg = mm[1] ? Number(mm[1]) : mm[2] ? 2 : 5;
-      this.hood.set(i, { mcpQ: jq(`mcp${dg}_flexion_r`), pip: jd(pipN(dg)), dip: jd(dipN(dg)), pipQ: jq(pipN(dg)), dipQ: jq(dipN(dg)) });
+      this.hood.set(i, { rPip: 0, rDip: 0, mcpQ: jq(`mcp${dg}_flexion_r`), mcp: jd(`mcp${dg}_flexion_r`), pip: jd(pipN(dg)), dip: jd(dipN(dg)), pipQ: jq(pipN(dg)), dipQ: jq(dipN(dg)) });
     });
+    // reference PIP/DIP moment arms of the hood muscles, at the relaxed-hand cascade (scratch data):
+    // the part of the IP excursion the hood takes up is (1 − c)·r̄·(q − q_ref) with these CONSTANT r̄,
+    // so the applied generalised force is exactly −F·∂L_eff/∂q (power-consistent; Stage B audit)
+    {
+      const Rr = SIM.pianist.fingerJointRest.v;
+      const d2 = new mj.MjData(m);
+      for (const [, h] of this.hood) { d2.qpos[h.mcpQ] = Rr.mcp; d2.qpos[h.pipQ] = Rr.pip; d2.qpos[h.dipQ] = Rr.dip; }
+      mj.mj_fwdPosition(m, d2);
+      const ra2 = d2.moment_rowadr, rn2 = d2.moment_rownnz, ci2 = d2.moment_colind, am2 = d2.actuator_moment;
+      for (const [i, h] of this.hood) {
+        const a = this.muscles[i].act;
+        for (let k = ra2[a]; k < ra2[a] + rn2[a]; k++) { if (ci2[k] === h.pip) h.rPip = am2[k]; if (ci2[k] === h.dip) h.rDip = am2[k]; }
+      }
+      d2.delete();
+    }
     for (let j = 0; j < m.njnt; j++) {
       const nm = mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT.value, j) ?? '';
       if (!/^(mcp[2-5]_(flexion|abduction)_r|pm[2-5]_flexion(_r)?|md[2-5]_flexion(_r)?|cmc[45]?_flexion(_r)?|cmc_abduction|mp_flexion_r|ip_flexion_r)$/.test(nm)) continue;
@@ -124,8 +142,21 @@ export class MuscleSystem {
     for (const nm of ['EDC3', 'EDC5']) {
       const k = this.muscles.findIndex((x) => x.name === nm), four = this.muscles.findIndex((x) => x.name === 'EDC4');
       if (k < 0 || four < 0) continue;
-      const mk = (dg: number) => fj(dg).map(([jn, rest]) => ({ q: jq(jn), dof: jd(jn), rest }));
+      const mk = (dg: number) => fj(dg).map(([jn, rest]) => ({ q: jq(jn), dof: jd(jn), rest, r: 0 }));
       this.junc.push({ k, four, jk: mk(digitOf[nm]), j4: mk(4) });
+    }
+    if (this.junc.length) {
+      // reference moment arms at the relaxed cascade (scratch data), hood-scaled at the IP joints
+      const d2 = new mj.MjData(m);
+      for (const jn of this.junc) for (const jj of [...jn.jk, ...jn.j4]) d2.qpos[jj.q] = jj.rest;
+      mj.mj_fwdPosition(m, d2);
+      const ra2 = d2.moment_rowadr, rn2 = d2.moment_rownnz, ci2 = d2.moment_colind, am2 = d2.actuator_moment;
+      const [cpR, cdR] = MuscleSystem.hoodFactors(R.mcp);
+      for (const jn of this.junc) for (const [mi, js] of [[jn.k, jn.jk], [jn.four, jn.j4]] as [number, { dof: number; r: number }[]][]) {
+        const a = this.muscles[mi].act, h = this.hood.get(mi);
+        for (const jj of js) for (let q = ra2[a]; q < ra2[a] + rn2[a]; q++) if (ci2[q] === jj.dof) jj.r = am2[q] * (h && jj.dof === h.pip ? cpR : h && jj.dof === h.dip ? cdR : 1);
+      }
+      d2.delete();
     }
     this.equilibrate();
     core.preStep.push(() => this.apply());
@@ -137,6 +168,12 @@ export class MuscleSystem {
     const s = Math.sin(Math.min(Math.PI / 2, Math.max(0, mcp)));
     return [H.pip0 + H.pip1 * s, H.dip0 + H.dip1 * s];
   }
+  /** d(hood factors)/d(MCP angle) */
+  static hoodFactorSlopes(mcp: number): [number, number] {
+    const H = SIM.muscles.extensorHood.v;
+    const c = mcp > 0 && mcp < Math.PI / 2 ? Math.cos(mcp) : 0;
+    return [H.pip1 * c, H.dip1 * c];
+  }
 
   /** Moment-arm row of muscle i (MuJoCo convention dL/dq, generalised force = row·(−F)), hood applied. */
   momentRow(i: number): { cols: number[]; vals: number[] } {
@@ -146,11 +183,21 @@ export class MuscleSystem {
     const a = this.muscles[i].act, adr = d.moment_rowadr[a], nnz = d.moment_rownnz[a];
     const cols: number[] = [], vals: number[] = [];
     const h = this.hood.get(i);
-    const [cp, cd] = h ? MuscleSystem.hoodFactors(d.qpos[h.mcpQ]) : [1, 1];
+    const qp = d.qpos;
+    const [cp, cd] = h ? MuscleSystem.hoodFactors(qp[h.mcpQ]) : [1, 1];
     for (let k = adr; k < adr + nnz; k++) {
       const c = ci[k];
       cols.push(c);
-      vals.push(am[k] * (h && c === h.pip ? cp : h && c === h.dip ? cd : 1));
+      vals.push(h && c === h.pip ? am[k] - (1 - cp) * h.rPip : h && c === h.dip ? am[k] - (1 - cd) * h.rDip : am[k]);
+    }
+    if (h) {
+      // the hood factors depend on the MCP angle, so the effective length (updateEffLength) changes
+      // with MCP through them too: add that derivative to the MCP moment arm, so that the applied
+      // generalised force is exactly −F·∂L_eff/∂q (power-consistent; Stage B energy audit)
+      const H = SIM.muscles.extensorHood.v;
+      const [sp, sd] = MuscleSystem.hoodFactorSlopes(qp[h.mcpQ]);
+      const extra = sp * h.rPip * (qp[h.pipQ] - H.pipRef) + sd * h.rDip * (qp[h.dipQ] - H.dipRef);
+      if (extra !== 0) { const k = cols.indexOf(h.mcp); if (k >= 0) vals[k] += extra; else { cols.push(h.mcp); vals.push(extra); } }
     }
     // intrinsic tension carried by the lateral bands to the terminal tendon: DIP extension
     const lb = this.lateralBand.get(i);
@@ -171,12 +218,7 @@ export class MuscleSystem {
       const h = this.hood.get(i);
       if (h) {
         const [cp, cd] = MuscleSystem.hoodFactors(qpos[h.mcpQ]);
-        const a = mu.act, adr = ra[a], nnz = rn[a];
-        for (let k = adr; k < adr + nnz; k++) {
-          const c = ci[k];
-          if (c === h.pip) L -= (1 - cp) * am[k] * (qpos[h.pipQ] - H.pipRef);
-          if (c === h.dip) L -= (1 - cd) * am[k] * (qpos[h.dipQ] - H.dipRef);
-        }
+        L -= (1 - cp) * h.rPip * (qpos[h.pipQ] - H.pipRef) + (1 - cd) * h.rDip * (qpos[h.dipQ] - H.dipRef);
       }
       this.effLength[i] = L;
     });
@@ -265,26 +307,38 @@ export class MuscleSystem {
     // juncturae tendinum: E = ½k(Δe − slack)², Δe = excursion difference; tension +F on the more
     // lengthened tendon, −F (relief) on the other
     const kJ = SIM.muscles.juncturaeStiffness.v, slack = SIM.muscles.juncturaeSlack.v;
+    const stretch = this.juncturaeStretch();
     this.junc.forEach((j, q) => {
-      // finger-joint excursions (hood-scaled moment arms × angle from the relaxed cascade)
-      const exc = (i: number, js: { q: number; dof: number; rest: number }[]) => {
-        const row = this.momentRow(i); let e = 0;
-        for (const jj of js) { const c = row.cols.indexOf(jj.dof); if (c >= 0) e += row.vals[c] * (qp[jj.q] - jj.rest); }
-        return e;
-      };
-      const de = exc(j.k, j.jk) - exc(j.four, j.j4);
+      const de = stretch[q];
       const s = Math.abs(de) > slack ? de - Math.sign(de) * slack : 0;
       const F = kJ * s;
       this.juncturae[q] = F;
-      // tension +F on tendon k, relief on EDC4 (never below slack): through the hood rows
+      // tension +F on tendon k, relief on EDC4 (never below slack), at the finger joints through the
+      // constant reference moment arms: τ = −F·∂s/∂q (the bands lie distal to the wrist)
       const Fk = this.muscles[j.k].hill!.F, F4 = this.muscles[j.four].hill!.F;
       const addK = Math.max(-Fk, F), add4 = Math.max(-F4, -F);
-      for (const [idx, add] of [[j.k, addK], [j.four, add4]] as [number, number][]) {
-        const row = this.momentRow(idx);
-        row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * add; byTissue[c] -= row.vals[k] * add; this.armDofs.push(c); });
+      for (const [js, add] of [[j.jk, addK], [j.j4, add4]] as [{ dof: number; r: number }[], number][]) {
+        for (const jj of js) { qfrc[jj.dof] -= jj.r * add; byTissue[jj.dof] -= jj.r * add; this.armDofs.push(jj.dof); }
       }
     });
   }
+
+  /** Juncturae band stretch per band (m): difference of the finger-joint excursions of the two
+   *  tendons from the relaxed cascade (hood-scaled moment arms × angle). */
+  juncturaeStretch(): number[] {
+    const qp = this.core.data.qpos;
+    const exc = (js: { q: number; rest: number; r: number }[]) => js.reduce((e, jj) => e + jj.r * (qp[jj.q] - jj.rest), 0);
+    return this.junc.map((j) => exc(j.jk) - exc(j.j4));
+  }
+  /** ∂s/∂q · δq for band k (the gradient the applied force uses), δq by dof */
+  juncturaeGradientDot(k: number, dq: Map<number, number>): number {
+    const j = this.junc[k];
+    return j.jk.reduce((a, jj) => a + jj.r * (dq.get(jj.dof) ?? 0), 0) - j.j4.reduce((a, jj) => a + jj.r * (dq.get(jj.dof) ?? 0), 0);
+  }
+  /** the juncturae bands' tendon pairs (muscle indices) */
+  get juncturaePairs(): { k: number; four: number }[] { return this.junc.map((j) => ({ k: j.k, four: j.four })); }
+  /** terminal-tendon (lateral band) DIP lever of intrinsic muscle i (m), 0 if none */
+  lateralBandLever(i: number): { dip: number; r: number } | null { return this.lateralBand.get(i) ?? null; }
 
   /** Current muscle forces (N, positive = pulling). */
   forces(): Float64Array {

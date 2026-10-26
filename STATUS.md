@@ -9,7 +9,7 @@
 | 4 Playing | done, review pending | |
 | 5 Visuals | **deferred** (at the user's request: purely visual; skipped to go straight to Phase 6) | |
 | 6 Polish | done (performance, README, clean reinstall; review not run) | |
-| **Execution plan** | docs/VISION.md (agreed by Claude and ChatGPT, PR #1). Stage A in progress | |
+| **Execution plan** | docs/VISION.md (agreed by Claude and ChatGPT, PR #1). Stage A done (PR #2, accepted by ChatGPT); Stage B in review | |
 
 ## Phase 5 — Visuals: DEFERRED
 Skipped at the user's request (purely visual), to go straight to Phase 6 after Phase 4. Not done: skinned arm/hand mesh with skin and nails, shirt torso, skin/anatomy toggle, the piano interior materials and the other Phase 1 visual carry-overs. Unfinished groundwork for a procedural skin (signed-distance surface from the simulated skeleton, marching cubes, linear-blend skinning) is kept in `deferred/phase5-skin.ts`; it is not built or type-checked.
@@ -206,4 +206,45 @@ All of this was revised after ChatGPT's Stage A review (via the Codex CLI).
 - later-stage criteria;
 - the list of calibration data;
 - gaps and measurement routes.
+
+## Stage B — Mechanics that could invalidate the first task (docs/VISION.md §4)
+Decision on how to handle what this stage broke: ChatGPT, "modified A". The documented parameters are the default; MyoArm's forces remain only as a labelled legacy option (`muscleForceSource`). Checks invalidated by the corrections stay visible as expected failures, each with its reason and owner (`tests/known-failures.ts`). An expected failure that starts passing fails the suite, so the list cannot go stale.
+
+**Muscle parameters, now from documented sources (`config muscleForce`, `compliant`):**
+- Peak forces of all 50 muscles in Holzbaur et al. 2005 Table 1 come from that table. The 13 hand intrinsics come from Jacobson et al. 1992 PCSA by Holzbaur's method (× 2.2/2.7 × 45 N/cm²).
+- MyoArm's forces had been used until now:
+  - forearm and hand muscles were 2–10× stronger (FCR 408 vs 74 N, EDC5 139 vs 13 N, PQ 285 vs 76 N);
+  - shoulder and elbow muscles differed by about ±50 %;
+  - MyoHand's lumped lumbrical/radial-band muscles were 2–6.5× too strong.
+- Fibre lengths and pennation of the 24 elastic-tendon muscles also come from Holzbaur's table now (recalled values were up to 55 % off; APL 4.6 vs 7.1 cm).
+- **Corroboration:** peak isometric wrist strength was 40/16 N·m (flexion/extension) and is now 13.5/7.5 N·m, against the 11/6.5 N·m measured (Delp et al. 1996). Holzbaur's forces were scaled to reproduce these values, so this is calibration consistency, not independent validation.
+
+**Forearm rotation (biceps):** MyoArm had no wrapping surface around the radius.
+- **Problem:** at the pianist's ≈ 70° pronation the biceps lost its supination moment arm (+0.5 mm) and reversed beyond it, while Haugstvedt et al. 2001 measured about +10 mm.
+- **Fix:** a cylinder on the radial neck, taken from the bone mesh (centroid and radius at the insertion level, not tuned). The tendon enters it via a point in the cubital fossa, 12 mm in front of the neck.
+- **Result:** +7.5 to +8.4 mm at 50–90° pronation (data 9.2–10.5). Full-range rms error halved, from 8.5 to 4.6 mm.
+- **The path is smooth:** no length jumps over −90…90° at three elbow angles, and dL/dq equals the moment arm to within 0.003 mm.
+- **Wrap side:** the side (anteromedial, toward the ulna) was confirmed by scanning 8 sides against Haugstvedt, so those data are partly calibration now.
+- **Elbow flexion moment arm** at 90° is 43.9 mm (within Murray 1995's range; corroboration only).
+- **This fix restored the posture hold:** the Phase 3 hold checks pass again with the documented forces.
+
+**Energy consistency of the custom forces:**
+- **Extensor hood:** the applied force disagreed with the effective-length change by 17.6 % on average. It is now 0.007 %: constant reference IP moment arms, plus the derivative of the MCP-dependent hood factors.
+- **Juncturae:** 59 % (median) disagreement → exact (0.000 %). The band stretch now uses constant reference moment arms at the finger joints only, and the force is applied there only.
+- **Lateral bands:** still approximate (expected failure). The intrinsic muscles' own length omits the DIP excursion, up to 12 % of their length envelope. Fix: route those tendons over the DIP.
+
+**Sensitivity, passive finger coupling (V1 protocol; report only, nothing tuned to it):**
+- After the fixes, the nominal passive index individuation is ≈ 0.905 (large arc; Lang & Schieber: 0.87, bound 0.80–0.95).
+- It moves by about ±0.05 with juncturae stiffness ×0.5–2 or all muscle forces ±20 %.
+- The lumped intrinsic split (all radial-side force in RI or in LU_RB) has no material effect.
+- See the `stageB` test output for the full table.
+
+**Remaining discrepancies, which limit claims:**
+- **Pronator teres reverses beyond ≈ 65° pronation.** The model gives +1.5 mm at 70°, the data −2.2 mm. A bone-derived wrap reproduced the data on no side. Claims about pronation at high pronation must rely on pronator quadratus, which matches the data (−4.4 mm).
+- **Supinator moment arm is 2–3× the data.**
+- **Biceps moment arm is 37 % high at neutral and too large in full supination.** MyoArm's tuberosity orientation seems about 50° off; this hardly matters at playing angles.
+- **Fibre operating range:** tendon slack lengths are derived from this model's geometry (3–5 cm longer than Holzbaur's for the extensors and thumb muscles). As a result, 11 muscles reach 0.16–0.39 L0 at combined wrist+finger extremes (rigid-tendon estimate), below the sarcomere limit. Forces in such combined extreme postures are unreliable; the piano postures are mid-range.
+- **Scripted presets:** they no longer sound the intended notes (Phase 4, 5 expected failures). Their excitation bursts were tuned on the over-strong muscles. They will be re-derived after Stage C.
+
+Tests: `tests/stageB-mechanics.test.ts`.
 
