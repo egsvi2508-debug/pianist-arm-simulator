@@ -7,9 +7,11 @@ const loaders: Record<string, () => Promise<{ run: () => Promise<boolean> }>> = 
   phase3: () => import('./phase3-muscles.test'),
   phase4: () => import('./phase4-playing.test'),
   stageA: () => import('./stageA-support.test'),
+  stageB: () => import('./stageB-mechanics.test'),
 };
 const name = process.argv[2];
 const load = loaders[name];
 if (!load) { console.error(`unknown suite ${name}`); process.exit(2); }
 const ok = await (await load()).run();
 process.exit(ok ? 0 : 1);
+

@@ -12,6 +12,7 @@
     "shots": "tsx scripts/shots.ts",
     "typecheck": "tsc --noEmit",
     "moment-arms": "tsx tools/moment-arms.ts",
+    "audit:mechanics": "tsx tools/audit-mechanics.ts",
     "perf": "tsx scripts/perf.ts"
   },
   "dependencies": {
@@ -28,3 +29,4 @@
     "vite": "7.3.7"
   }
 }
+

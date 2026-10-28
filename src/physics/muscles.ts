@@ -12,8 +12,9 @@
  * their full tendon path, but only a fraction of their tension reaches the PIP (central slip) and the
  * DIP (lateral bands → terminal tendon). The fraction grows as the MCP flexes and the hood glides
  * distally (Garcia-Elias et al. 1991; Valero-Cuevas et al. 1998). Their forces are therefore applied
- * as generalised forces with those joints' moment arms scaled, and the fibre sees the matching
- * (scaled) excursion.
+ * as generalised forces with those joints' moment arms scaled. The fibre uses an approximate
+ * excursion correction; it is NOT the gradient of this force geometry. Stage B's
+ * `npm run audit:mechanics` quantifies that inconsistency before a replacement is calibrated.
  */
 import { SIM } from '../../config/sim.config';
 import { HillMuscle, HillParams } from './hill';
@@ -303,3 +304,4 @@ export class MuscleSystem {
     return out;
   }
 }
+

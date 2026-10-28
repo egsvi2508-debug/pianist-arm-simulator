@@ -1,5 +1,16 @@
 # STATUS
 
+## Stage B — first mechanics audit (in progress)
+
+`npm run audit:mechanics` now exports 57 muscle/posture geometry checks, nine
+forearm-rotation positions and a 24-muscle parameter/provenance inventory to
+`docs/stageB-mechanics.json`. See `docs/STAGE_B.md` for methods and findings.
+It confirms nonintegrable hood force rows, missing intrinsic lateral-band
+excursion and reversed forearm leverage near the playing position. No anatomy,
+activation, controller or task behaviour has been changed by this increment.
+Original-table verification, correction of the transmissions, juncturae energy
+accounting and coupling sensitivity remain open. Stage B is not passed.
+
 | Phase | State | Critic scores per round (≥ 8 = pass) |
 |---|---|---|
 | 0 Spikes | done | n/a |
@@ -206,4 +217,5 @@ All of this was revised after ChatGPT's Stage A review (via the Codex CLI).
 - later-stage criteria;
 - the list of calibration data;
 - gaps and measurement routes.
+
 
