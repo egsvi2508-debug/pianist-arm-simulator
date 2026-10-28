@@ -21,7 +21,9 @@ const core = await SimCore.create({ xml: scratchXml });
 try {
   const { model: m, data: d, mj } = core;
   const specs = JSON.parse(fs.readFileSync('public/model/hill_muscles.json', 'utf8')) as HillSpecJson[];
+  const arena = m.narena;
   const muscles = new MuscleSystem(core, specs);
+  if (m.narena !== arena) throw new Error('Scratch allocation changed live model arena');
   for (const [name, angle] of Object.entries(PIANO_SEED)) {
     const j = core.id('joint', name);
     if (j < 0) throw new Error(`Missing seed joint ${name}`);
@@ -73,7 +75,7 @@ try {
   const report = {
     scope: 'Kinematic self-consistency only; mesh-free scratch model; no dynamics or empirical validation.',
     reference: 'public/model/arm_scene.xml and hill_muscles.json; regenerate with build:model after geometry/config changes',
-    sha256: Object.fromEntries(['public/model/arm_scene.xml', 'public/model/hill_muscles.json', 'config/sim.config.ts', 'src/physics/muscles.ts'].map(path => [path, createHash('sha256').update(fs.readFileSync(path)).digest('hex')])),
+    sha256: Object.fromEntries(['public/model/arm_scene.xml', 'public/model/hill_muscles.json', 'config/sim.config.ts', 'src/physics/muscles.ts', 'src/physics/hood-transmission.ts'].map(path => [path, createHash('sha256').update(fs.readFileSync(path)).digest('hex')])),
     derivative_step_rad: 1e-5, fine_step_rad: 5e-6,
     coordinates: 'Independent hinge coordinates with other qpos fixed. Equality constraints are not imposed during differentiation.',
     units: 'row, derivative, mismatch and convergence: m/rad; curl: m/rad^2; loop work: J/N.',

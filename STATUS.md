@@ -1,15 +1,17 @@
 # STATUS
 
-## Stage B — first mechanics audit (in progress)
+## Stage B — long-extensor consistency corrected (in progress)
 
-`npm run audit:mechanics` now exports 57 muscle/posture geometry checks, nine
-forearm-rotation positions and a 24-muscle parameter/provenance inventory to
-`docs/stageB-mechanics.json`. See `docs/STAGE_B.md` for methods and findings.
-It confirms nonintegrable hood force rows, missing intrinsic lateral-band
-excursion and reversed forearm leverage near the playing position. No anatomy,
-activation, controller or task behaviour has been changed by this increment.
-Original-table verification, correction of the transmissions, juncturae energy
-accounting and coupling sensitivity remain open. Stage B is not passed.
+The six long extensors now use one scalar effective tendon path for fibre length
+and force transmission, including MCP cross terms. At 18 extensor/posture samples,
+force-row/length-gradient mismatch is below 2.0e-11 m/rad and curl below
+5.7e-12 m/rad²; the sampled closed-loop work is approximately zero.
+`npm run audit:mechanics` exports the measurements and parameter inventory.
+See `docs/STAGE_B.md` for the model assumption, baseline comparison and limitations.
+Native intrinsic lateral bands, juncturae energy accounting, forearm routing,
+original-table verification and sensitivity analysis remain open. Stage B is not passed.
+The Phase 3 descriptions below record the earlier implementation; this section
+supersedes their long-extensor length/force inconsistency note only.
 
 | Phase | State | Critic scores per round (≥ 8 = pass) |
 |---|---|---|

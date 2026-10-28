@@ -8,17 +8,16 @@
  * shared FDP belly of fingers 3–5 spreading excitation to neighbouring slips. The juncturae tendinum
  * are springs between the EDC tendon excursions (fingers 3–4 and 5–4).
  *
- * Extensor hood (SIMPLIFIED): the long extensors (EDC2–5, EIP, EDM) pull on the MCP and wrist through
- * their full tendon path, but only a fraction of their tension reaches the PIP (central slip) and the
- * DIP (lateral bands → terminal tendon). The fraction grows as the MCP flexes and the hood glides
- * distally (Garcia-Elias et al. 1991; Valero-Cuevas et al. 1998). Their forces are therefore applied
- * as generalised forces with those joints' moment arms scaled. The fibre uses an approximate
- * excursion correction; it is NOT the gradient of this force geometry. Stage B's
- * `npm run audit:mechanics` quantifies that inconsistency before a replacement is calibrated.
+ * Extensor hood (SIMPLIFIED): long-extensor IP excursion is reduced by an MCP-dependent
+ * coordinate map about the configured IP reference angles. Effective length and force
+ * rows come from the same scalar tendon path, including MCP cross terms. The factors
+ * remain estimates; this is not a validated force-sharing network.
+ * Intrinsic lateral-band transmission and juncturae consistency remain separate open issues.
  */
 import { SIM } from '../../config/sim.config';
 import { HillMuscle, HillParams } from './hill';
 import type { SimCore } from './sim-core';
+import { HoodTransmission, hoodFactors, extensorDigit } from './hood-transmission';
 
 export interface HillSpecJson extends HillParams { tendon: string }
 
@@ -63,6 +62,7 @@ export class MuscleSystem {
   /** effective musculotendon length used by each compliant muscle's fibre (m) */
   effLength: Float64Array;
   private armDofs: number[] = [];
+  private hoodTransmission: HoodTransmission;
   /**
    * Support accounting (observation only): the generalised forces this system wrote into
    * qfrc_applied during the last step, attributed where they are written (the summed array cannot
@@ -128,30 +128,29 @@ export class MuscleSystem {
       const mk = (dg: number) => fj(dg).map(([jn, rest]) => ({ q: jq(jn), dof: jd(jn), rest }));
       this.junc.push({ k, four, jk: mk(digitOf[nm]), j4: mk(4) });
     }
+    this.hoodTransmission = new HoodTransmission(core);
+    core.onDispose.push(() => this.hoodTransmission.dispose());
     this.equilibrate();
     core.preStep.push(() => this.apply());
   }
 
   /** Hood transmission to the PIP and DIP for the current MCP flexion. */
   static hoodFactors(mcp: number): [number, number] {
-    const H = SIM.muscles.extensorHood.v;
-    const s = Math.sin(Math.min(Math.PI / 2, Math.max(0, mcp)));
-    return [H.pip0 + H.pip1 * s, H.dip0 + H.dip1 * s];
+    const [cp, cd] = hoodFactors(mcp);
+    return [cp, cd];
   }
 
   /** Moment-arm row of muscle i (MuJoCo convention dL/dq, generalised force = row·(−F)), hood applied. */
   momentRow(i: number): { cols: number[]; vals: number[] } {
     const { data: d } = this.core;
+    const digit = extensorDigit(this.muscles[i].name);
+    if (this.hood.has(i)) return this.hoodTransmission.row(d, this.muscles[i].act, digit!);
     // (MuJoCo array getters build a new view per access: read each array once)
     const ci = d.moment_colind, am = d.actuator_moment;
     const a = this.muscles[i].act, adr = d.moment_rowadr[a], nnz = d.moment_rownnz[a];
     const cols: number[] = [], vals: number[] = [];
-    const h = this.hood.get(i);
-    const [cp, cd] = h ? MuscleSystem.hoodFactors(d.qpos[h.mcpQ]) : [1, 1];
     for (let k = adr; k < adr + nnz; k++) {
-      const c = ci[k];
-      cols.push(c);
-      vals.push(am[k] * (h && c === h.pip ? cp : h && c === h.dip ? cd : 1));
+      cols.push(ci[k]); vals.push(am[k]);
     }
     // intrinsic tension carried by the lateral bands to the terminal tendon: DIP extension
     const lb = this.lateralBand.get(i);
@@ -162,24 +161,8 @@ export class MuscleSystem {
   /** Effective musculotendon length: the hood takes up part of the IP excursion of the extensors. */
   updateEffLength() {
     const { data: d } = this.core;
-    const H = SIM.muscles.extensorHood.v;
-    const tl = d.ten_length, tv = d.ten_velocity, qpos = d.qpos, ci = d.moment_colind, am = d.actuator_moment, ra = d.moment_rowadr, rn = d.moment_rownnz;
-    // (lengths as computed by MuJoCo; extrapolating them by the tendon velocity was tried and is
-    //  violently unstable under strong random co-activation)
-    void tv;
     this.muscles.forEach((mu, i) => {
-      let L = tl[mu.tendon];
-      const h = this.hood.get(i);
-      if (h) {
-        const [cp, cd] = MuscleSystem.hoodFactors(qpos[h.mcpQ]);
-        const a = mu.act, adr = ra[a], nnz = rn[a];
-        for (let k = adr; k < adr + nnz; k++) {
-          const c = ci[k];
-          if (c === h.pip) L -= (1 - cp) * am[k] * (qpos[h.pipQ] - H.pipRef);
-          if (c === h.dip) L -= (1 - cd) * am[k] * (qpos[h.dipQ] - H.dipRef);
-        }
-      }
-      this.effLength[i] = L;
+      this.effLength[i] = this.hood.has(i) ? this.hoodTransmission.length(d, mu.tendon) : d.ten_length[mu.tendon];
     });
   }
 
@@ -235,7 +218,7 @@ export class MuscleSystem {
       if (this.enabled && G === G) u = Math.min(1, Math.max(0, u + (kF * (G * u + mu.hill!.passiveForce() - mu.hill!.F)) / mu.F0));
       const F = mu.hill!.step(dt, u, L[i]);
       if (!this.hood.has(i)) { ctrl[mu.act] = -F; continue; }
-      // extensor hood: generalised force with the hood-scaled moment arms
+      // extensor hood: generalised force from the effective-length gradient
       ctrl[mu.act] = 0;
       const row = this.momentRow(i);
       row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * F; byMuscle[c] -= row.vals[k] * F; this.armDofs.push(c); });

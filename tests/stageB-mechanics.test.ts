@@ -34,5 +34,10 @@ export async function run(): Promise<boolean> {
   s.check('real model audit covers extensor and intrinsic paths', model.muscle_geometry.some(x => x.muscle === 'EDC2') && model.muscle_geometry.some(x => x.muscle === 'LU_RB2'), 'true', model.muscle_geometry.some(x => x.muscle === 'EDC2') && model.muscle_geometry.some(x => x.muscle === 'LU_RB2'));
   s.check('all real model audit samples finite', model.muscle_geometry.length, 'finite derivatives and curls', model.muscle_geometry.every(x => x.axes.every(a => Object.values(a).every(Number.isFinite)) && x.curl.every(c => Number.isFinite(c.value))));
   s.range('finite differences converge at sampled postures', Math.max(...model.muscle_geometry.flatMap(x => x.axes.map(a => Math.abs(a.convergence)))), 0, 1e-7, 'm/rad');
+  const extensors = model.muscle_geometry.filter(x => /^(EDC[2-5]|EIP|EDM)$/.test(x.muscle));
+  s.check('all six extensor paths checked at three postures', extensors.length, '18', extensors.length === 18);
+  s.range('extensor force rows match length derivatives', Math.max(...extensors.flatMap(x => x.axes.map(a => Math.abs(a.mismatch)))), 0, 1e-8, 'm/rad');
+  s.range('extensor mixed partials commute', Math.max(...extensors.flatMap(x => x.curl.map(c => Math.abs(c.value)))), 0, 1e-8, 'm/rad²');
+  s.range('extensor closed-loop work vanishes', Math.abs(extensors.find(x => x.loop_work_J_per_N !== undefined)!.loop_work_J_per_N!), 0, 1e-10, 'J/N');
   return s.print();
 }
