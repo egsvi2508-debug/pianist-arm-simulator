@@ -70,8 +70,9 @@ The samples use MCP 15/45/75 degrees, PIP 0.8 and DIP 0.4 rad, otherwise PIANO_S
 
 These are numerical consistency checks, not physiological acceptance thresholds.
 FDP2 remains an unmodified negative control (error below 1.3e-11 m/rad).
-A passing audit test means the diagnostic behaves correctly. Only the new
-long-extensor checks require consistency; they do not hide the remaining defects.
+The diagnostic is checked against analytical conservative and nonconservative
+examples. Separate long-extensor, intrinsic and passive-spring assertions require
+mechanical consistency. Independent human agreement remains a separate gate.
 
 ## Runtime and resource handling
 
