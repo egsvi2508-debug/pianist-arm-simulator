@@ -3,11 +3,12 @@
   "reference": "public/model/arm_scene.xml and hill_muscles.json; regenerate with build:model after geometry/config changes",
   "sha256": {
     "public/model/arm_scene.xml": "0b45b2b976b40ca1308a488c40498072056a819069df69526d066e47485113bb",
-    "public/model/hill_muscles.json": "29b27936e77f119bad20eb98331e92b0b3b2646812ce28cf3f9e2b7dc8ea1f3d",
-    "config/sim.config.ts": "8ffd3eeedd96657c5c054aa1a960435aa6bc0be56f9ec3d3a7a5111eeb224f8b",
+    "public/model/hill_muscles.json": "ad1f0b3cb712c7c842b044526932b19e882e853a49acb7e4b28ef56c58e210e1",
+    "config/sim.config.ts": "a2c97dcc1ca674bae0b62f5c2bda3702c69c560fc135da1cfb3e00f133e562b1",
     "src/physics/muscles.ts": "e1f272e33901794c4bcfb68ca5461c1069fa5da4f5b76db348cf8656b54bbbeb",
     "src/physics/hood-transmission.ts": "0fd8c08fcb1145f5f0f0e7360045cce5f0d4dffae41be1782d9b513f69a11bd6",
-    "tools/arm-mjcf.ts": "21b68493fba387fc9afbf6d777c960524446524f9b34fcb8faa16aa59b32a563"
+    "tools/arm-mjcf.ts": "21b68493fba387fc9afbf6d777c960524446524f9b34fcb8faa16aa59b32a563",
+    "src/shared/muscle-architecture.ts": "8c6f77e1208e9dd08d357b1a05f04a44bec7650fc293ff753fbbe72fe0de771c"
   },
   "derivative_step_rad": 0.00001,
   "fine_step_rad": 0.000005,
@@ -23,8 +24,9 @@
       "tendon_slack_m": 0.2441295717064781,
       "configured_L0_m": 0.081,
       "configured_pennation_rad": 0,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
+      "author_measurement": null,
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
@@ -36,8 +38,9 @@
       "tendon_slack_m": 0.2298793620807046,
       "configured_L0_m": 0.059,
       "configured_pennation_rad": 0.16,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
+      "author_measurement": null,
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
@@ -49,8 +52,9 @@
       "tendon_slack_m": 0.23805801286582465,
       "configured_L0_m": 0.062,
       "configured_pennation_rad": 0.07,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
+      "author_measurement": null,
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
@@ -62,8 +66,9 @@
       "tendon_slack_m": 0.2479104604871874,
       "configured_L0_m": 0.063,
       "configured_pennation_rad": 0.05,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
+      "author_measurement": null,
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
@@ -75,216 +80,345 @@
       "tendon_slack_m": 0.259945269607466,
       "configured_L0_m": 0.051,
       "configured_pennation_rad": 0.21,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
+      "author_measurement": null,
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "PL",
       "F0_N": 101,
-      "L0_m": 0.064,
-      "pennation_rad": 0.07,
-      "tendon_slack_m": 0.2713777990329811,
-      "configured_L0_m": 0.064,
-      "configured_pennation_rad": 0.07,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0523,
+      "pennation_rad": 0.061086523819801536,
+      "tendon_slack_m": 0.2830186130917273,
+      "configured_L0_m": 0.0523,
+      "configured_pennation_rad": 0.061086523819801536,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "PL",
+        "n": 6,
+        "fiberMm": 52.3,
+        "fiberSdMm": 3.1,
+        "angleDeg": 3.5,
+        "angleSdDeg": 1.2
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDS5",
       "F0_N": 75.3,
-      "L0_m": 0.07,
-      "pennation_rad": 0.1,
-      "tendon_slack_m": 0.32120431067406735,
-      "configured_L0_m": 0.07,
-      "configured_pennation_rad": 0.1,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0424,
+      "pennation_rad": 0.08552113334772216,
+      "tendon_slack_m": 0.3486095616850347,
+      "configured_L0_m": 0.0424,
+      "configured_pennation_rad": 0.08552113334772216,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "FDS S",
+        "n": 9,
+        "fiberMm": 42.4,
+        "fiberSdMm": 2.2,
+        "angleDeg": 4.9,
+        "angleSdDeg": 0.7
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDS4",
       "F0_N": 171.2,
-      "L0_m": 0.073,
-      "pennation_rad": 0.1,
-      "tendon_slack_m": 0.3221974192895332,
-      "configured_L0_m": 0.073,
-      "configured_pennation_rad": 0.1,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0601,
+      "pennation_rad": 0.07504915783575616,
+      "tendon_slack_m": 0.3349018968299696,
+      "configured_L0_m": 0.0601,
+      "configured_pennation_rad": 0.07504915783575616,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "FDS R",
+        "n": 9,
+        "fiberMm": 60.1,
+        "fiberSdMm": 2.7,
+        "angleDeg": 4.3,
+        "angleSdDeg": 0.6
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDS3",
       "F0_N": 258.8,
-      "L0_m": 0.07,
-      "pennation_rad": 0.1,
-      "tendon_slack_m": 0.29018998849922584,
-      "configured_L0_m": 0.07,
-      "configured_pennation_rad": 0.1,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0608,
+      "pennation_rad": 0.12042771838760874,
+      "tendon_slack_m": 0.29948063367937733,
+      "configured_L0_m": 0.0608,
+      "configured_pennation_rad": 0.12042771838760874,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "FDS M",
+        "n": 9,
+        "fiberMm": 60.8,
+        "fiberSdMm": 3.9,
+        "angleDeg": 6.9,
+        "angleSdDeg": 0.7
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDS2",
       "F0_N": 162.5,
-      "L0_m": 0.072,
-      "pennation_rad": 0.1,
-      "tendon_slack_m": 0.2914656956842252,
-      "configured_L0_m": 0.072,
-      "configured_pennation_rad": 0.1,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0676,
+      "pennation_rad": 0.0994837673636768,
+      "tendon_slack_m": 0.2958402390548642,
+      "configured_L0_m": 0.0676,
+      "configured_pennation_rad": 0.0994837673636768,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "FDS I (C): combined bellies, not either individual belly",
+        "n": 6,
+        "fiberMm": 67.6,
+        "fiberSdMm": 2.8,
+        "angleDeg": 5.7,
+        "angleSdDeg": 0.2
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDP5",
       "F0_N": 236.8,
-      "L0_m": 0.068,
-      "pennation_rad": 0.12,
-      "tendon_slack_m": 0.3017547214453199,
-      "configured_L0_m": 0.068,
-      "configured_pennation_rad": 0.12,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.060700000000000004,
+      "pennation_rad": 0.1361356816555577,
+      "tendon_slack_m": 0.3091273147667662,
+      "configured_L0_m": 0.060700000000000004,
+      "configured_pennation_rad": 0.1361356816555577,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "FDP S",
+        "n": 9,
+        "fiberMm": 60.7,
+        "fiberSdMm": 3.9,
+        "angleDeg": 7.8,
+        "angleSdDeg": 0.9
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDP4",
       "F0_N": 172.9,
-      "L0_m": 0.075,
-      "pennation_rad": 0.12,
-      "tendon_slack_m": 0.3119992981739104,
-      "configured_L0_m": 0.075,
-      "configured_pennation_rad": 0.12,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.06459999999999999,
+      "pennation_rad": 0.11868238913561441,
+      "tendon_slack_m": 0.3223143740392681,
+      "configured_L0_m": 0.06459999999999999,
+      "configured_pennation_rad": 0.11868238913561441,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "FDP R",
+        "n": 9,
+        "fiberMm": 64.6,
+        "fiberSdMm": 2.6,
+        "angleDeg": 6.8,
+        "angleSdDeg": 0.5
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDP3",
       "F0_N": 212.4,
-      "L0_m": 0.075,
-      "pennation_rad": 0.12,
-      "tendon_slack_m": 0.29929812972740616,
-      "configured_L0_m": 0.075,
-      "configured_pennation_rad": 0.12,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0684,
+      "pennation_rad": 0.0994837673636768,
+      "tendon_slack_m": 0.3056969764310983,
+      "configured_L0_m": 0.0684,
+      "configured_pennation_rad": 0.0994837673636768,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "FDP M",
+        "n": 9,
+        "fiberMm": 68.4,
+        "fiberSdMm": 2.7,
+        "angleDeg": 5.7,
+        "angleSdDeg": 0.3
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDP2",
       "F0_N": 197.3,
-      "L0_m": 0.075,
-      "pennation_rad": 0.12,
-      "tendon_slack_m": 0.30052577798076635,
-      "configured_L0_m": 0.075,
-      "configured_pennation_rad": 0.12,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.061399999999999996,
+      "pennation_rad": 0.12566370614359174,
+      "tendon_slack_m": 0.3140705830090974,
+      "configured_L0_m": 0.061399999999999996,
+      "configured_pennation_rad": 0.12566370614359174,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "FDP I",
+        "n": 9,
+        "fiberMm": 61.4,
+        "fiberSdMm": 2.4,
+        "angleDeg": 7.2,
+        "angleSdDeg": 0.7
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDC5",
       "F0_N": 139.4,
-      "L0_m": 0.059,
-      "pennation_rad": 0.05,
-      "tendon_slack_m": 0.353003032853346,
-      "configured_L0_m": 0.059,
-      "configured_pennation_rad": 0.05,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.052899999999999996,
+      "pennation_rad": 0.041887902047863905,
+      "tendon_slack_m": 0.35907570050441945,
+      "configured_L0_m": 0.052899999999999996,
+      "configured_pennation_rad": 0.041887902047863905,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "EDC S",
+        "n": 6,
+        "fiberMm": 52.9,
+        "fiberSdMm": 5.2,
+        "angleDeg": 2.4,
+        "angleSdDeg": 0.7
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDC4",
       "F0_N": 109.2,
-      "L0_m": 0.063,
-      "pennation_rad": 0.05,
-      "tendon_slack_m": 0.37082633499042167,
-      "configured_L0_m": 0.063,
-      "configured_pennation_rad": 0.05,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0512,
+      "pennation_rad": 0.05585053606381855,
+      "tendon_slack_m": 0.3826274342691871,
+      "configured_L0_m": 0.0512,
+      "configured_pennation_rad": 0.05585053606381855,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "EDC R",
+        "n": 7,
+        "fiberMm": 51.2,
+        "fiberSdMm": 1.8,
+        "angleDeg": 3.2,
+        "angleSdDeg": 0.54
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDC3",
       "F0_N": 94.4,
-      "L0_m": 0.065,
-      "pennation_rad": 0.05,
-      "tendon_slack_m": 0.3725803011054164,
-      "configured_L0_m": 0.065,
-      "configured_pennation_rad": 0.05,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0588,
+      "pennation_rad": 0.05585053606381855,
+      "tendon_slack_m": 0.37879075109718874,
+      "configured_L0_m": 0.0588,
+      "configured_pennation_rad": 0.05585053606381855,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "EDC M",
+        "n": 5,
+        "fiberMm": 58.8,
+        "fiberSdMm": 3.5,
+        "angleDeg": 3.2,
+        "angleSdDeg": 1
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDC2",
       "F0_N": 48.8,
-      "L0_m": 0.069,
-      "pennation_rad": 0.05,
-      "tendon_slack_m": 0.36600707884943845,
-      "configured_L0_m": 0.069,
-      "configured_pennation_rad": 0.05,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0569,
+      "pennation_rad": 0.054105206811824215,
+      "tendon_slack_m": 0.3781041102751297,
+      "configured_L0_m": 0.0569,
+      "configured_pennation_rad": 0.054105206811824215,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "EDC I",
+        "n": 8,
+        "fiberMm": 56.9,
+        "fiberSdMm": 3.6,
+        "angleDeg": 3.1,
+        "angleSdDeg": 0.5
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDM",
       "F0_N": 72.4,
-      "L0_m": 0.062,
-      "pennation_rad": 0.05,
-      "tendon_slack_m": 0.34761718937659986,
-      "configured_L0_m": 0.062,
-      "configured_pennation_rad": 0.05,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.055299999999999995,
+      "pennation_rad": 0.04537856055185257,
+      "tendon_slack_m": 0.35429663301166125,
+      "configured_L0_m": 0.055299999999999995,
+      "configured_pennation_rad": 0.04537856055185257,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "EDQ",
+        "n": 7,
+        "fiberMm": 55.3,
+        "fiberSdMm": 3.7,
+        "angleDeg": 2.6,
+        "angleSdDeg": 0.6
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EIP",
       "F0_N": 47.3,
-      "L0_m": 0.059,
-      "pennation_rad": 0.1,
-      "tendon_slack_m": 0.21762192645403944,
-      "configured_L0_m": 0.059,
-      "configured_pennation_rad": 0.1,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0484,
+      "pennation_rad": 0.10995574287564275,
+      "tendon_slack_m": 0.22821946196141224,
+      "configured_L0_m": 0.0484,
+      "configured_pennation_rad": 0.10995574287564275,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "EIP",
+        "n": 6,
+        "fiberMm": 48.4,
+        "fiberSdMm": 2.3,
+        "angleDeg": 6.3,
+        "angleSdDeg": 0.8
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EPL",
       "F0_N": 88.3,
-      "L0_m": 0.054,
-      "pennation_rad": 0.1,
-      "tendon_slack_m": 0.2633937981382625,
-      "configured_L0_m": 0.054,
-      "configured_pennation_rad": 0.1,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0436,
+      "pennation_rad": 0.09773843811168245,
+      "tendon_slack_m": 0.2737321084240681,
+      "configured_L0_m": 0.0436,
+      "configured_pennation_rad": 0.09773843811168245,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "EPL",
+        "n": 7,
+        "fiberMm": 43.6,
+        "fiberSdMm": 2.6,
+        "angleDeg": 5.6,
+        "angleSdDeg": 1.3
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
@@ -292,38 +426,62 @@
       "muscle": "EPB",
       "F0_N": 46,
       "L0_m": 0.055,
-      "pennation_rad": 0.12,
-      "tendon_slack_m": 0.14432092599404717,
+      "pennation_rad": 0.12566370614359174,
+      "tendon_slack_m": 0.14435909239371353,
       "configured_L0_m": 0.055,
-      "configured_pennation_rad": 0.12,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "configured_pennation_rad": 0.12566370614359174,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "EPB",
+        "n": 9,
+        "fiberMm": 55,
+        "fiberSdMm": 7.5,
+        "angleDeg": 7.2,
+        "angleSdDeg": 4.4
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FPL",
       "F0_N": 201,
-      "L0_m": 0.046,
-      "pennation_rad": 0.12,
-      "tendon_slack_m": 0.24242923028061383,
-      "configured_L0_m": 0.046,
-      "configured_pennation_rad": 0.12,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0451,
+      "pennation_rad": 0.12042771838760874,
+      "tendon_slack_m": 0.2433250714088737,
+      "configured_L0_m": 0.0451,
+      "configured_pennation_rad": 0.12042771838760874,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "FPL",
+        "n": 9,
+        "fiberMm": 45.1,
+        "fiberSdMm": 2.1,
+        "angleDeg": 6.9,
+        "angleSdDeg": 0.2
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "APL",
       "F0_N": 116.7,
-      "L0_m": 0.046,
-      "pennation_rad": 0.13,
-      "tendon_slack_m": 0.17020567785641083,
-      "configured_L0_m": 0.046,
-      "configured_pennation_rad": 0.13,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "PENDING; values exported, not verified against original PDFs",
+      "L0_m": 0.0581,
+      "pennation_rad": 0.1308996938995747,
+      "tendon_slack_m": 0.1582145785214727,
+      "configured_L0_m": 0.0581,
+      "configured_pennation_rad": 0.1308996938995747,
+      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "author_measurement": {
+        "row": "AbPL",
+        "n": 9,
+        "fiberMm": 58.1,
+        "fiberSdMm": 7.4,
+        "angleDeg": 7.5,
+        "angleSdDeg": 2
+      },
       "F0_provenance": "Vendored MyoArm; not rechecked here",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     }
@@ -440,95 +598,220 @@
     }
   ],
   "coupling_definition": "Energy = 0.5*k*max(abs(delta)-slack,0)^2, delta = relative finger-only effective tendon excursions from relaxed reference. Applied torques = negative gradient; no active-force clipping.",
+  "forearm_test_elbow_deg": 90,
+  "spring_energy_checks": [
+    {
+      "direction": -1,
+      "energy_J": 0.00701659574999511,
+      "max_gradient_error_Nm": 7.664485018876732e-11,
+      "loop_work_J": 5.358801713462556e-14
+    },
+    {
+      "direction": 1,
+      "energy_J": 0.002143037234588961,
+      "max_gradient_error_Nm": 4.308665924046551e-11,
+      "loop_work_J": -7.207794846815063e-14
+    }
+  ],
   "forearm": [
+    {
+      "pronation_deg": -90,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -5.806621790463521,
+        "BICshort": -6.972561748760502,
+        "PT": 4.360074104090865,
+        "PQ": -0.5801432392321739,
+        "SUP": -6.767352846595753
+      }
+    },
+    {
+      "pronation_deg": -80,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -8.950026808887454,
+        "BICshort": -10.102140465279666,
+        "PT": 5.9394589543658105,
+        "PQ": 0.48888884668134985,
+        "SUP": -6.8430887959531495
+      }
+    },
+    {
+      "pronation_deg": -70,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -11.688749292517947,
+        "BICshort": -12.776132087912982,
+        "PT": 7.409612959201206,
+        "PQ": 1.5503784405345948,
+        "SUP": -6.943796066919398
+      }
+    },
     {
       "pronation_deg": -60,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -13.986312332447687,
-        "BICshort": -14.960306020944591,
-        "PT": 8.737623558995145,
-        "PQ": 2.5877135005841576,
-        "SUP": -7.084946521458256
+        "BIClong": -13.928072340375829,
+        "BICshort": -14.909143656578639,
+        "PT": 8.737623558995194,
+        "PQ": 2.587713500584208,
+        "SUP": -7.084946521458283
+      }
+    },
+    {
+      "pronation_deg": -50,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -15.611538263729113,
+        "BICshort": -16.45571179672428,
+        "PT": 9.888763908718191,
+        "PQ": 3.5839050251642233,
+        "SUP": -7.2689045629770535
+      }
+    },
+    {
+      "pronation_deg": -40,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -16.717385891216846,
+        "BICshort": -17.404863260053826,
+        "PT": 10.826130643009293,
+        "PQ": 4.521295933781075,
+        "SUP": -7.47963193256374
       }
     },
     {
       "pronation_deg": -30,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -17.33777025435715,
-        "BICshort": -17.846968445212728,
-        "PT": 11.510452276113709,
-        "PQ": 5.223160714390509,
-        "SUP": -7.683120967169094
+        "BIClong": -17.251888466108284,
+        "BICshort": -17.772268664621123,
+        "PT": 11.510452276113723,
+        "PQ": 5.223160714390425,
+        "SUP": -7.683120967169078
+      }
+    },
+    {
+      "pronation_deg": -20,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -17.24187079239725,
+        "BICshort": -17.5922654781822,
+        "PT": 11.90028817452464,
+        "PQ": 5.886729182329896,
+        "SUP": -7.837183940261397
+      }
+    },
+    {
+      "pronation_deg": -10,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -16.72792834566562,
+        "BICshort": -16.911077594252472,
+        "PT": 11.952989006463511,
+        "PQ": 6.482905256592704,
+        "SUP": -7.907407059510959
       }
     },
     {
       "pronation_deg": 0,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -15.843787066367739,
-        "BICshort": -15.856150236909043,
-        "PT": 11.626977464583398,
-        "PQ": 6.965832078559695,
-        "SUP": -7.879029107993238
+        "BIClong": -15.75905385749463,
+        "BICshort": -15.781709330237863,
+        "PT": 11.626977464583408,
+        "PQ": 6.965832078559587,
+        "SUP": -7.879029107993195
+      }
+    },
+    {
+      "pronation_deg": 10,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -14.388785893027771,
+        "BICshort": -14.260453571241348,
+        "PT": 10.88606392880781,
+        "PQ": 7.297019020385949,
+        "SUP": -7.757508089681257
       }
     },
     {
       "pronation_deg": 20,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -12.749358002692073,
-        "BICshort": -12.473250236778076,
-        "PT": 9.706454199233491,
-        "PQ": 7.442623265300858,
-        "SUP": -7.560916861625915
+        "BIClong": -12.67267859995843,
+        "BICshort": -12.404710146458067,
+        "PT": 9.70645419923355,
+        "PQ": 7.442623265300737,
+        "SUP": -7.560916861625859
+      }
+    },
+    {
+      "pronation_deg": 30,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -10.666783539600495,
+        "BICshort": -10.271759557588407,
+        "PT": 8.086512591775687,
+        "PQ": 7.370095500461088,
+        "SUP": -7.311772079222379
       }
     },
     {
       "pronation_deg": 40,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -8.492673681115395,
-        "BICshort": -7.978503468859217,
+        "BIClong": -8.426843172710644,
+        "BICshort": -7.918181112798751,
         "PT": 6.057879866566632,
-        "PQ": 7.047873044161752,
-        "SUP": -7.0321918180145815
+        "PQ": 7.047873044161684,
+        "SUP": -7.032191818014558
+      }
+    },
+    {
+      "pronation_deg": 50,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -6.007952748288104,
+        "BICshort": -5.399679076446598,
+        "PT": 3.6943338237334284,
+        "PQ": 6.448257310866354,
+        "SUP": -6.7420614099648235
       }
     },
     {
       "pronation_deg": 60,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -3.517212075368596,
-        "BICshort": -2.8210651639116526,
-        "PT": 1.1130631308995393,
-        "PQ": 5.553619005068666,
-        "SUP": -6.45869307961812
+        "BIClong": -3.4645134858040185,
+        "BICshort": -2.7711527619177594,
+        "PT": 1.113063130899493,
+        "PQ": 5.553619005068523,
+        "SUP": -6.458693079618067
+      }
+    },
+    {
+      "pronation_deg": 70,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -0.850357079486924,
+        "BICshort": -0.0869039913764958,
+        "PT": -1.5359474971223825,
+        "PQ": 4.365757225365427,
+        "SUP": -6.1969170877289805
       }
     },
     {
       "pronation_deg": 72,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -0.3672761110984843,
-        "BICshort": 0.40955344442259245,
-        "PT": -2.0596087138808,
-        "PQ": 4.09516288872471,
-        "SUP": -6.14828791374576
+        "BIClong": -0.323749324222934,
+        "BICshort": 0.45187978142782576,
+        "PT": -2.059608713880822,
+        "PQ": 4.095162888724672,
+        "SUP": -6.148287913745794
       }
     },
     {
       "pronation_deg": 80,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": 1.744282955408385,
-        "BICshort": 2.5625115116368264,
-        "PT": -4.091747214603493,
-        "PQ": 2.9164354293165404,
-        "SUP": -5.969138244306704
+        "BIClong": 1.7810359192379708,
+        "BICshort": 2.599084244450795,
+        "PT": -4.091747214603465,
+        "PQ": 2.916435429316508,
+        "SUP": -5.9691382443067935
       }
     },
     {
       "pronation_deg": 90,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": 4.348845109756118,
-        "BICshort": 5.204366886307874,
-        "PT": -6.408380100932061,
-        "PQ": 1.2742049810209009,
-        "SUP": -5.785227957547267
+        "BIClong": 4.376273361832383,
+        "BICshort": 5.232839071221023,
+        "PT": -6.408380100932011,
+        "PQ": 1.2742049810208629,
+        "SUP": -5.785227957547287
       }
     }
   ],

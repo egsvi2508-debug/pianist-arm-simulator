@@ -5,9 +5,29 @@ import { loadArm } from './phase2-skeleton.test';
 import { MuscleSystem } from '../src/physics/muscles';
 import { SIM } from '../config/sim.config';
 import fs from 'node:fs';
+import { assessStageB, type StageBInputs } from '../src/shared/stage-b-readiness';
+import { authorArchitectureParameters, AUTHOR_ARCHITECTURE } from '../src/shared/muscle-architecture';
 
 export async function run(): Promise<boolean> {
   const s = new Suite('Stage B — mechanics audit mathematics (not human validation)');
+  const ready: StageBInputs = { evidenceCurrent: true, geometryError: 1e-11, springGradientError: 1e-10,
+    forearmSamples: [0, 20, 40, 60, 80].map(pronation_deg => ({ pronation_deg, torque_arm_mm_positive_pronation: { PT: 5, BIClong: -8, BICshort: -7 } })),
+    unverifiedMuscles: [], completedSensitivityCases: 34, expectedSensitivityCases: 34 };
+  s.check('hypothetical complete evidence permits review', assessStageB(ready).status, 'ready-for-review', assessStageB(ready).status === 'ready-for-review');
+  const blocked: [string, Partial<StageBInputs>][] = [
+    ['stale evidence', { evidenceCurrent: false }],
+    ['unverified measurement', { unverifiedMuscles: ['FCR'] }],
+    ['missing experiment', { completedSensitivityCases: 33 }],
+    ['nonfinite derivative', { geometryError: NaN }],
+    ['reversed forearm torque', { forearmSamples: ready.forearmSamples.map(r => ({ ...r, torque_arm_mm_positive_pronation: { PT: -1, BIClong: -8, BICshort: -7 } })) }],
+    ['duplicate angle coverage', { forearmSamples: Array(5).fill(ready.forearmSamples[0]) }],
+  ];
+  for (const [label, change] of blocked) s.check(`gate rejects ${label}`, assessStageB({ ...ready, ...change }).status, 'blocked', assessStageB({ ...ready, ...change }).status === 'blocked');
+  const architecture = authorArchitectureParameters();
+  s.range('measured mm convert to metres', architecture.FDP2[0], 0.061399999, 0.061400001, 'm');
+  s.range('measured degrees convert to radians', architecture.FDP2[1], 0.12566370, 0.12566371, 'rad');
+  s.check('combined index superficial-flexor row distinguished', AUTHOR_ARCHITECTURE.FDS2.row.includes('combined bellies'), 'true', AUTHOR_ARCHITECTURE.FDS2.row.includes('combined bellies'));
+  s.check('unverified wrist values excluded from author table', ['FCR', 'FCU', 'ECRL', 'ECRB', 'ECU'].every(n => !(n in AUTHOR_ARCHITECTURE)), 'true', ['FCR', 'FCU', 'ECRL', 'ECRB', 'ECU'].every(n => !(n in AUTHOR_ARCHITECTURE)));
   const consistent: GeometryEvaluator = ([x, y]) => ({ length: 0.3 + 0.01 * Math.sin(x) * y, row: [0.01 * Math.cos(x) * y, 0.01 * Math.sin(x)] });
   const a = auditGeometry(consistent, [0.5, 0.8]);
   s.range('consistent geometry: numerical derivative matches row', Math.max(...a.axes.map(x => Math.abs(x.mismatch))), 0, 1e-10, 'm/rad');

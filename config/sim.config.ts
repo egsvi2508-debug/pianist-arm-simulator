@@ -1,3 +1,4 @@
+import { authorArchitectureParameters } from '../src/shared/muscle-architecture';
 /**
  * SINGLE SOURCE OF TRUTH for every physical number in the simulation.
  * SI units (m, kg, s, N, rad) unless the `unit` field says otherwise.
@@ -129,12 +130,9 @@ export const SIM = {
     passiveFiberStrainAtF0: q(0.6, '-', 'Thelen 2003: passive fibre strain at F0 = 0.6 (young adults)'),
     /** optimal fibre length (m) and pennation (rad) of the compliant muscles. Max isometric force comes from MyoArm (Holzbaur 2005). */
     compliant: q({
-      FCR: [0.063, 0.05], FCU: [0.051, 0.21], PL: [0.064, 0.07], ECRL: [0.081, 0.0], ECRB: [0.059, 0.16], ECU: [0.062, 0.07],
-      FDS2: [0.072, 0.1], FDS3: [0.070, 0.1], FDS4: [0.073, 0.1], FDS5: [0.070, 0.1],
-      FDP2: [0.075, 0.12], FDP3: [0.075, 0.12], FDP4: [0.075, 0.12], FDP5: [0.068, 0.12],
-      EDC2: [0.069, 0.05], EDC3: [0.065, 0.05], EDC4: [0.063, 0.05], EDC5: [0.059, 0.05], EIP: [0.059, 0.1], EDM: [0.062, 0.05],
-      FPL: [0.046, 0.12], EPL: [0.054, 0.1], EPB: [0.055, 0.12], APL: [0.046, 0.13],
-    } as Record<string, [number, number]>, '[L0 m, pennation rad]', 'APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)'),
+      FCR: [0.063, 0.05], FCU: [0.051, 0.21], ECRL: [0.081, 0.0], ECRB: [0.059, 0.16], ECU: [0.062, 0.07],
+      ...authorArchitectureParameters(),
+    } as Record<string, [number, number]>, '[L0 m, pennation rad]', 'APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)'),
     // ---- finger coupling structures
     optimalAtExcursion: q(0.6, 'fraction of MTU excursion', 'Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)'),
     extensorHood: q({ pip0: 0.6, pip1: 0.3, dip0: 0.25, dip1: 0.35, pipRef: 0.6, dipRef: 0.3, lateralBandShare: 0.5 } as Record<string, number>, '{pip0,pip1,dip0,dip1,lateralBandShare: dimensionless; pipRef,dipRef: rad}', 'SIMPLIFIED, ESTIMATED transmission inspired by Garcia-Elias et al. 1991 and Valero-Cuevas et al. 1998: cp and cd scale long-extensor IP excursion about reference angles; forces derive from L_native(T(q)), including MCP cross terms. Intrinsics use a native spatial-tendon terminal branch that reuses the corrected EDC DIP path, weighted by lateralBandShare via a pulley divisor. Rebuild the model after changing that share. Coefficients and branching topology are assumptions, not independently validated anatomy. The former constant terminalMomentArm torque addition has been removed.') ,

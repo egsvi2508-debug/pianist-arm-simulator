@@ -1,22 +1,28 @@
 # STATUS
 
-## Stage B — tendon consistency corrected (in progress)
+## Stage B — mechanics audit implemented; readiness blocked
 
-The six long extensors use a scalar effective path for fibre length and force,
-including MCP cross terms. Twelve intrinsic muscles now have native terminal
-branches instead of extra applied DIP torques. Juncturae torques derive from an
-independent passive spring potential over finger-only tendon excursions, without
-clipping against active muscle tension. See `docs/STAGE_B.md` and the audit JSON.
+The six long-extensor paths, twelve intrinsic terminal branches and passive
+juncturae now use consistent scalar paths/energy gradients. Nineteen compliant
+muscle architecture entries use visually checked author measurements, with the
+source and modelling conventions recorded. Five wrist entries remain unverified.
+All 225 numerical/regression checks pass (57 piano, 28 skeleton, 60 muscles,
+18 playing, 18 support, 44 mechanics/provenance/gate). All 34 sensitivity
+experiments complete; model regeneration, TypeScript and production bundling pass.
+An explicit readiness gate remains blocked.
+See `docs/STAGE_B.md` and the three `docs/stageB-*.json` reports.
 
-All 214 checks pass: piano 57, skeleton 28, muscles 60, playing 18, support 18,
-mechanics 33. Model regeneration, TypeScript checking and the production bundle
-build pass. Generated arm geometry and native intrinsic normalization ranges have
-changed; these are simplified model assumptions, not validated anatomy.
+**Stage B is not passed:** forearm leverage has wrong directions near the playing
+posture, and five wrist dimensions still need evidence. An attempted local routing
+adjustment failed elsewhere in the rotation range and was rejected. The index
+sensitivity baseline also sounds an unintended thumb note; this is disclosed.
+Numerical test success does not remove these limitations. Independent human
+validation is Stage D; muscle-only posture support is Stage C.
 
-Forearm routing, original-table verification, sensitivity and independent human
-agreement remain open. Stage B is not passed. The Phase 3 descriptions below
-record the older implementation; this section supersedes their hood, intrinsic
-terminal-transmission and juncturae implementation notes.
+The Phase 3 descriptions below record the older implementation; this section
+supersedes their hood, intrinsic terminal-transmission, juncturae and recalled
+compliant-architecture implementation notes. Final verification is recorded in
+`shots/stageB/test-output.txt`.
 
 | Phase | State | Critic scores per round (≥ 8 = pass) |
 |---|---|---|

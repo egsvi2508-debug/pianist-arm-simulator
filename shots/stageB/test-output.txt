@@ -1,8 +1,41 @@
-Stage B tendon correction — regression evidence, 28 October 2026.
-These checks establish numerical/regression behaviour, not human validation.
+Stage B verification — 2026-10-28
+Parent revision: bc2b053024a75e9bd73e3e030f8bf32534281b37
+Commands executed in the full reference configuration with original mesh assets.
+No timestep or behavioural acceptance threshold changed.
+
+node --import tsx tools/build-model.ts: PASS; regenerated XML/Hill files byte-identical.
+npm run typecheck: PASS
+node node_modules/vite/bin/vite.js build: PASS
+node --import tsx tools/audit-mechanics.ts: 57 samples, 20 forearm positions.
+node --import tsx tools/stage-b-sensitivity.ts: 34/34 experiments completed.
+node --import tsx tools/stage-b-readiness.ts: EXIT 2, BLOCKED (expected).
+Readiness: current evidence, consistent transmissions, complete sensitivity coverage;
+blocked by forearm direction reversals and five unverified wrist measurements.
+Completion of an experiment is not success of the intended task: index baseline
+also sounds C4, and the strength-low index case misses intended D4.
+
+Numerical/regression suites: 225/225 PASS.
 
 
-phase1
+COMMAND: node --import tsx tests/run-one.ts phase1
+  press force (N) → hammer velocity (m/s), key velocity (m/s):
+  0.8N→0/0  1N→0.07458/-0.007342  1.5N→0.4191/0.1337  2N→0.67/0.1712  3N→1.071/0.2323  4N→1.391/0.3031  6N→1.935/0.3881  8N→2.399/0.4809  12N→3.152/0.6317  16N→3.771/0.7552  24N→4.895/0.9339  32N→5.634/1.124  40N→6.656/1.238
+  force | let-off gap (mm) | hammer/key speed at let-off | hammer/key speed at strike | contact (ms) | rebound | peak F (N)
+    1.5 |            1.866 |                       3.928 |                      3.134 |        3.534 |  0.8882 | 5.593
+      3 |            2.006 |                       4.976 |                      4.611 |        2.426 |  0.7553 | 20.36
+      6 |            2.025 |                       4.986 |                      4.986 |        1.966 |  0.6278 | 46.15
+     12 |            2.039 |                        4.99 |                       4.99 |        1.702 |  0.5027 | 92.47
+     24 |            2.077 |                       4.999 |                      5.242 |        1.544 |  0.3852 | 177.1
+     40 |            2.231 |                       5.021 |                      5.375 |         1.48 |  0.3073 | 282.9
+  (At soft blows the hammer/key ratio at the STRIKE is lower than at LET-OFF because the free hammer decelerates under gravity over the last ~2 mm; at let-off the ratio is the action ratio.)
+  A0: key 153.1 g, lead 30.57 g, hammer 11.5+3.5 g, effective mass at key front 372.5 g
+  C4: key 136.9 g, lead 14.36 g, hammer 9.034+3.5 g, effective mass at key front 301.7 g
+  C8: key 127.9 g, lead 5.297 g, hammer 6+3.5 g, effective mass at key front 221.3 g
+  C4 action ratio (crown/key travel) 4.992; Stanwood estimate key-front mass + SW·R² = 302.1 g
+  repetition (12 N strokes, 30 % duty, 1 s): 6 Hz: 6/6, 8 Hz: 8/8, 10 Hz: 10/10, 12 Hz: 12/12, 14 Hz: 2/14, 16 Hz: 2/16
+  touch curve (2 mm/s, force on key, g): down@2mm 48.93, @6mm 56.36, before notch @8.3mm 56.8, let-off peak 66.24, after let-off @9.5mm 57.51; up@6mm 33.94, @2mm 26.51 → docs/touch-curve-C4.csv
+  soft blows: 0.9N→0  1N→0  1.1N→0.1826  1.2N→0.2539  1.3N→0.2933  1.4N→0.3523  1.5N→0.4191  1.6N→0.4756  1.7N→0.5306  1.8N→0.5749  1.9N→0.6179  2N→0.67
+  key-bottom felt compression beyond the 10 mm dip (static): 5 N→0.01813 mm, 10 N→0.03484 mm, 20 N→0.05499 mm, 40 N→0.07352 mm
 
 === Phase 1 — Piano ===
  PASS  every config value has a source                           152 values              expected all sourced
@@ -61,11 +94,12 @@ phase1
  PASS  stress: max rise above rest                               0.09537 mm              expected [0, 0.6] mm
  PASS  stress: notes sounded                                     188                     expected > 50
  PASS  determinism: identical event logs                         21 events               expected identical
- PASS  piano-only model cost (88 keys)                           0.2303 ms/step          expected informational
+ PASS  piano-only model cost (88 keys)                           0.2909 ms/step          expected informational
 --- 57/57 passed
 
 
-phase2
+COMMAND: node --import tsx tests/run-one.ts phase2
+  sliders held short of the nominal range by passive tissue/thorax (shoulder) or ligaments (CMC4/5): elv_angle_r.hi 14.26°, shoulder_elv_r.lo 3.491°, cmc4_flexion_r.hi 8.366°, cmc5_flexion_r.hi 14.33°
 
 === Phase 2 — Skeleton ===
  PASS  upper arm length (shoulder→elbow centre)                               290.7 mm                expected [282, 299.4] mm
@@ -99,7 +133,7 @@ phase2
 --- 28/28 passed
 
 
-phase3
+COMMAND: node --import tsx tests/run-one.ts phase3
 
 === Phase 3 — Muscles ===
  PASS  active force–length peak fL(1)                                                                                 1                       expected [0.999, 1.001]
@@ -136,36 +170,36 @@ phase3
  PASS  opponens pollicis acts on the thumb CMC only                                                                   -15.1 mm (MP 0.0)       expected CMC ≠ 0, MP 0
  PASS  muscles in the model                                                                                           63                      expected 63 (39 MyoArm/MoBL + MyoHand)
  PASS  elastic-tendon (Hill, compliant) muscles                                                                       24                      expected 24 (wrist + extrinsic finger + thumb)
- PASS  biceps 20 % for 0.3 s (elbow released): elbow flexes, not to its limit                                         Δflex 16.0°             expected Δflex > 5°
- PASS  biceps 20 % for 0.06 s (forearm rotation released, from 40° pronation): forearm supinates, not to its limit    Δpro -25.4°             expected Δpro < −5°
- PASS    … both released for 0.25 s (supination leads, the elbow follows)                                             Δflex 10.5°, Δpro -130.1°  expected info
- PASS  brachialis 35 % (elbow released, forearm rotation held): elbow flexes, forearm rotation ≈ unchanged            Δflex 60.3°, Δpro 1.1°  expected Δflex > 5°, |Δpro| < 5°
- PASS  claw (EDC2 60 % + FDP2 5 %, no intrinsics): MCP extends, PIP flexes                                            ΔMCP -60.1°, ΔPIP 62.8°  expected ΔMCP < −10°, ΔPIP > 5°
- PASS  intrinsic plus (lumbrical + interosseous 2): MCP flexes, PIP extends                                           ΔMCP 44.7°, ΔPIP -35.4°  expected ΔMCP > 3°, ΔPIP < 0
- PASS  EDC3 alone (no intrinsics): MCP extends, PIP does not — the "EDC claw"                                         ΔMCP -60.9°, ΔPIP 21.4°  expected ΔMCP < −10°, ΔPIP > −2° (no IP extension)
+ PASS  biceps 20 % for 0.3 s (elbow released): elbow flexes, not to its limit                                         Δflex 14.6°             expected Δflex > 5°
+ PASS  biceps 20 % for 0.06 s (forearm rotation released, from 40° pronation): forearm supinates, not to its limit    Δpro -24.8°             expected Δpro < −5°
+ PASS    … both released for 0.25 s (supination leads, the elbow follows)                                             Δflex 10.7°, Δpro -130.2°  expected info
+ PASS  brachialis 35 % (elbow released, forearm rotation held): elbow flexes, forearm rotation ≈ unchanged            Δflex 60.5°, Δpro 1.1°  expected Δflex > 5°, |Δpro| < 5°
+ PASS  claw (EDC2 60 % + FDP2 5 %, no intrinsics): MCP extends, PIP flexes                                            ΔMCP -59.5°, ΔPIP 63.8°  expected ΔMCP < −10°, ΔPIP > 5°
+ PASS  intrinsic plus (lumbrical + interosseous 2): MCP flexes, PIP extends                                           ΔMCP 44.9°, ΔPIP -35.5°  expected ΔMCP > 3°, ΔPIP < 0
+ PASS  EDC3 alone (no intrinsics): MCP extends, PIP does not — the "EDC claw"                                         ΔMCP -60.3°, ΔPIP 24.0°  expected ΔMCP < −10°, ΔPIP > −2° (no IP extension)
  PASS  shared FDP belly: FDP4 50 % also excites FDP3 and FDP5                                                         0.200 / 0.200           expected ≥ 0.20 each
- PASS  juncturae: lifting finger 4 alone loads the bands to fingers 3/5                                               7.8 N                   expected > 2 N
- PASS  juncturae enslave fingers 3 and 5 when finger 4 is lifted (mean MCP change of 3 and 5, with vs without bands)  -32.5° vs 8.5°          expected with bands ≥ 5° more extension
- PASS  relaxed hand (muscles off, wrist and forearm neutral): finger cascade MCP / PIP / DIP                          45° / 51° / 28°         expected MCP 30–50, PIP 35–55, DIP 15–30 (resting posture, e.g. Kapandji)
- PASS  tenodesis, wrist ±52°: extension curls the relaxed fingers, flexion opens them (MCP + PIP change)              +30° / −35° (from 95°)  expected each 15–80°
- PASS  hold posture, 3 s: rms joint error over all 29 joints                                                          5.38 °                  expected [0, 8] °
- PASS  hold posture: worst shoulder/elbow/forearm/wrist error                                                         3.676 °                 expected [0, 5] °
- PASS  hold posture: worst joint error (any finger)                                                                   21.76 °                 expected [0, 25] °
+ PASS  juncturae: lifting finger 4 alone loads the bands to fingers 3/5                                               7.6 N                   expected > 2 N
+ PASS  juncturae enslave fingers 3 and 5 when finger 4 is lifted (mean MCP change of 3 and 5, with vs without bands)  -27.6° vs 10.4°         expected with bands ≥ 5° more extension
+ PASS  relaxed hand (muscles off, wrist and forearm neutral): finger cascade MCP / PIP / DIP                          44° / 51° / 28°         expected MCP 30–50, PIP 35–55, DIP 15–30 (resting posture, e.g. Kapandji)
+ PASS  tenodesis, wrist ±52°: extension curls the relaxed fingers, flexion opens them (MCP + PIP change)              +31° / −38° (from 95°)  expected each 15–80°
+ PASS  hold posture, 3 s: rms joint error over all 29 joints                                                          5.283 °                 expected [0, 8] °
+ PASS  hold posture: worst shoulder/elbow/forearm/wrist error                                                         3.243 °                 expected [0, 5] °
+ PASS  hold posture: worst joint error (any finger)                                                                   21.72 °                 expected [0, 25] °
  PASS  hold posture: no NaN                                                                                           true                    expected true
- PASS  physics + 63 muscles + hold optimiser cost (Node)                                                              1.1 ms/step             expected [0, 3.5] ms/step
+ PASS  physics + 63 muscles + hold optimiser cost (Node)                                                              1.114 ms/step           expected [0, 3.5] ms/step
  PASS  moment arms within the An 1983 / Murray 1995 ranges (docs/moment-arms.svg)                                     77.14 %                 expected [70, 100] %
  PASS  elbow flexion moment arms BIC, BRA, ECRL, PT, TRI within Murray 1995                                           true                    expected true
  PASS  deterministic: two identical 1 s runs with random excitations give bit-identical states                        true                    expected true
  PASS  60 s random activation, every muscle 0–20 % (physiological): no NaN                                            true                    expected true
- PASS    … worst joint-limit penetration (all joints except CMC4/5; 1.8–3.1° over 6 seeds)                            2.3° (pm5_flexion_r)    expected ≤ 3.5°
- PASS    … CMC4/5 (ligament-held, range starts at 0° extension) beyond range                                          1.4°                    expected ≤ 8°
- PASS    … peak joint speed                                                                                           34 rad/s (ip_flexion_r)  expected ≤ 60 rad/s (fast finger movements reach ≈ 30–50)
- PASS    … wall time (Node)                                                                                           57 s for 60 s simulated  expected info
- PASS  robustness: 60 s random activation, every muscle 0–60 %: no NaN / blow-up                                      max speed 84 rad/s (cmc_abduction), worst limit +3.3° (pm4_flexion), CMC4/5 +2.3°  expected no NaN, < 300 rad/s
+ PASS    … worst joint-limit penetration (all joints except CMC4/5; 1.8–3.1° over 6 seeds)                            2.9° (pm5_flexion_r)    expected ≤ 3.5°
+ PASS    … CMC4/5 (ligament-held, range starts at 0° extension) beyond range                                          2.3°                    expected ≤ 8°
+ PASS    … peak joint speed                                                                                           26 rad/s (hammer_67)    expected ≤ 60 rad/s (fast finger movements reach ≈ 30–50)
+ PASS    … wall time (Node)                                                                                           58 s for 60 s simulated  expected info
+ PASS  robustness: 60 s random activation, every muscle 0–60 %: no NaN / blow-up                                      max speed 84 rad/s (ip_flexion_r), worst limit +3.0° (deviation_r), CMC4/5 +4.1°  expected no NaN, < 300 rad/s
 --- 60/60 passed
 
 
-phase4
+COMMAND: node --import tsx tests/run-one.ts phase4
 
 === Phase 4 — Playing ===
  PASS  pad compression vs contact force (measured)                                                    2.6 N:2.13 mm 3.2 N:2.28 mm 4.9 N:2.49 mm 6.7 N:2.64 mm 9.4 N:2.83 mm 13.6 N:3.58 mm 19.1 N:4.59 mm  expected info
@@ -173,49 +207,60 @@ phase4
  PASS  fingertip pad compression at 5 N (≈ 2–3 mm)                                                    2.494 mm                expected [1.3, 3.5] mm
  PASS  pad stiffens with load (5→10 N compresses less than 0→5 N)                                     2.49 → 2.93 mm          expected c10 − c5 < c5
  PASS  finger-only strike: E4 sounds (only E4)                                                        E4                      expected E4
- PASS  finger-only strike: peak (key-bed) force of finger 3 on the key                                27.93 N                 expected [1, 40] N
+ PASS  finger-only strike: peak (key-bed) force of finger 3 on the key                                30.22 N                 expected [1, 40] N
  PASS  arm-weight drop: E4 sounds (only E4)                                                           E4                      expected E4
- PASS  arm-weight drop: transient impact peak of finger 3 on the key bed                              86.02 N                 expected [15, 120] N
- PASS  arm-weight drop: sustained force on the key afterwards (forearm + hand resting on the finger)  12.46 N                 expected [3, 40] N
+ PASS  arm-weight drop: transient impact peak of finger 3 on the key bed                              83.83 N                 expected [15, 120] N
+ PASS  arm-weight drop: sustained force on the key afterwards (forearm + hand resting on the finger)  12.38 N                 expected [3, 40] N
  PASS    … sustained force as a share of the whole arm’s weight                                       34 % of 36 N            expected info
- PASS  arm weight gives a louder note than the finger alone (hammer speed)                            4.66 vs 3.09 m/s        expected arm drop > finger strike
+ PASS  arm weight gives a louder note than the finger alone (hammer speed)                            4.61 vs 2.92 m/s        expected arm drop > finger strike
  PASS  forearm rotation: two pronation strokes sound C4 twice (thumb), nothing else                   C4 C4                   expected C4 C4
- PASS  forearm rotation: the stronger pronator burst gives the louder note                            1.47 → 2.07 m/s         expected second > first
+ PASS  forearm rotation: the stronger pronator burst gives the louder note                            1.47 → 2.08 m/s         expected second > first
  PASS  five fingers: C D E F G each sound once, in order                                              C4 D4 E4 F4 G4          expected C4 D4 E4 F4 G4
  PASS  five fingers: strikes ≈ 1.3 s apart (the timeline’s pace)                                      1.26, 1.29, 1.32, 1.27  expected each 1.15–1.45 s
- PASS  every strike within the piano’s speed range (0.3–7 m/s)                                        3.09, 4.66, 1.47, 2.07, 1.83, 2.73, 2.61, 2.09, 1.57  expected all within
+ PASS  every strike within the piano’s speed range (0.3–7 m/s)                                        2.92, 4.61, 1.47, 2.08, 1.79, 2.54, 2.47, 1.99, 2.20  expected all within
  PASS  CSV export: header + 2 ms samples                                                              56 columns, 3350 rows   expected ≥ 20 columns, ≥ 500 rows
  PASS  deterministic: the same preset twice gives bit-identical recordings                            true                    expected true
 --- 18/18 passed
 
 
-stageA
+COMMAND: node --import tsx tests/run-one.ts stageA
 
 === Stage A — Support accounting ===
- PASS  residual (constraint-solver convergence) on every dof, sampled every 10 ms (finger-strike preset)                                 2.1e-12 N·m             expected < 1e-3
+ PASS  residual (constraint-solver convergence) on every dof, sampled every 10 ms (finger-strike preset)                                 1.7e-12 N·m             expected < 1e-3
  PASS  muscle + motor = MuJoCo actuator forces (+ attributed applied muscle forces)                                                      8.9e-16 N·m             expected < 1e-12
  PASS  passive = MuJoCo passive forces                                                                                                   0.0e+0 N·m              expected < 1e-12
  PASS  constraint categories = MuJoCo constraint forces                                                                                  1.8e-15 N·m             expected < 1e-12
- PASS  gravity term = −(inverse dynamics at q̇ = 0), all pose joints                                                                     6.7e-16 N·m (worst shoulder_rot_r); elbow -2.483 N·m  expected < 1e-9
+ PASS  gravity term = −(inverse dynamics at q̇ = 0), all pose joints                                                                     8.9e-16 N·m (worst shoulder_elv_r); elbow -2.483 N·m  expected < 1e-9
  PASS  known load: external term at the elbow = Jᵀ·F of a 10 N downward force on the hand                                                -2.9328 vs -2.9328 N·m  expected within 1 %
  PASS  known load: with the hand clear of the keys, the elbow motor takes it up (static, servo mode)                                     Δmotor 2.933 N·m for an external -2.933 N·m  expected Δmotor ≈ −external (±15 %), no key contact
  PASS  observation only: recording support leaves trajectories and strikes bit-identical                                                 true                    expected true
- PASS  fingerStrike: auditable support record (750 samples, 206 columns)                                                                 27/29 joints motor-assisted; elbow motor 2.91 vs muscles 0.62 N·m RMS; solver residual 4.5e-6 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
- PASS  armDrop: auditable support record (950 samples, 206 columns)                                                                      28/29 joints motor-assisted; elbow motor 2.49 vs muscles 0.56 N·m RMS; solver residual 5.4e-4 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
- PASS  rotation: auditable support record (900 samples, 206 columns)                                                                     28/29 joints motor-assisted; elbow motor 2.91 vs muscles 0.34 N·m RMS; solver residual 6.6e-6 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
- PASS  fiveFinger: auditable support record (3350 samples, 206 columns)                                                                  29/29 joints motor-assisted; elbow motor 3.21 vs muscles 0.62 N·m RMS; solver residual 3.6e-5 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  fingerStrike: auditable support record (750 samples, 206 columns)                                                                 27/29 joints motor-assisted; elbow motor 2.88 vs muscles 0.60 N·m RMS; solver residual 2.5e-14 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  armDrop: auditable support record (950 samples, 206 columns)                                                                      28/29 joints motor-assisted; elbow motor 2.49 vs muscles 0.56 N·m RMS; solver residual 3.9e-5 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  rotation: auditable support record (900 samples, 206 columns)                                                                     28/29 joints motor-assisted; elbow motor 2.91 vs muscles 0.34 N·m RMS; solver residual 2.2e-5 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  fiveFinger: auditable support record (3350 samples, 206 columns)                                                                  29/29 joints motor-assisted; elbow motor 3.20 vs muscles 0.61 N·m RMS; solver residual 3.0e-5 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
  PASS  arm drop: elbow motor recorded as off with zero torque during its 0.45–0.53 s release                                             30 samples              expected all off
- PASS  named attribution: shoulder-girdle, thumb-opposition and DIP–PIP equality forces land in their own categories                     girdle 0.0e+0, thumb 0.0e+0, DIP–PIP 1.8e-18 N·m (11/1/4 rows)  expected each < 1e-12, all three present
- PASS  dense and sparse constraint Jacobians give the same categories (same state)                                                       1.6e-15 N·m             expected < 1e-9
+ PASS  named attribution: shoulder-girdle, thumb-opposition and DIP–PIP equality forces land in their own categories                     girdle 0.0e+0, thumb 0.0e+0, DIP–PIP 1.6e-18 N·m (11/1/4 rows)  expected each < 1e-12, all three present
+ PASS  dense and sparse constraint Jacobians give the same categories (same state)                                                       4.4e-15 N·m             expected < 1e-9
  PASS  provenance: changing servo gains after a step does not change that step's recorded motor flags (they change after the next step)  before 1, kept true, flipped after next step true  expected kept, then flipped
  PASS  provenance: snapshot is withheld after a teleport and resumes after the next step, with its evaluation time                       stale true; eval t 2.3000 vs state t 2.3010  expected stale, then eval = state − dt
  PASS  observation only: live snapshots + frame extras every step leave full state and strike records bit-identical                      true                    expected true
 --- 18/18 passed
 
 
-stageB
+COMMAND: node --import tsx tests/run-one.ts stageB
 
 === Stage B — mechanics audit mathematics (not human validation) ===
+ PASS  hypothetical complete evidence permits review          ready-for-review        expected ready-for-review
+ PASS  gate rejects stale evidence                            blocked                 expected blocked
+ PASS  gate rejects unverified measurement                    blocked                 expected blocked
+ PASS  gate rejects missing experiment                        blocked                 expected blocked
+ PASS  gate rejects nonfinite derivative                      blocked                 expected blocked
+ PASS  gate rejects reversed forearm torque                   blocked                 expected blocked
+ PASS  gate rejects duplicate angle coverage                  blocked                 expected blocked
+ PASS  measured mm convert to metres                          0.0614 m                expected [0.0614, 0.0614] m
+ PASS  measured degrees convert to radians                    0.1257 rad              expected [0.1257, 0.1257] rad
+ PASS  combined index superficial-flexor row distinguished    true                    expected true
+ PASS  unverified wrist values excluded from author table     true                    expected true
  PASS  consistent geometry: numerical derivative matches row  3.271e-12 m/rad         expected [0, 1.000e-10] m/rad
  PASS  consistent geometry: mixed partials commute            1.301e-13               expected [0, 1.000e-10]
  PASS  consistent geometry: loop has zero work                3.551e-12 J/N           expected [0, 1.000e-9] J/N
@@ -249,4 +294,33 @@ stageB
  PASS  applied tissue torque matches the energy gradient      0 N·m                   expected [0, 1.000e-10] N·m
  PASS  passive bands remain loaded with muscles disabled      2.536                   expected >0
  PASS  zero stiffness removes energy and forces               0                       expected 0
---- 33/33 passed
+--- 44/44 passed
+
+
+Model build
+wrote public/model/piano_only.xml
+muscle length ranges widened: OP 20.4→32.7 mm, RI2 11.0→34.0 mm, LU_RB2 9.9→40.9 mm, UI_UB2 13.8→23.3 mm, RI3 15.1→22.1 mm, LU_RB3 16.1→33.4 mm, UI_UB3 14.4→19.9 mm, RI4 14.9→23.4 mm, LU_RB4 11.2→22.3 mm, UI_UB4 14.9→16.0 mm, RI5 3.8→18.8 mm, LU_RB5 3.4→19.4 mm, UI_UB5 6.7→22.1 mm
+wrote public/model/arm_scene.xml (+54 meshes)
+
+
+TypeScript
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> piano-arm-sim@0.1.0 typecheck
+> tsc --noEmit
+
+
+
+Production bundle
+vite v7.3.7 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "module" has been externalized for browser compatibility, imported by "/workspace/scratch/e0e2973fb090/piano-stage-b/node_modules/@mujoco/mujoco/mujoco.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 40 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                        0.65 kB │ gzip:     0.36 kB
+dist/assets/worker-C5Owhkn-.js       199.09 kB
+dist/assets/mujoco-CGsuVDfV.wasm  10,927.84 kB │ gzip: 2,724.47 kB
+dist/assets/index-7yDKp0Wv.css         4.73 kB │ gzip:     1.65 kB
+dist/assets/index-DfuwVx9D.js        751.28 kB │ gzip:   229.81 kB
+✓ built in 2.79s

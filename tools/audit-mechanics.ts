@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { SimCore } from '../src/physics/sim-core';
 import { MuscleSystem, type HillSpecJson } from '../src/physics/muscles';
 import { auditGeometry, loopWork, type GeometryEvaluator } from '../src/physics/mechanics-audit';
+import { AUTHOR_ARCHITECTURE } from '../src/shared/muscle-architecture';
 import { PIANO_SEED } from '../src/physics/postures';
 import { SIM } from '../config/sim.config';
 
@@ -57,11 +58,27 @@ try {
       }
     }
   }
-  const forearm: unknown[] = [];
+  const springNames = [3, 4, 5].flatMap(digit => [`mcp${digit}_flexion_r`, digit === 4 ? 'pm4_flexion' : `pm${digit}_flexion_r`, digit === 3 ? 'md3_flexion' : `md${digit}_flexion_r`]);
+  const springJoints = springNames.map(n => core.id('joint', n));
+  const springPos = springJoints.map(j => m.jnt_qposadr[j]), springDof = springJoints.map(j => m.jnt_dofadr[j]);
+  const rest = SIM.pianist.fingerJointRest.v;
+  const springRef = [3, 4, 5].flatMap(() => [rest.mcp, rest.pip, rest.dip]);
+  const springEvaluate: GeometryEvaluator = q => {
+    d.qpos.set(base); springPos.forEach((p, i) => { d.qpos[p] = q[i]; }); mj.mj_fwdPosition(m, d);
+    const bands = muscles.juncturaeState();
+    return { length: bands.reduce((s, b) => s + b.energy, 0), row: springDof.map(c => bands.reduce((sum, b) => { const i = b.row.cols.indexOf(c); return sum + (i < 0 ? 0 : b.force * b.row.vals[i]); }, 0)) };
+  };
+  const springChecks = [-1, 1].map(direction => {
+    const q = [...springRef]; q[3] += direction * 0.6;
+    const a = auditGeometry(springEvaluate, q);
+    return { direction, energy_J: springEvaluate(q).length, max_gradient_error_Nm: Math.max(...a.axes.map(x => Math.abs(x.mismatch))), loop_work_J: loopWork(springEvaluate, q, 0, 3, 0.03, 200) };
+  });
+  const forearm: { pronation_deg: number; torque_arm_mm_positive_pronation: Record<string, number> }[] = [];
   const rotation = core.id('joint', 'pro_sup_r');
   const rotDof = m.jnt_dofadr[rotation];
-  for (const deg of [-60, -30, 0, 20, 40, 60, 72, 80, 90]) {
+  for (const deg of [...Array.from({ length: 19 }, (_, i) => -90 + i * 10), 72].sort((a, b) => a - b)) {
     d.qpos.set(base); d.qpos[m.jnt_qposadr[rotation]] = deg * Math.PI / 180;
+    d.qpos[m.jnt_qposadr[core.id('joint', 'elbow_flexion_r')]] = Math.PI / 2;
     mj.mj_fwdPosition(m, d);
     const values: Record<string, number> = {};
     for (const name of ['BIClong', 'BICshort', 'PT', 'PQ', 'SUP']) {
@@ -75,19 +92,20 @@ try {
   const report = {
     scope: 'Kinematic self-consistency only; mesh-free scratch model; no dynamics or empirical validation.',
     reference: 'public/model/arm_scene.xml and hill_muscles.json; regenerate with build:model after geometry/config changes',
-    sha256: Object.fromEntries(['public/model/arm_scene.xml', 'public/model/hill_muscles.json', 'config/sim.config.ts', 'src/physics/muscles.ts', 'src/physics/hood-transmission.ts', 'tools/arm-mjcf.ts'].map(path => [path, createHash('sha256').update(fs.readFileSync(path)).digest('hex')])),
+    sha256: Object.fromEntries(['public/model/arm_scene.xml', 'public/model/hill_muscles.json', 'config/sim.config.ts', 'src/physics/muscles.ts', 'src/physics/hood-transmission.ts', 'tools/arm-mjcf.ts', 'src/shared/muscle-architecture.ts'].map(path => [path, createHash('sha256').update(fs.readFileSync(path)).digest('hex')])),
     derivative_step_rad: 1e-5, fine_step_rad: 5e-6,
     coordinates: 'Independent hinge coordinates with other qpos fixed. Equality constraints are not imposed during differentiation.',
     units: 'row, derivative, mismatch and convergence: m/rad; curl: m/rad^2; loop work: J/N.',
     interpretation: 'Nonzero mismatch or curl flags inconsistent force/length transmission. No biological pass thresholds are inferred.',
     compliant_parameter_inventory: specs.map(p => ({ muscle: p.name, F0_N: p.F0, L0_m: p.L0, pennation_rad: p.alpha0, tendon_slack_m: p.Ls,
       configured_L0_m: SIM.muscles.compliant.v[p.name]?.[0], configured_pennation_rad: SIM.muscles.compliant.v[p.name]?.[1],
-      provenance: SIM.muscles.compliant.src, original_table_verification: 'PENDING; values exported, not verified against original PDFs',
+      provenance: SIM.muscles.compliant.src, original_table_verification: AUTHOR_ARCHITECTURE[p.name] ? 'Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption' : 'UNVERIFIED wrist estimate; original table unavailable',
+      author_measurement: AUTHOR_ARCHITECTURE[p.name] ?? null,
       F0_provenance: 'Vendored MyoArm; not rechecked here', tendon_slack_provenance: SIM.muscles.optimalAtExcursion.src })),
     intrinsic_transmission: 'Native spatial tendon plus shared EDC terminal branch; native actuator length, velocity and moment arms all include it. Share is an estimate, not human validation.',
     native_intrinsic_normalization: muscles.muscles.filter(mu => /^(LU_RB|RI|UI_UB)[2-5]$/.test(mu.name)).map(mu => ({ muscle: mu.name, lengthrange_m: Array.from(m.actuator_lengthrange.slice(2 * mu.act, 2 * mu.act + 2)), F0_N: mu.F0, provenance: 'Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths' })),
     coupling_definition: 'Energy = 0.5*k*max(abs(delta)-slack,0)^2, delta = relative finger-only effective tendon excursions from relaxed reference. Applied torques = negative gradient; no active-force clipping.',
-    forearm, muscle_geometry: reports,
+    forearm_test_elbow_deg: 90, spring_energy_checks: springChecks, forearm, muscle_geometry: reports,
   };
   return report;
 } finally { core.dispose(); }
