@@ -1,17 +1,22 @@
 # STATUS
 
-## Stage B — long-extensor consistency corrected (in progress)
+## Stage B — tendon consistency corrected (in progress)
 
-The six long extensors now use one scalar effective tendon path for fibre length
-and force transmission, including MCP cross terms. At 18 extensor/posture samples,
-force-row/length-gradient mismatch is below 2.0e-11 m/rad and curl below
-5.7e-12 m/rad²; the sampled closed-loop work is approximately zero.
-`npm run audit:mechanics` exports the measurements and parameter inventory.
-See `docs/STAGE_B.md` for the model assumption, baseline comparison and limitations.
-Native intrinsic lateral bands, juncturae energy accounting, forearm routing,
-original-table verification and sensitivity analysis remain open. Stage B is not passed.
-The Phase 3 descriptions below record the earlier implementation; this section
-supersedes their long-extensor length/force inconsistency note only.
+The six long extensors use a scalar effective path for fibre length and force,
+including MCP cross terms. Twelve intrinsic muscles now have native terminal
+branches instead of extra applied DIP torques. Juncturae torques derive from an
+independent passive spring potential over finger-only tendon excursions, without
+clipping against active muscle tension. See `docs/STAGE_B.md` and the audit JSON.
+
+All 214 checks pass: piano 57, skeleton 28, muscles 60, playing 18, support 18,
+mechanics 33. Model regeneration, TypeScript checking and the production bundle
+build pass. Generated arm geometry and native intrinsic normalization ranges have
+changed; these are simplified model assumptions, not validated anatomy.
+
+Forearm routing, original-table verification, sensitivity and independent human
+agreement remain open. Stage B is not passed. The Phase 3 descriptions below
+record the older implementation; this section supersedes their hood, intrinsic
+terminal-transmission and juncturae implementation notes.
 
 | Phase | State | Critic scores per round (≥ 8 = pass) |
 |---|---|---|

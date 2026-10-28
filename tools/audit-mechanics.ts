@@ -75,7 +75,7 @@ try {
   const report = {
     scope: 'Kinematic self-consistency only; mesh-free scratch model; no dynamics or empirical validation.',
     reference: 'public/model/arm_scene.xml and hill_muscles.json; regenerate with build:model after geometry/config changes',
-    sha256: Object.fromEntries(['public/model/arm_scene.xml', 'public/model/hill_muscles.json', 'config/sim.config.ts', 'src/physics/muscles.ts', 'src/physics/hood-transmission.ts'].map(path => [path, createHash('sha256').update(fs.readFileSync(path)).digest('hex')])),
+    sha256: Object.fromEntries(['public/model/arm_scene.xml', 'public/model/hill_muscles.json', 'config/sim.config.ts', 'src/physics/muscles.ts', 'src/physics/hood-transmission.ts', 'tools/arm-mjcf.ts'].map(path => [path, createHash('sha256').update(fs.readFileSync(path)).digest('hex')])),
     derivative_step_rad: 1e-5, fine_step_rad: 5e-6,
     coordinates: 'Independent hinge coordinates with other qpos fixed. Equality constraints are not imposed during differentiation.',
     units: 'row, derivative, mismatch and convergence: m/rad; curl: m/rad^2; loop work: J/N.',
@@ -84,6 +84,9 @@ try {
       configured_L0_m: SIM.muscles.compliant.v[p.name]?.[0], configured_pennation_rad: SIM.muscles.compliant.v[p.name]?.[1],
       provenance: SIM.muscles.compliant.src, original_table_verification: 'PENDING; values exported, not verified against original PDFs',
       F0_provenance: 'Vendored MyoArm; not rechecked here', tendon_slack_provenance: SIM.muscles.optimalAtExcursion.src })),
+    intrinsic_transmission: 'Native spatial tendon plus shared EDC terminal branch; native actuator length, velocity and moment arms all include it. Share is an estimate, not human validation.',
+    native_intrinsic_normalization: muscles.muscles.filter(mu => /^(LU_RB|RI|UI_UB)[2-5]$/.test(mu.name)).map(mu => ({ muscle: mu.name, lengthrange_m: Array.from(m.actuator_lengthrange.slice(2 * mu.act, 2 * mu.act + 2)), F0_N: mu.F0, provenance: 'Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths' })),
+    coupling_definition: 'Energy = 0.5*k*max(abs(delta)-slack,0)^2, delta = relative finger-only effective tendon excursions from relaxed reference. Applied torques = negative gradient; no active-force clipping.',
     forearm, muscle_geometry: reports,
   };
   return report;

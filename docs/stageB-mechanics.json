@@ -2,11 +2,12 @@
   "scope": "Kinematic self-consistency only; mesh-free scratch model; no dynamics or empirical validation.",
   "reference": "public/model/arm_scene.xml and hill_muscles.json; regenerate with build:model after geometry/config changes",
   "sha256": {
-    "public/model/arm_scene.xml": "42ba704d3e7856058ead50669daa732f4894a4f5ad5b1f85b48152bb80d579be",
+    "public/model/arm_scene.xml": "0b45b2b976b40ca1308a488c40498072056a819069df69526d066e47485113bb",
     "public/model/hill_muscles.json": "29b27936e77f119bad20eb98331e92b0b3b2646812ce28cf3f9e2b7dc8ea1f3d",
-    "config/sim.config.ts": "58963ae0ad796558c50854a14dfc3c26eb64fa96b6ba038de82e60806cd0ffb3",
-    "src/physics/muscles.ts": "f9500dfcff199c42085411f7f7fad816882602f361e1537e0dc45613e376d901",
-    "src/physics/hood-transmission.ts": "81f12a8cf1e974f7e00fac99e166276c99d04c19392c06b47143bca1ecf2a573"
+    "config/sim.config.ts": "8ffd3eeedd96657c5c054aa1a960435aa6bc0be56f9ec3d3a7a5111eeb224f8b",
+    "src/physics/muscles.ts": "e1f272e33901794c4bcfb68ca5461c1069fa5da4f5b76db348cf8656b54bbbeb",
+    "src/physics/hood-transmission.ts": "0fd8c08fcb1145f5f0f0e7360045cce5f0d4dffae41be1782d9b513f69a11bd6",
+    "tools/arm-mjcf.ts": "21b68493fba387fc9afbf6d777c960524446524f9b34fcb8faa16aa59b32a563"
   },
   "derivative_step_rad": 0.00001,
   "fine_step_rad": 0.000005,
@@ -327,6 +328,118 @@
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     }
   ],
+  "intrinsic_transmission": "Native spatial tendon plus shared EDC terminal branch; native actuator length, velocity and moment arms all include it. Share is an estimate, not human validation.",
+  "native_intrinsic_normalization": [
+    {
+      "muscle": "RI2",
+      "lengthrange_m": [
+        0.0314087,
+        0.0654545
+      ],
+      "F0_N": 61.2,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "LU_RB2",
+      "lengthrange_m": [
+        0.0898587,
+        0.1307561
+      ],
+      "F0_N": 61.2,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "UI_UB2",
+      "lengthrange_m": [
+        0.0913261,
+        0.1146651
+      ],
+      "F0_N": 61.2,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "RI3",
+      "lengthrange_m": [
+        0.0358365,
+        0.05793935
+      ],
+      "F0_N": 61.2,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "LU_RB3",
+      "lengthrange_m": [
+        0.0827603,
+        0.1161783
+      ],
+      "F0_N": 98,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "UI_UB3",
+      "lengthrange_m": [
+        0.0853434,
+        0.1052176
+      ],
+      "F0_N": 98,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "RI4",
+      "lengthrange_m": [
+        0.0435566,
+        0.06699242
+      ],
+      "F0_N": 97,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "LU_RB4",
+      "lengthrange_m": [
+        0.07328613,
+        0.09559112
+      ],
+      "F0_N": 76.9,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "UI_UB4",
+      "lengthrange_m": [
+        0.080899,
+        0.0969029
+      ],
+      "F0_N": 76.9,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "RI5",
+      "lengthrange_m": [
+        0.03147403,
+        0.05031887
+      ],
+      "F0_N": 59.9,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "LU_RB5",
+      "lengthrange_m": [
+        0.0970142,
+        0.1163921
+      ],
+      "F0_N": 47.9,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "UI_UB5",
+      "lengthrange_m": [
+        0.0910226,
+        0.1131236
+      ],
+      "F0_N": 47.9,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    }
+  ],
+  "coupling_definition": "Energy = 0.5*k*max(abs(delta)-slack,0)^2, delta = relative finger-only effective tendon excursions from relaxed reference. Applied torques = negative gradient; no active-force clipping.",
   "forearm": [
     {
       "pronation_deg": -60,
@@ -855,39 +968,39 @@
       ],
       "axes": [
         {
-          "row": 0.005691647573752656,
-          "derivative": 0.005691647571304247,
-          "mismatch": 2.4484086633136393e-12,
-          "convergence": -5.204170427930421e-12
+          "row": 0.005691647573752661,
+          "derivative": 0.005691647566447021,
+          "mismatch": 7.305639600219127e-12,
+          "convergence": -1.0061396160665481e-11
         },
         {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
+          "row": 8.239936510889834e-18,
+          "derivative": 2.775557561562891e-12,
+          "mismatch": -2.77554932162638e-12,
           "convergence": 0
         },
         {
-          "row": 0.0011,
-          "derivative": 0,
-          "mismatch": 0.0011,
-          "convergence": 0
+          "row": 0.0017459632052816913,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.125905768234908e-13,
+          "convergence": -2.7755575615628914e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": 0
+          "value": -4.472333961502706e-13
         },
         {
           "i": 0,
           "j": 2,
-          "value": 4.336808689942017e-14
+          "value": 1.5070410197548512e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": 0
+          "value": -1.4203048459560108e-12
         }
       ]
     },
@@ -902,39 +1015,39 @@
       ],
       "axes": [
         {
-          "row": -0.0066891798980265125,
-          "derivative": -0.006689179895408292,
-          "mismatch": -2.618220744377009e-12,
-          "convergence": 3.469446951953614e-12
+          "row": -0.0066891798980265255,
+          "derivative": -0.006689179900959407,
+          "mismatch": 2.932881368322704e-12,
+          "convergence": -3.469446951953614e-12
         },
         {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
+          "row": 1.235990476633475e-17,
+          "derivative": -5.551115123125782e-12,
+          "mismatch": 5.551127483030548e-12,
+          "convergence": -6.591949208711866e-12
         },
         {
-          "row": 0.0011,
-          "derivative": 0,
-          "mismatch": 0.0011,
-          "convergence": 0
+          "row": 0.0017459632052816752,
+          "derivative": 0.0017459632059568795,
+          "mismatch": -6.752042501501077e-13,
+          "convergence": 2.42861286636753e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -7.372574772901429e-13
+          "value": -1.6371452804531115e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 6.938893903907227e-13
+          "value": 6.830473686658677e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": 0
+          "value": 4.445228907190567e-13
         }
       ]
     },
@@ -949,39 +1062,39 @@
       ],
       "axes": [
         {
-          "row": -0.007779716428333798,
-          "derivative": -0.0077797164266257815,
-          "mismatch": -1.7080165407024062e-12,
-          "convergence": 1.734723475976807e-12
+          "row": -0.007779716428333807,
+          "derivative": -0.007779716425931892,
+          "mismatch": -2.401914604710509e-12,
+          "convergence": 3.1225022567582528e-12
         },
         {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
+          "row": -1.0191500421363742e-17,
+          "derivative": 1.3877787807814455e-12,
+          "mismatch": -1.3877889722818668e-12,
+          "convergence": 1.7347234759768069e-12
         },
         {
-          "row": 0.0011,
-          "derivative": 0,
-          "mismatch": 0.0011,
-          "convergence": 0
+          "row": 0.0017459632052817154,
+          "derivative": 0.00174596320526299,
+          "mismatch": 1.8725255720997147e-14,
+          "convergence": -3.469446951953614e-13
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": 3.4694469519536137e-13
+          "value": -2.9273458657108615e-13
         },
         {
           "i": 0,
           "j": 2,
-          "value": 4.336808689942017e-13
+          "value": 1.9515639104739075e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": 0
+          "value": 1.4203048459560106e-12
         }
       ]
     },
@@ -996,86 +1109,86 @@
       ],
       "axes": [
         {
-          "row": -0.007447449700152434,
-          "derivative": -0.007447449691666551,
-          "mismatch": -8.485883003228611e-12,
-          "convergence": 1.5265566588595902e-11
-        },
-        {
-          "row": 0.003382548627062186,
-          "derivative": 0.0033825486203675754,
-          "mismatch": 6.694610577701043e-12,
-          "convergence": -2.7755575615628914e-12
-        },
-        {
-          "row": 0.0011,
-          "derivative": 0,
-          "mismatch": 0.0011,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": -5.9847959921199845e-12
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": 1.214306433183765e-12
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": -2.797241605012601e-12
-        }
-      ]
-    },
-    {
-      "muscle": "LU_RB2",
-      "kind": "native",
-      "mcp_deg": 45,
-      "joints": [
-        "mcp2_flexion_r",
-        "pm2_flexion_r",
-        "md2_flexion_r"
-      ],
-      "axes": [
-        {
-          "row": -0.007987459685973825,
-          "derivative": -0.00798745967561798,
-          "mismatch": -1.0355844654030832e-11,
-          "convergence": 6.938893903907228e-12
-        },
-        {
-          "row": 0.0033825486270622476,
-          "derivative": 0.0033825486314698057,
-          "mismatch": -4.407558085867125e-12,
+          "row": -0.007447449700152429,
+          "derivative": -0.0074474496972176665,
+          "mismatch": -2.934762675932401e-12,
           "convergence": 9.71445146547012e-12
         },
         {
-          "row": 0.0011,
-          "derivative": 0,
-          "mismatch": 0.0011,
-          "convergence": 0
+          "row": 0.0033825486270621942,
+          "derivative": 0.003382548623143133,
+          "mismatch": 3.919061256074663e-12,
+          "convergence": -2.7755575615628914e-12
+        },
+        {
+          "row": 0.0017459632052816913,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.125905768234908e-13,
+          "convergence": -2.7755575615628914e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -3.751339516799845e-12
+          "value": -6.440160904563896e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": -6.938893903907227e-13
+          "value": 2.677979366039196e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": 2.1684043449710086e-13
+          "value": -4.206704429243757e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB2",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.007987459685973837,
+          "derivative": -0.007987459679781317,
+          "mismatch": -6.192520454750827e-12,
+          "convergence": 6.938893903907228e-13
+        },
+        {
+          "row": 0.0033825486270622597,
+          "derivative": 0.0033825486259186906,
+          "mismatch": 1.1435691803229897e-12,
+          "convergence": 3.469446951953614e-12
+        },
+        {
+          "row": 0.0017459632052816752,
+          "derivative": 0.0017459632073446583,
+          "mismatch": -2.0629830309315533e-12,
+          "convergence": 3.469446951953614e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -4.618701254788249e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -7.047314121155778e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 6.830473686658677e-13
         }
       ]
     },
@@ -1090,39 +1203,39 @@
       ],
       "axes": [
         {
-          "row": -0.003995779388059318,
-          "derivative": -0.003995779392085286,
-          "mismatch": 4.025967927090424e-12,
-          "convergence": -1.0408340855860843e-11
+          "row": -0.0039957793880593265,
+          "derivative": -0.003995779390697507,
+          "mismatch": 2.638180472691598e-12,
+          "convergence": -8.326672684688674e-12
         },
         {
-          "row": 0.003382548627062191,
-          "derivative": 0.0033825486203675754,
-          "mismatch": 6.694615781871471e-12,
-          "convergence": -6.2450045135165055e-12
+          "row": 0.003382548627062181,
+          "derivative": 0.003382548621755354,
+          "mismatch": 5.30682659274917e-12,
+          "convergence": -4.85722573273506e-12
         },
         {
-          "row": 0.0011,
-          "derivative": 0,
-          "mismatch": 0.0011,
-          "convergence": 0
+          "row": 0.0017459632052817154,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.1261464611172e-13,
+          "convergence": -6.938893903907228e-13
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -1.3660947373317354e-12
+          "value": -1.951563910473908e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 2.2551405187698492e-12
+          "value": 2.059984127722458e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": -1.4528309111305757e-12
+          "value": -2.168404344971009e-14
         }
       ]
     },
@@ -1137,39 +1250,39 @@
       ],
       "axes": [
         {
-          "row": -0.0037472189364212145,
-          "derivative": -0.0037472189365339577,
-          "mismatch": 1.1274314815068465e-13,
-          "convergence": 6.938893903907228e-13
+          "row": -0.003747218936421209,
+          "derivative": -0.003747218942085073,
+          "mismatch": 5.663863909127764e-12,
+          "convergence": -4.85722573273506e-12
         },
         {
-          "row": 0.0019334636255108804,
-          "derivative": 0.0019334636197632091,
-          "mismatch": 5.747671219177852e-12,
+          "row": 0.0019334636255108886,
+          "derivative": 0.0019334636225387667,
+          "mismatch": 2.972121897551472e-12,
           "convergence": -1.3877787807814457e-12
         },
         {
-          "row": 0.0011,
-          "derivative": 0,
-          "mismatch": 0.0011,
-          "convergence": 0
+          "row": 0.0017459632052816913,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.125905768234908e-13,
+          "convergence": -2.7755575615628914e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -7.806255641895632e-13
+          "value": -1.22514845490862e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 6.288372600415925e-13
+          "value": 2.0925101928970236e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": -1.257674520083185e-12
+          "value": -2.677979366039196e-12
         }
       ]
     },
@@ -1184,39 +1297,39 @@
       ],
       "axes": [
         {
-          "row": -0.0031620963413094487,
-          "derivative": -0.0031620963361622674,
-          "mismatch": -5.147181292297631e-12,
-          "convergence": -6.938893903907228e-13
+          "row": -0.0031620963413094613,
+          "derivative": -0.0031620963417133825,
+          "mismatch": 4.0392125408295065e-13,
+          "convergence": -8.326672684688674e-12
         },
         {
-          "row": 0.001933463625510921,
-          "derivative": 0.001933463639192112,
-          "mismatch": -1.3681191162601136e-11,
-          "convergence": 2.1510571102112408e-11
+          "row": 0.0019334636255109333,
+          "derivative": 0.001933463633640997,
+          "mismatch": -8.130063679570587e-12,
+          "convergence": 1.5265566588595902e-11
         },
         {
-          "row": 0.0011,
-          "derivative": 0,
-          "mismatch": 0.0011,
-          "convergence": 0
+          "row": 0.0017459632052816752,
+          "derivative": 0.0017459632073446583,
+          "mismatch": -2.0629830309315533e-12,
+          "convergence": 3.469446951953614e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -1.5829351718288363e-12
+          "value": -2.482822974991805e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 4.0549161250957866e-12
+          "value": 4.0440741033709315e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": 1.3769367590565904e-12
+          "value": 1.8214596497756474e-12
         }
       ]
     },
@@ -1231,39 +1344,39 @@
       ],
       "axes": [
         {
-          "row": -0.0013612074335119266,
-          "derivative": -0.0013612074342694844,
-          "mismatch": 7.575578619273271e-13,
-          "convergence": 3.469446951953614e-12
+          "row": -0.0013612074335119355,
+          "derivative": -0.0013612074328817057,
+          "mismatch": -6.30229809311933e-13,
+          "convergence": 5.551115123125783e-12
         },
         {
-          "row": 0.001933463625510884,
-          "derivative": 0.0019334636322532182,
-          "mismatch": -6.742334121567772e-12,
-          "convergence": 4.163336342344337e-12
+          "row": 0.0019334636255108738,
+          "derivative": 0.001933463633640997,
+          "mismatch": -8.13012309384964e-12,
+          "convergence": 5.551115123125783e-12
         },
         {
-          "row": 0.0011,
-          "derivative": 0,
-          "mismatch": 0.0011,
-          "convergence": 0
+          "row": 0.0017459632052817154,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.1261464611172e-13,
+          "convergence": -6.938893903907228e-13
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": 2.1033522146218786e-12
+          "value": 1.485356976305141e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 2.5804011705155e-12
+          "value": 2.3527187142935446e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": 0
+          "value": 1.4203048459560106e-12
         }
       ]
     },
@@ -1419,227 +1532,227 @@
       ],
       "axes": [
         {
-          "row": -0.005596817215332552,
-          "derivative": -0.005596817214542637,
-          "mismatch": -7.89915008403419e-13,
-          "convergence": 6.938893903907228e-13
+          "row": -0.005596817215332553,
+          "derivative": -0.00559681721107319,
+          "mismatch": -4.259362827718771e-12,
+          "convergence": 6.2450045135165055e-12
         },
         {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
-        },
-        {
-          "row": 0.0011550000000000002,
-          "derivative": 0,
-          "mismatch": 0.0011550000000000002,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 6.071532165918825e-13
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": -8.673617379884034e-14
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": 0
-        }
-      ]
-    },
-    {
-      "muscle": "RI3",
-      "kind": "native",
-      "mcp_deg": 45,
-      "joints": [
-        "mcp3_flexion_r",
-        "pm3_flexion_r",
-        "md3_flexion"
-      ],
-      "axes": [
-        {
-          "row": -0.00927951601168082,
-          "derivative": -0.009279516013233069,
-          "mismatch": 1.5522496482622827e-12,
-          "convergence": -3.1225022567582528e-12
-        },
-        {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
-        },
-        {
-          "row": 0.0011550000000000002,
-          "derivative": 0,
-          "mismatch": 0.0011550000000000002,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 6.071532165918825e-13
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": 1.214306433183765e-12
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": 0
-        }
-      ]
-    },
-    {
-      "muscle": "RI3",
-      "kind": "native",
-      "mcp_deg": 75,
-      "joints": [
-        "mcp3_flexion_r",
-        "pm3_flexion_r",
-        "md3_flexion"
-      ],
-      "axes": [
-        {
-          "row": -0.011882322316011102,
-          "derivative": -0.01188232231844055,
-          "mismatch": 2.4294490030829508e-12,
-          "convergence": -2.7755575615628914e-12
-        },
-        {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
-        },
-        {
-          "row": 0.0011550000000000002,
-          "derivative": 0,
-          "mismatch": 0.0011550000000000002,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": -5.204170427930421e-13
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": -8.673617379884034e-14
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": 0
-        }
-      ]
-    },
-    {
-      "muscle": "LU_RB3",
-      "kind": "native",
-      "mcp_deg": 15,
-      "joints": [
-        "mcp3_flexion_r",
-        "pm3_flexion_r",
-        "md3_flexion"
-      ],
-      "axes": [
-        {
-          "row": -0.006682735825226565,
-          "derivative": -0.006682735824437013,
-          "mismatch": -7.895515838352019e-13,
-          "convergence": 4.163336342344337e-12
-        },
-        {
-          "row": 0.001493251288672873,
-          "derivative": 0.001493251280959562,
-          "mismatch": 7.713311109616705e-12,
-          "convergence": -4.85722573273506e-12
-        },
-        {
-          "row": 0.0011550000000000002,
-          "derivative": 0,
-          "mismatch": 0.0011550000000000002,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 5.637851296924621e-13
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": -1.257674520083185e-12
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": -1.214306433183765e-12
-        }
-      ]
-    },
-    {
-      "muscle": "LU_RB3",
-      "kind": "native",
-      "mcp_deg": 45,
-      "joints": [
-        "mcp3_flexion_r",
-        "pm3_flexion_r",
-        "md3_flexion"
-      ],
-      "axes": [
-        {
-          "row": -0.008080027411092473,
-          "derivative": -0.008080027406875967,
-          "mismatch": -4.216505616883026e-12,
-          "convergence": 1.0408340855860843e-11
-        },
-        {
-          "row": 0.0014932512886729069,
-          "derivative": 0.0014932512948373498,
-          "mismatch": -6.16444287108997e-12,
+          "row": 8.673617379884035e-19,
+          "derivative": 6.938893903907227e-13,
+          "mismatch": -6.938885230289847e-13,
           "convergence": 5.551115123125783e-12
         },
         {
-          "row": 0.0011550000000000002,
-          "derivative": 0,
-          "mismatch": 0.0011550000000000002,
-          "convergence": 0
+          "row": 0.0016028276601058474,
+          "derivative": 0.0016028276574042708,
+          "mismatch": 2.701576592642474e-12,
+          "convergence": -2.7755575615628914e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -5.31259064517897e-13
+          "value": 1.395910297075087e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": -3.4694469519536137e-13
+          "value": -8.673617379884035e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": -4.336808689942017e-14
+          "value": -4.4994390158148424e-13
+        }
+      ]
+    },
+    {
+      "muscle": "RI3",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.009279516011680818,
+          "derivative": -0.009279516017396405,
+          "mismatch": 5.715587725330096e-12,
+          "convergence": -7.632783294297951e-12
+        },
+        {
+          "row": 8.890457814381136e-18,
+          "derivative": -4.85722573273506e-12,
+          "mismatch": 4.857234623192874e-12,
+          "convergence": -2.081668171172169e-12
+        },
+        {
+          "row": 0.0016028276601058426,
+          "derivative": 0.0016028276567103814,
+          "mismatch": 3.395461212543638e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 2.6020852139652086e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 5.204170427930419e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 9.64939933512099e-13
+        }
+      ]
+    },
+    {
+      "muscle": "RI3",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.011882322316011107,
+          "derivative": -0.01188232231982833,
+          "mismatch": 3.8172225796939685e-12,
+          "convergence": -3.1225022567582528e-12
+        },
+        {
+          "row": -4.336808689942018e-19,
+          "derivative": 0,
+          "mismatch": -4.336808689942018e-19,
+          "convergence": 1.0408340855860843e-12
+        },
+        {
+          "row": 0.001602827660105857,
+          "derivative": 0.0016028276587920496,
+          "mismatch": 1.3138073528401462e-12,
+          "convergence": -1.3877787807814457e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -2.0816681711721685e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.8431436932253573e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.4636729328554308e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB3",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.0066827358252265654,
+          "derivative": -0.006682735820273677,
+          "mismatch": -4.952888793541277e-12,
+          "convergence": 1.0408340855860843e-11
+        },
+        {
+          "row": 0.001493251288672874,
+          "derivative": 0.001493251280959562,
+          "mismatch": 7.713311976978443e-12,
+          "convergence": 0
+        },
+        {
+          "row": 0.0016028276601058474,
+          "derivative": 0.0016028276580981602,
+          "mismatch": 2.007687202251751e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.3552527156068803e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -2.0383000842727483e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.6588293239028218e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB3",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.008080027411092471,
+          "derivative": -0.008080027411039303,
+          "mismatch": -5.316753981521316e-14,
+          "convergence": 6.2450045135165055e-12
+        },
+        {
+          "row": 0.0014932512886729158,
+          "derivative": 0.0014932512906740134,
+          "mismatch": -2.0010976382878187e-12,
+          "convergence": 3.469446951953614e-12
+        },
+        {
+          "row": 0.0016028276601058426,
+          "derivative": 0.0016028276567103814,
+          "mismatch": 3.395461212543638e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -8.782037597132582e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.0408340855860843e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 9.215718466126788e-13
         }
       ]
     },
@@ -1654,39 +1767,39 @@
       ],
       "axes": [
         {
-          "row": -0.007515280230506534,
-          "derivative": -0.0075152802286870815,
-          "mismatch": -1.8194525747139423e-12,
+          "row": -0.00751528023050654,
+          "derivative": -0.00751528023007486,
+          "mismatch": -4.3167986546466253e-13,
           "convergence": 8.326672684688674e-12
         },
         {
-          "row": 0.0014932512886728904,
+          "row": 0.00149325128867289,
           "derivative": 0.0014932512878984559,
-          "mismatch": 7.744345529442365e-13,
-          "convergence": -6.938893903907228e-13
+          "mismatch": 7.744341192633675e-13,
+          "convergence": 0
         },
         {
-          "row": 0.0011550000000000002,
-          "derivative": 0,
-          "mismatch": 0.0011550000000000002,
-          "convergence": 0
+          "row": 0.001602827660105857,
+          "derivative": 0.0016028276580981602,
+          "mismatch": 2.007696743230869e-12,
+          "convergence": -2.7755575615628914e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -3.946495907847235e-12
+          "value": -5.464378949326942e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 9.97465998686664e-13
+          "value": 1.22514845490862e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": -1.7347234759768068e-13
+          "value": 1.29020058525775e-12
         }
       ]
     },
@@ -1701,39 +1814,39 @@
       ],
       "axes": [
         {
-          "row": -0.0045784116621638985,
-          "derivative": -0.004578411667843785,
-          "mismatch": 5.679886248832755e-12,
-          "convergence": -5.551115123125783e-12
-        },
-        {
-          "row": 0.00043489765544892176,
-          "derivative": 0.00043489765538806674,
-          "mismatch": 6.0855021109113e-14,
+          "row": -0.004578411662163899,
+          "derivative": -0.004578411663680448,
+          "mismatch": 1.51654903912668e-12,
           "convergence": 6.938893903907228e-13
         },
         {
-          "row": 0.0011550000000000002,
-          "derivative": 0,
-          "mismatch": 0.0011550000000000002,
-          "convergence": 0
+          "row": 0.00043489765544892263,
+          "derivative": 0.00043489765538806674,
+          "mismatch": 6.0855888470851e-14,
+          "convergence": 5.551115123125783e-12
+        },
+        {
+          "row": 0.0016028276601058474,
+          "derivative": 0.0016028276580981602,
+          "mismatch": 2.007687202251751e-12,
+          "convergence": -2.0816681711721685e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -3.4260788650541936e-12
+          "value": -2.6373217845709895e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 1.5612511283791262e-12
+          "value": 7.806255641895632e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": -7.806255641895631e-13
+          "value": -1.2305694657710475e-12
         }
       ]
     },
@@ -1748,39 +1861,39 @@
       ],
       "axes": [
         {
-          "row": -0.0033858386050229553,
-          "derivative": -0.0033858386108698286,
-          "mismatch": 5.8468733327154965e-12,
-          "convergence": -2.7755575615628914e-12
+          "row": -0.003385838605022953,
+          "derivative": -0.0033858386164209438,
+          "mismatch": 1.1397990624245624e-11,
+          "convergence": -8.326672684688674e-12
         },
         {
-          "row": 0.00043489765544900763,
-          "derivative": 0.00043489765538806674,
-          "mismatch": 6.094088992117386e-14,
-          "convergence": 6.938893903907228e-13
+          "row": 0.0004348976554490165,
+          "derivative": 0.0004348976512247304,
+          "mismatch": 4.224286122723325e-12,
+          "convergence": -1.3877787807814457e-12
         },
         {
-          "row": 0.0011550000000000002,
-          "derivative": 0,
-          "mismatch": 0.0011550000000000002,
-          "convergence": 0
+          "row": 0.0016028276601058426,
+          "derivative": 0.0016028276567103814,
+          "mismatch": 3.395461212543638e-12,
+          "convergence": -2.0816681711721685e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -6.505213034913027e-14
+          "value": -4.119968255444909e-13
         },
         {
           "i": 0,
           "j": 2,
-          "value": 1.1709383462843448e-12
+          "value": 5.204170427930419e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": 6.505213034913026e-13
+          "value": 1.6154612370034016e-12
         }
       ]
     },
@@ -1795,39 +1908,39 @@
       ],
       "axes": [
         {
-          "row": -0.000798614921164964,
-          "derivative": -0.0007986149269667563,
-          "mismatch": 5.8017923148037664e-12,
+          "row": -0.0007986149211649696,
+          "derivative": -0.0007986149283545351,
+          "mismatch": 7.189565457733915e-12,
           "convergence": -2.0816681711721685e-12
         },
         {
-          "row": 0.00043489765544898107,
+          "row": 0.00043489765544898063,
           "derivative": 0.00043489765400028796,
-          "mismatch": 1.4486931077493936e-12,
-          "convergence": -4.163336342344337e-12
+          "mismatch": 1.4486926740685246e-12,
+          "convergence": -3.469446951953614e-12
         },
         {
-          "row": 0.0011550000000000002,
-          "derivative": 0,
-          "mismatch": 0.0011550000000000002,
-          "convergence": 0
+          "row": 0.001602827660105857,
+          "derivative": 0.0016028276580981602,
+          "mismatch": 2.007696743230869e-12,
+          "convergence": -2.7755575615628914e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -8.061043152429725e-12
+          "value": -9.589768215634287e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 2.9056618222611515e-12
+          "value": 3.1225022567582524e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": -8.131516293641282e-14
+          "value": 1.382357769919018e-12
         }
       ]
     },
@@ -1983,39 +2096,39 @@
       ],
       "axes": [
         {
-          "row": -0.005248776185360303,
-          "derivative": -0.00524877618382491,
-          "mismatch": -1.5353924728844781e-12,
-          "convergence": 3.469446951953614e-13
+          "row": -0.005248776185360308,
+          "derivative": -0.005248776180355463,
+          "mismatch": -5.00484462900852e-12,
+          "convergence": 1.734723475976807e-12
         },
         {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
+          "row": 6.5052130349130266e-18,
+          "derivative": 4.85722573273506e-12,
+          "mismatch": -4.857219227522025e-12,
+          "convergence": 7.632783294297951e-12
         },
         {
-          "row": 0.001045,
-          "derivative": 0,
-          "mismatch": 0.001045,
-          "convergence": 0
+          "row": 0.0020530755918154275,
+          "derivative": 0.0020530755893977126,
+          "mismatch": 2.4177148998105746e-12,
+          "convergence": -2.42861286636753e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -8.673617379884034e-14
+          "value": 1.2902005852577503e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 0
+          "value": -4.336808689942013e-14
         },
         {
           "i": 1,
           "j": 2,
-          "value": 0
+          "value": 2.276824562219559e-12
         }
       ]
     },
@@ -2030,39 +2143,39 @@
       ],
       "axes": [
         {
-          "row": -0.00819625824202204,
-          "derivative": -0.00819625824363679,
-          "mismatch": 1.6147500003782511e-12,
-          "convergence": -4.163336342344337e-12
+          "row": -0.008196258242022041,
+          "derivative": -0.008196258241555121,
+          "mismatch": -4.669199055173934e-13,
+          "convergence": -3.816391647148976e-12
         },
         {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
+          "row": -3.686287386450715e-18,
+          "derivative": -2.0816681711721685e-12,
+          "mismatch": 2.081664484884782e-12,
+          "convergence": -1.734723475976807e-12
         },
         {
-          "row": 0.001045,
-          "derivative": 0,
-          "mismatch": 0.001045,
-          "convergence": 0
+          "row": 0.002053075591815427,
+          "derivative": 0.0020530755907854914,
+          "mismatch": 1.02993568534826e-12,
+          "convergence": -3.469446951953614e-13
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": 9.54097911787244e-13
+          "value": 8.023096076392733e-13
         },
         {
           "i": 0,
+          "j": 2,
+          "value": 6.071532165918825e-13
+        },
+        {
+          "i": 1,
           "j": 2,
           "value": 1.7347234759768068e-13
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": 0
         }
       ]
     },
@@ -2077,39 +2190,39 @@
       ],
       "axes": [
         {
-          "row": -0.009869175216550131,
+          "row": -0.009869175216550128,
           "derivative": -0.009869175215254655,
-          "mismatch": -1.2954758793481957e-12,
-          "convergence": 3.469446951953614e-13
+          "mismatch": -1.2954724099012438e-12,
+          "convergence": 1.0408340855860843e-12
         },
         {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
+          "row": -3.0357660829594124e-18,
+          "derivative": -3.4694469519536138e-12,
+          "mismatch": 3.469443916187531e-12,
+          "convergence": -3.816391647148975e-12
         },
         {
-          "row": 0.001045,
-          "derivative": 0,
-          "mismatch": 0.001045,
-          "convergence": 0
+          "row": 0.0020530755918154358,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.36054968574917e-13,
+          "convergence": -3.469446951953614e-13
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": 1.3877787807814455e-12
+          "value": 1.620882247865829e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": -8.673617379884034e-14
+          "value": -1.908195823574488e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": 0
+          "value": 2.9815559743351367e-13
         }
       ]
     },
@@ -2124,39 +2237,39 @@
       ],
       "axes": [
         {
-          "row": -0.0066294453538402265,
-          "derivative": -0.006629445363504071,
-          "mismatch": 9.663844377505448e-12,
-          "convergence": -8.326672684688674e-12
+          "row": -0.006629445353840232,
+          "derivative": -0.006629445360728513,
+          "mismatch": 6.888281611772129e-12,
+          "convergence": -7.632783294297951e-12
         },
         {
-          "row": 0.0006538335841363568,
-          "derivative": 0.0006538335844963328,
-          "mismatch": -3.599759379468992e-13,
-          "convergence": 6.938893903907228e-13
+          "row": 0.0006538335841363633,
+          "derivative": 0.0006538335886596691,
+          "mismatch": -4.523305775078201e-12,
+          "convergence": 6.938893903907228e-12
         },
         {
-          "row": 0.001045,
-          "derivative": 0,
-          "mismatch": 0.001045,
-          "convergence": 0
+          "row": 0.0020530755918154275,
+          "derivative": 0.002053075590091602,
+          "mismatch": 1.7238255094198518e-12,
+          "convergence": -2.0816681711721685e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -2.6996634094889056e-12
+          "value": -1.322726650432315e-12
         },
         {
           "i": 0,
           "j": 2,
-          "value": 3.0357660829594124e-13
+          "value": 2.1684043449710089e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": 4.77048955893622e-13
+          "value": 2.753873518113181e-12
         }
       ]
     },
@@ -2171,39 +2284,39 @@
       ],
       "axes": [
         {
-          "row": -0.006448629412366676,
-          "derivative": -0.0064486294054644224,
-          "mismatch": -6.902253942009384e-12,
-          "convergence": 5.551115123125783e-12
+          "row": -0.006448629412366678,
+          "derivative": -0.006448629404076644,
+          "mismatch": -8.290034457514306e-12,
+          "convergence": 4.85722573273506e-12
         },
         {
-          "row": 0.0006538335841363371,
-          "derivative": 0.0006538335914352267,
-          "mismatch": -7.298889574333667e-12,
-          "convergence": 5.551115123125783e-12
+          "row": 0.0006538335841363334,
+          "derivative": 0.0006538335900474479,
+          "mismatch": -5.9111144798396076e-12,
+          "convergence": 4.85722573273506e-12
         },
         {
-          "row": 0.001045,
-          "derivative": 0,
-          "mismatch": 0.001045,
-          "convergence": 0
+          "row": 0.002053075591815427,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.3604629495753713e-13,
+          "convergence": 6.938893903907228e-13
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": 4.553649124439118e-13
+          "value": 3.469446951953614e-13
         },
         {
           "i": 0,
           "j": 2,
-          "value": -6.505213034913026e-13
+          "value": -1.3010426069826048e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": 2.4719809532669497e-12
+          "value": 2.645453300864631e-12
         }
       ]
     },
@@ -2218,21 +2331,21 @@
       ],
       "axes": [
         {
-          "row": -0.0036867363447128515,
+          "row": -0.0036867363447128485,
           "derivative": -0.00368673633011074,
-          "mismatch": -1.4602111620548586e-11,
-          "convergence": 8.326672684688674e-12
+          "mismatch": -1.4602108584782503e-11,
+          "convergence": 9.020562075079397e-12
         },
         {
-          "row": 0.0006538335841363561,
-          "derivative": 0.0006538335914352267,
-          "mismatch": -7.298870600795648e-12,
-          "convergence": 9.71445146547012e-12
+          "row": 0.000653833584136353,
+          "derivative": 0.0006538335886596691,
+          "mismatch": -4.52331607499884e-12,
+          "convergence": 6.938893903907228e-12
         },
         {
-          "row": 0.001045,
-          "derivative": 0,
-          "mismatch": 0.001045,
+          "row": 0.0020530755918154358,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.36054968574917e-13,
           "convergence": 0
         }
       ],
@@ -2240,17 +2353,17 @@
         {
           "i": 0,
           "j": 1,
-          "value": -6.45100292628875e-13
+          "value": -4.553649124439119e-13
         },
         {
           "i": 0,
           "j": 2,
-          "value": 1.3010426069826053e-13
+          "value": -1.6263032587282564e-12
         },
         {
           "i": 1,
           "j": 2,
-          "value": -1.192622389734055e-13
+          "value": 1.788933584601082e-13
         }
       ]
     },
@@ -2265,86 +2378,86 @@
       ],
       "axes": [
         {
-          "row": -0.0022597338997280645,
-          "derivative": -0.002259733908327455,
-          "mismatch": 8.599390297070464e-12,
-          "convergence": -8.326672684688674e-12
+          "row": -0.0022597338997280697,
+          "derivative": -0.0022597339041641185,
+          "mismatch": 4.436048750555699e-12,
+          "convergence": -6.2450045135165055e-12
         },
         {
-          "row": 0.0023189124604034144,
-          "derivative": 0.002318912457888178,
-          "mismatch": 2.5152362831404318e-12,
-          "convergence": -4.163336342344337e-12
-        },
-        {
-          "row": 0.001045,
-          "derivative": 0,
-          "mismatch": 0.001045,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": -7.806255641895631e-13
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": -2.38524477946811e-13
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": 1.1926223897340549e-12
-        }
-      ]
-    },
-    {
-      "muscle": "UI_UB4",
-      "kind": "native",
-      "mcp_deg": 45,
-      "joints": [
-        "mcp4_flexion_r",
-        "pm4_flexion",
-        "md4_flexion_r"
-      ],
-      "axes": [
-        {
-          "row": -0.0012891234953901994,
-          "derivative": -0.0012891234940637375,
-          "mismatch": -1.3264619437569625e-12,
+          "row": 0.002318912460403421,
+          "derivative": 0.0023189124620515145,
+          "mismatch": -1.6480935539908703e-12,
           "convergence": 2.0816681711721685e-12
         },
         {
-          "row": 0.0023189124604034252,
-          "derivative": 0.002318912457888178,
-          "mismatch": 2.5152471251621566e-12,
-          "convergence": -4.163336342344337e-12
-        },
-        {
-          "row": 0.001045,
-          "derivative": 0,
-          "mismatch": 0.001045,
-          "convergence": 0
+          "row": 0.0020530755918154275,
+          "derivative": 0.002053075590091602,
+          "mismatch": 1.7238255094198518e-12,
+          "convergence": -2.0816681711721685e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": 1.474514954580286e-12
+          "value": 6.288372600415925e-13
         },
         {
           "i": 0,
           "j": 2,
-          "value": -8.673617379884034e-14
+          "value": -3.2526065174565123e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": 1.4094628242311556e-12
+          "value": 3.469446951953614e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB4",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0012891234953902014,
+          "derivative": -0.0012891234926759587,
+          "mismatch": -2.7142426761023186e-12,
+          "convergence": 1.3877787807814457e-12
+        },
+        {
+          "row": 0.0023189124604034213,
+          "derivative": 0.0023189124565003993,
+          "mismatch": 3.903022002815781e-12,
+          "convergence": -4.85722573273506e-12
+        },
+        {
+          "row": 0.002053075591815427,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.3604629495753713e-13,
+          "convergence": 6.938893903907228e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.3552527156068803e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 4.119968255444917e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.5829351718288365e-12
         }
       ]
     },
@@ -2359,21 +2472,21 @@
       ],
       "axes": [
         {
-          "row": 0.0001328236107987215,
+          "row": 0.00013282361079872444,
           "derivative": 0.00013282362154587446,
-          "mismatch": -1.074715295056039e-11,
+          "mismatch": -1.0747150023214525e-11,
           "convergence": 3.469446951953614e-12
         },
         {
-          "row": 0.0023189124604034426,
-          "derivative": 0.0023189124634392932,
-          "mismatch": -3.0358506507288663e-12,
-          "convergence": 5.551115123125783e-12
+          "row": 0.0023189124604034396,
+          "derivative": 0.0023189124606637357,
+          "mismatch": -2.602961249320579e-13,
+          "convergence": 2.7755575615628914e-12
         },
         {
-          "row": 0.001045,
-          "derivative": 0,
-          "mismatch": 0.001045,
+          "row": 0.0020530755918154358,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.36054968574917e-13,
           "convergence": 0
         }
       ],
@@ -2381,17 +2494,17 @@
         {
           "i": 0,
           "j": 1,
-          "value": -4.878909776184769e-13
+          "value": -2.9815559743351367e-13
         },
         {
           "i": 0,
           "j": 2,
-          "value": 2.168404344971009e-12
+          "value": 4.0115480381963664e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": 0
+          "value": 2.818925648462311e-13
         }
       ]
     },
@@ -2688,350 +2801,21 @@
       ],
       "axes": [
         {
-          "row": -0.007225621984407741,
-          "derivative": -0.007225621986156615,
-          "mismatch": 1.7488744827320879e-12,
-          "convergence": -2.42861286636753e-12
+          "row": -0.007225621984407739,
+          "derivative": -0.007225621985462726,
+          "mismatch": 1.054986827064841e-12,
+          "convergence": 3.469446951953614e-13
         },
         {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
-        },
-        {
-          "row": 0.0009350000000000001,
-          "derivative": 0,
-          "mismatch": 0.0009350000000000001,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 2.1684043449710086e-13
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": -6.505213034913026e-13
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": 0
-        }
-      ]
-    },
-    {
-      "muscle": "RI5",
-      "kind": "native",
-      "mcp_deg": 45,
-      "joints": [
-        "mcp5_flexion_r",
-        "pm5_flexion_r",
-        "md5_flexion_r"
-      ],
-      "axes": [
-        {
-          "row": -0.009456627013913628,
-          "derivative": -0.009456627014792218,
-          "mismatch": 8.785906030484014e-13,
-          "convergence": -6.938893903907228e-13
-        },
-        {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
-        },
-        {
-          "row": 0.0009350000000000001,
-          "derivative": 0,
-          "mismatch": 0.0009350000000000001,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 6.938893903907227e-13
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": 1.4745149545802858e-12
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": 0
-        }
-      ]
-    },
-    {
-      "muscle": "RI5",
-      "kind": "native",
-      "mcp_deg": 75,
-      "joints": [
-        "mcp5_flexion_r",
-        "pm5_flexion_r",
-        "md5_flexion_r"
-      ],
-      "axes": [
-        {
-          "row": -0.010576054192790242,
-          "derivative": -0.010576054195257645,
-          "mismatch": 2.4674030180138473e-12,
-          "convergence": -1.214306433183765e-12
-        },
-        {
-          "row": 0,
-          "derivative": 0,
-          "mismatch": 0,
-          "convergence": 0
-        },
-        {
-          "row": 0.0009350000000000001,
-          "derivative": 0,
-          "mismatch": 0.0009350000000000001,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 8.673617379884034e-14
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": 4.336808689942017e-13
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": 0
-        }
-      ]
-    },
-    {
-      "muscle": "LU_RB5",
-      "kind": "native",
-      "mcp_deg": 15,
-      "joints": [
-        "mcp5_flexion_r",
-        "pm5_flexion_r",
-        "md5_flexion_r"
-      ],
-      "axes": [
-        {
-          "row": -0.003286988400158511,
-          "derivative": -0.003286988403683466,
-          "mismatch": 3.52495463373792e-12,
-          "convergence": -6.938893903907228e-12
-        },
-        {
-          "row": 0.003734113837938617,
-          "derivative": 0.0037341138375834855,
-          "mismatch": 3.5513172264023396e-13,
-          "convergence": 6.938893903907228e-13
-        },
-        {
-          "row": 0.0009350000000000001,
-          "derivative": 0,
-          "mismatch": 0.0009350000000000001,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 4.553649124439119e-13
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": 2.1684043449710086e-14
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": -6.505213034913027e-14
-        }
-      ]
-    },
-    {
-      "muscle": "LU_RB5",
-      "kind": "native",
-      "mcp_deg": 45,
-      "joints": [
-        "mcp5_flexion_r",
-        "pm5_flexion_r",
-        "md5_flexion_r"
-      ],
-      "axes": [
-        {
-          "row": -0.003514936755805255,
-          "derivative": -0.0035149367513809255,
-          "mismatch": -4.424329392432869e-12,
-          "convergence": 6.938893903907228e-12
-        },
-        {
-          "row": 0.0037341138379386367,
-          "derivative": 0.003734113834807928,
-          "mismatch": 3.13070879984223e-12,
-          "convergence": 0
-        },
-        {
-          "row": 0.0009350000000000001,
-          "derivative": 0,
-          "mismatch": 0.0009350000000000001,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 1.2576745200831851e-12
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": 4.77048955893622e-13
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": -2.6020852139652106e-13
-        }
-      ]
-    },
-    {
-      "muscle": "LU_RB5",
-      "kind": "native",
-      "mcp_deg": 75,
-      "joints": [
-        "mcp5_flexion_r",
-        "pm5_flexion_r",
-        "md5_flexion_r"
-      ],
-      "axes": [
-        {
-          "row": -0.002692340940615701,
-          "derivative": -0.002692340930754433,
-          "mismatch": -9.861268052135941e-12,
-          "convergence": 9.71445146547012e-12
-        },
-        {
-          "row": 0.00373411383793866,
-          "derivative": 0.0037341138320323704,
-          "mismatch": 5.906289780172047e-12,
-          "convergence": -6.2450045135165055e-12
-        },
-        {
-          "row": 0.0009350000000000001,
-          "derivative": 0,
-          "mismatch": 0.0009350000000000001,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 2.8622937353617313e-12
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": -1.3877787807814455e-12
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": -1.3444106938820253e-12
-        }
-      ]
-    },
-    {
-      "muscle": "UI_UB5",
-      "kind": "native",
-      "mcp_deg": 15,
-      "joints": [
-        "mcp5_flexion_r",
-        "pm5_flexion_r",
-        "md5_flexion_r"
-      ],
-      "axes": [
-        {
-          "row": -0.003460410581306439,
-          "derivative": -0.0034604105761393274,
-          "mismatch": -5.167111530313129e-12,
-          "convergence": -6.938893903907228e-13
-        },
-        {
-          "row": 0.0022296333263938204,
-          "derivative": 0.0022296333321292217,
-          "mismatch": -5.735401303191834e-12,
-          "convergence": 4.163336342344337e-12
-        },
-        {
-          "row": 0.0009350000000000001,
-          "derivative": 0,
-          "mismatch": 0.0009350000000000001,
-          "convergence": 0
-        }
-      ],
-      "curl": [
-        {
-          "i": 0,
-          "j": 1,
-          "value": 2.1684043449710089e-13
-        },
-        {
-          "i": 0,
-          "j": 2,
-          "value": -2.38524477946811e-13
-        },
-        {
-          "i": 1,
-          "j": 2,
-          "value": -4.336808689942017e-14
-        }
-      ]
-    },
-    {
-      "muscle": "UI_UB5",
-      "kind": "native",
-      "mcp_deg": 45,
-      "joints": [
-        "mcp5_flexion_r",
-        "pm5_flexion_r",
-        "md5_flexion_r"
-      ],
-      "axes": [
-        {
-          "row": -0.0032763286613183193,
-          "derivative": -0.0032763286542114574,
-          "mismatch": -7.106861973915635e-12,
+          "row": 1.3010426069826053e-18,
+          "derivative": 4.85722573273506e-12,
+          "mismatch": -4.857224431692453e-12,
           "convergence": 6.2450045135165055e-12
         },
         {
-          "row": 0.0022296333263938364,
-          "derivative": 0.002229633329353664,
-          "mismatch": -2.9598276954367897e-12,
-          "convergence": 3.469446951953614e-12
-        },
-        {
-          "row": 0.0009350000000000001,
-          "derivative": 0,
-          "mismatch": 0.0009350000000000001,
+          "row": 0.001402964319738405,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.407315019727462e-12,
           "convergence": 0
         }
       ],
@@ -3039,17 +2823,346 @@
         {
           "i": 0,
           "j": 1,
-          "value": 1.517883041479706e-13
+          "value": -3.2526065174565127e-14
         },
         {
           "i": 0,
           "j": 2,
-          "value": 1.3877787807814455e-12
+          "value": 2.0599841277224574e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": -7.806255641895631e-13
+          "value": 1.8431436932253575e-12
+        }
+      ]
+    },
+    {
+      "muscle": "RI5",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.009456627013913619,
+          "derivative": -0.009456627016873886,
+          "mismatch": 2.96026744783795e-12,
+          "convergence": -3.816391647148976e-12
+        },
+        {
+          "row": 9.107298248878237e-18,
+          "derivative": -2.775557561562891e-12,
+          "mismatch": 2.77556666886114e-12,
+          "convergence": -3.816391647148976e-12
+        },
+        {
+          "row": 0.0014029643197383994,
+          "derivative": 0.0014029643190249794,
+          "mismatch": 7.134199914854422e-13,
+          "convergence": -3.469446951953614e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 5.09575021068187e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.059984127722458e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.1817803680091996e-12
+        }
+      ]
+    },
+    {
+      "muscle": "RI5",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.01057605419279025,
+          "derivative": -0.0105760541949107,
+          "mismatch": 2.120449649201106e-12,
+          "convergence": -6.938893903907228e-13
+        },
+        {
+          "row": -8.673617379884035e-18,
+          "derivative": 0,
+          "mismatch": -8.673617379884035e-18,
+          "convergence": 6.938893903907227e-13
+        },
+        {
+          "row": 0.0014029643197383877,
+          "derivative": 0.0014029643197188688,
+          "mismatch": 1.9518891711256536e-14,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 7.860465750519907e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.2768245622195593e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -3.903127820947816e-13
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB5",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.00328698840015851,
+          "derivative": -0.003286988403683466,
+          "mismatch": 3.524955934780527e-12,
+          "convergence": -4.85722573273506e-12
+        },
+        {
+          "row": 0.0037341138379386185,
+          "derivative": 0.003734113841746822,
+          "mismatch": -3.808203318661496e-12,
+          "convergence": 6.2450045135165055e-12
+        },
+        {
+          "row": 0.001402964319738405,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.407315019727462e-12,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.7347234759768066e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 8.998878031629686e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.778091562876227e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB5",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.003514936755805246,
+          "derivative": -0.003514936754156483,
+          "mismatch": -1.6487627235717284e-12,
+          "convergence": 3.469446951953614e-12
+        },
+        {
+          "row": 0.003734113837938646,
+          "derivative": 0.0037341138320323704,
+          "mismatch": 5.90627546870337e-12,
+          "convergence": -3.469446951953614e-12
+        },
+        {
+          "row": 0.0014029643197383994,
+          "derivative": 0.0014029643197188688,
+          "mismatch": 1.953060109471938e-14,
+          "convergence": 6.938893903907228e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.0408340855860843e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.0842021724855042e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 9.107298248878237e-13
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB5",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0026923409406157096,
+          "derivative": -0.002692340930754433,
+          "mismatch": -9.86127672575332e-12,
+          "convergence": 9.71445146547012e-12
+        },
+        {
+          "row": 0.0037341138379386515,
+          "derivative": 0.0037341138320323704,
+          "mismatch": 5.906281106554667e-12,
+          "convergence": -6.2450045135165055e-12
+        },
+        {
+          "row": 0.0014029643197383877,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.4072976724927022e-12,
+          "convergence": -1.3877787807814457e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 3.556183125752454e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.5720931501039814e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.7455654977016621e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB5",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0034604105813064376,
+          "derivative": -0.0034604105761393274,
+          "mismatch": -5.167110229270522e-12,
+          "convergence": 1.3877787807814457e-12
+        },
+        {
+          "row": 0.0022296333263938217,
+          "derivative": 0.002229633336292558,
+          "mismatch": -9.898736344493564e-12,
+          "convergence": 9.71445146547012e-12
+        },
+        {
+          "row": 0.001402964319738405,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.407315019727462e-12,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -2.168404344971009e-14
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 6.396792817664475e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.821459649775647e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB5",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0032763286613183102,
+          "derivative": -0.003276328656987015,
+          "mismatch": -4.3312953050544944e-12,
+          "convergence": 2.7755575615628914e-12
+        },
+        {
+          "row": 0.0022296333263938455,
+          "derivative": 0.0022296333265781065,
+          "mismatch": -1.8426102657564947e-13,
+          "convergence": 0
+        },
+        {
+          "row": 0.0014029643197383994,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.407309381876165e-12,
+          "convergence": -1.3877787807814457e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -6.505213034913024e-14
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.9949319973733278e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 3.903127820947814e-13
         }
       ]
     },
@@ -3064,39 +3177,39 @@
       ],
       "axes": [
         {
-          "row": -0.002030007207778507,
+          "row": -0.0020300072077785157,
           "derivative": -0.0020300071984502566,
-          "mismatch": -9.328250411694272e-12,
+          "mismatch": -9.328259085311652e-12,
           "convergence": 1.0408340855860843e-11
         },
         {
-          "row": 0.002229633326393865,
+          "row": 0.0022296333263938563,
           "derivative": 0.0022296333321292217,
-          "mismatch": -5.7353566340623274e-12,
-          "convergence": 4.163336342344337e-12
+          "mismatch": -5.735365307679707e-12,
+          "convergence": 4.85722573273506e-12
         },
         {
-          "row": 0.0009350000000000001,
-          "derivative": 0,
-          "mismatch": 0.0009350000000000001,
-          "convergence": 0
+          "row": 0.0014029643197383877,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.4072976724927022e-12,
+          "convergence": -1.3877787807814457e-12
         }
       ],
       "curl": [
         {
           "i": 0,
           "j": 1,
-          "value": -3.686287386450715e-13
+          "value": 3.252606517456513e-13
         },
         {
           "i": 0,
           "j": 2,
-          "value": 1.1058862159352145e-12
+          "value": 9.432558900623889e-13
         },
         {
           "i": 1,
           "j": 2,
-          "value": 8.673617379884034e-14
+          "value": -3.1441863002079624e-13
         }
       ]
     }

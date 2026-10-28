@@ -315,6 +315,31 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
     }
   }
 
+  // Conservative intrinsic terminal branches and finger-only juncturae coordinates.
+  // These are simplified pulley transmissions, not reconstructed anatomical bands.
+  // Reuse the already corrected EDC distal geometry rather than inventing attachments.
+  for (const digit of [2, 3, 4, 5]) {
+    const edc = byName('spatial', `EDC${digit}_tendon`)!;
+    const path = Array.from(edc.childNodes).filter(n => (n as XElement).tagName) as XElement[];
+    const terminal = path.slice(-3); // middle-phalanx site, DIP wrap, distal site
+    if (terminal.map(e => e.tagName).join(',') !== 'site,geom,site') throw new Error('Unexpected EDC terminal path');
+    const share = SIM.muscles.extensorHood.v.lateralBandShare;
+    if (!(share >= 0 && share <= 1)) throw new Error('Intrinsic terminal share must be in [0,1]');
+    for (const name of [`LU_RB${digit}`, `RI${digit}`, `UI_UB${digit}`]) {
+      if (share === 0) continue;
+      const tendon = byName('spatial', `${name}_tendon`)!;
+      const pulley = doc.createElement('pulley'); pulley.setAttribute('divisor', fmt(1 / share));
+      tendon.appendChild(pulley);
+      for (const e of terminal) tendon.appendChild(e.cloneNode(true));
+    }
+    const start = path.findIndex(e => e.tagName === 'site' && /mc_r$/.test((byName('site', e.getAttribute('site')!)!.parentNode as XElement).getAttribute('name') ?? ''));
+    if (start < 0) throw new Error('No metacarpal anchor for juncturae coordinate');
+    const finger = doc.createElement('spatial');
+    finger.setAttribute('name', `EDC${digit}_finger_excursion`);
+    for (const e of path.slice(start)) finger.appendChild(e.cloneNode(true));
+    edc.parentNode!.appendChild(finger);
+  }
+
   // ---------------------------------------------------------------- joint end stops
   // MuJoCo's default soft limits (20 ms time constant) let strong muscles drive joints far past
   // their range (e.g. 95° beyond full pronation under random co-activation): every arm joint gets a
@@ -451,3 +476,4 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
 `;
   return { xml, meshes, hill };
 }
+

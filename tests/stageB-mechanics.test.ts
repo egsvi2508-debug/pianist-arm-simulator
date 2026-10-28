@@ -1,6 +1,10 @@
 import { auditGeometry, loopWork, type GeometryEvaluator } from '../src/physics/mechanics-audit';
 import { Suite } from './harness';
 import { measureMechanics } from '../tools/audit-mechanics';
+import { loadArm } from './phase2-skeleton.test';
+import { MuscleSystem } from '../src/physics/muscles';
+import { SIM } from '../config/sim.config';
+import fs from 'node:fs';
 
 export async function run(): Promise<boolean> {
   const s = new Suite('Stage B — mechanics audit mathematics (not human validation)');
@@ -39,5 +43,50 @@ export async function run(): Promise<boolean> {
   s.range('extensor force rows match length derivatives', Math.max(...extensors.flatMap(x => x.axes.map(a => Math.abs(a.mismatch)))), 0, 1e-8, 'm/rad');
   s.range('extensor mixed partials commute', Math.max(...extensors.flatMap(x => x.curl.map(c => Math.abs(c.value)))), 0, 1e-8, 'm/rad²');
   s.range('extensor closed-loop work vanishes', Math.abs(extensors.find(x => x.loop_work_J_per_N !== undefined)!.loop_work_J_per_N!), 0, 1e-10, 'J/N');
+  const intrinsics = model.muscle_geometry.filter(x => /^(LU_RB|RI|UI_UB)[2-5]$/.test(x.muscle));
+  s.check('all intrinsic terminal paths sampled', intrinsics.length, '36', intrinsics.length === 36);
+  s.range('native intrinsic rows match actual tendon excursion', Math.max(...intrinsics.flatMap(x => x.axes.map(a => Math.abs(a.mismatch)))), 0, 1e-8, 'm/rad');
+  s.check('intrinsic native DIP transmission extends each finger', intrinsics.every(x => x.axes[2].row > 0), 'positive dL/dDIP', intrinsics.every(x => x.axes[2].row > 0));
+
+  const { core } = await loadArm();
+  try {
+    const ms = new MuscleSystem(core, JSON.parse(fs.readFileSync('public/model/hill_muscles.json', 'utf8')));
+    const { model: m, data: d, mj } = core;
+    const rest = SIM.pianist.fingerJointRest.v;
+    const names = [3, 4, 5].flatMap(digit => [`mcp${digit}_flexion_r`, digit === 4 ? 'pm4_flexion' : `pm${digit}_flexion_r`, digit === 3 ? 'md3_flexion' : `md${digit}_flexion_r`]);
+    const ids = names.map(n => core.id('joint', n)), pos = ids.map(j => m.jnt_qposadr[j]), dof = ids.map(j => m.jnt_dofadr[j]);
+    const q0 = [3, 4, 5].flatMap(() => [rest.mcp, rest.pip, rest.dip]);
+    const evaluate = (q: number[]) => {
+      pos.forEach((p, i) => { d.qpos[p] = q[i]; });
+      mj.mj_fwdPosition(m, d);
+      const bands = ms.juncturaeState(), row = dof.map(c => bands.reduce((sum, b) => { const i = b.row.cols.indexOf(c); return sum + (i < 0 ? 0 : b.force * b.row.vals[i]); }, 0));
+      return { length: bands.reduce((e, b) => e + b.energy, 0), row };
+    };
+    s.range('bands slack at declared reference', evaluate(q0).length, 0, 1e-20, 'J');
+    for (const direction of [-1, 1]) {
+      const q = [...q0]; q[3] += direction * 0.6;
+      const check = auditGeometry(evaluate, q);
+      s.range(`band torque is negative energy gradient, direction ${direction}`, Math.max(...check.axes.map(a => Math.abs(a.mismatch))), 0, 1e-7, 'N·m');
+      s.check(`positive spring energy, direction ${direction}`, evaluate(q).length, '>0', evaluate(q).length > 0);
+    }
+    const q = [...q0]; q[3] += 0.6;
+    const sparse = evaluate(q), jac = m.opt.jacobian;
+    m.opt.jacobian = mj.mjtJacobian.mjJAC_DENSE.value;
+    const dense = evaluate(q);
+    m.opt.jacobian = jac;
+    s.range('dense/sparse band gradients agree', Math.max(...sparse.row.map((x, i) => Math.abs(x - dense.row[i]))), 0, 1e-10);
+    s.range('passive closed-loop work vanishes', Math.abs(loopWork(evaluate, q, 0, 3, 0.03, 200)), 0, 1e-8, 'J');
+    const loaded = evaluate(q);
+    ms.enabled = false;
+    ms.apply();
+    s.range('applied tissue torque matches the energy gradient', Math.max(...dof.map((c, i) => Math.abs(ms.appliedBy.tissue[c] + loaded.row[i]))), 0, 1e-10, 'N·m');
+    s.check('passive bands remain loaded with muscles disabled', Math.max(...ms.juncturae.map(Math.abs)), '>0', ms.juncturae.some(f => Math.abs(f) > 0));
+    const stiffness = SIM.muscles.juncturaeStiffness.v;
+    try {
+      SIM.muscles.juncturaeStiffness.v = 0;
+      const off = evaluate(q);
+      s.check('zero stiffness removes energy and forces', off.length, '0', off.length === 0 && off.row.every(v => v === 0));
+    } finally { SIM.muscles.juncturaeStiffness.v = stiffness; }
+  } finally { core.dispose(); }
   return s.print();
 }

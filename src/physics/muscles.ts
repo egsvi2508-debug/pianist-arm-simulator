@@ -12,7 +12,8 @@
  * coordinate map about the configured IP reference angles. Effective length and force
  * rows come from the same scalar tendon path, including MCP cross terms. The factors
  * remain estimates; this is not a validated force-sharing network.
- * Intrinsic lateral-band transmission and juncturae consistency remain separate open issues.
+ * Intrinsic terminal branches are part of their native tendon paths. Juncturae forces
+ * derive from a passive spring potential over finger-only tendon excursions.
  */
 import { SIM } from '../../config/sim.config';
 import { HillMuscle, HillParams } from './hill';
@@ -53,10 +54,8 @@ export class MuscleSystem {
   holdGain: Float64Array;
   /** current juncturae band forces (N), EDC3–EDC4 and EDC5–EDC4 */
   juncturae = [0, 0];
-  private junc: { k: number; four: number; jk: { q: number; dof: number; rest: number }[]; j4: { q: number; dof: number; rest: number }[] }[] = [];
+  private junc: { tendon: number; four: number; digit: number; rest: number }[] = [];
   enabled = true;
-  /** intrinsic muscles joining the lateral bands: muscle index → DIP dof and terminal-tendon lever (m) */
-  private lateralBand = new Map<number, { dip: number; r: number }>();
   /** extensor-hood muscles: muscle index → digit dofs */
   private hood = new Map<number, { mcpQ: number; pip: number; dip: number; pipQ: number; dipQ: number }>();
   /** effective musculotendon length used by each compliant muscle's fibre (m) */
@@ -100,12 +99,6 @@ export class MuscleSystem {
     this.appliedBy = { muscle: new Float64Array(m.nv), tissue: new Float64Array(m.nv) };
     const jq = (nm: string) => m.jnt_qposadr[core.id('joint', nm)], jd = (nm: string) => m.jnt_dofadr[core.id('joint', nm)];
     const pipN = (dg: number) => (dg === 4 ? 'pm4_flexion' : `pm${dg}_flexion_r`), dipN = (dg: number) => (dg === 3 ? 'md3_flexion' : `md${dg}_flexion_r`);
-    const H0 = SIM.muscles.extensorHood.v;
-    const digitScale: Record<number, number> = { 2: 1, 3: 1.05, 4: 0.95, 5: 0.85 };
-    this.muscles.forEach((mu, i) => {
-      const lb = /^(?:LU_RB|RI|UI_UB)([2-5])$/.exec(mu.name);
-      if (lb) { const dg = Number(lb[1]); this.lateralBand.set(i, { dip: jd(dipN(dg)), r: H0.lateralBandShare * H0.terminalMomentArm * digitScale[dg] }); }
-    });
     this.muscles.forEach((mu, i) => {
       const mm = /^(?:EDC([2-5])|(EIP)|(EDM))$/.exec(mu.name);
       if (!mm || mu.kind !== 'compliant') return;
@@ -117,19 +110,21 @@ export class MuscleSystem {
       if (!/^(mcp[2-5]_(flexion|abduction)_r|pm[2-5]_flexion(_r)?|md[2-5]_flexion(_r)?|cmc[45]?_flexion(_r)?|cmc_abduction|mp_flexion_r|ip_flexion_r)$/.test(nm)) continue;
       this.endRange.push({ q: m.jnt_qposadr[j], dof: m.jnt_dofadr[j], lo: m.jnt_range[2 * j], hi: m.jnt_range[2 * j + 1] });
     }
-    // juncturae: the bands lie on the dorsum of the hand, so their stretch is the difference of the
-    // tendons' excursions at the FINGER joints only, measured from the relaxed-hand cascade
-    const R = SIM.pianist.fingerJointRest.v;
-    const fj = (dg: number) => [[`mcp${dg}_flexion_r`, R.mcp], [pipN(dg), R.pip], [dipN(dg), R.dip]] as [string, number][];
-    const digitOf: Record<string, number> = { EDC3: 3, EDC4: 4, EDC5: 5 };
-    for (const nm of ['EDC3', 'EDC5']) {
-      const k = this.muscles.findIndex((x) => x.name === nm), four = this.muscles.findIndex((x) => x.name === 'EDC4');
-      if (k < 0 || four < 0) continue;
-      const mk = (dg: number) => fj(dg).map(([jn, rest]) => ({ q: jq(jn), dof: jd(jn), rest }));
-      this.junc.push({ k, four, jk: mk(digitOf[nm]), j4: mk(4) });
-    }
     this.hoodTransmission = new HoodTransmission(core);
     core.onDispose.push(() => this.hoodTransmission.dispose());
+    const reference = Float64Array.from(core.data.qpos);
+    const R = SIM.pianist.fingerJointRest.v;
+    for (const digit of [2, 3, 4, 5]) {
+      reference[jq(`mcp${digit}_flexion_r`)] = R.mcp;
+      reference[jq(pipN(digit))] = R.pip;
+      reference[jq(dipN(digit))] = R.dip;
+    }
+    for (const digit of [3, 5]) {
+      const tendon = core.id('tendon', `EDC${digit}_finger_excursion`), four = core.id('tendon', 'EDC4_finger_excursion');
+      if (tendon < 0 || four < 0) throw new Error('Rebuild model: missing conservative juncturae tendons');
+      const rest = this.hoodTransmission.length({ qpos: reference }, tendon) - this.hoodTransmission.length({ qpos: reference }, four);
+      this.junc.push({ tendon, four, digit, rest });
+    }
     this.equilibrate();
     core.preStep.push(() => this.apply());
   }
@@ -152,9 +147,6 @@ export class MuscleSystem {
     for (let k = adr; k < adr + nnz; k++) {
       cols.push(ci[k]); vals.push(am[k]);
     }
-    // intrinsic tension carried by the lateral bands to the terminal tendon: DIP extension
-    const lb = this.lateralBand.get(i);
-    if (lb) { const c = cols.indexOf(lb.dip); if (c >= 0) vals[c] += lb.r; else { cols.push(lb.dip); vals.push(lb.r); } }
     return { cols, vals };
   }
 
@@ -223,14 +215,6 @@ export class MuscleSystem {
       const row = this.momentRow(i);
       row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * F; byMuscle[c] -= row.vals[k] * F; this.armDofs.push(c); });
     }
-    // lateral bands: share of each intrinsic muscle's tension extends the DIP via the terminal tendon
-    if (this.enabled) {
-      const af = data.actuator_force;
-      for (const [i, lb] of this.lateralBand) {
-        const F = Math.max(0, -af[this.muscles[i].act]);
-        if (F > 0) { qfrc[lb.dip] -= lb.r * F; byMuscle[lb.dip] -= lb.r * F; this.armDofs.push(lb.dip); }
-      }
-    }
     // end-range passive moment of the finger joints: rises exponentially over the last few degrees
     // (MuJoCo's soft joint limits scale with the tiny finger inertia and alone let strong muscles
     // push a finger tens of degrees past its range)
@@ -246,27 +230,30 @@ export class MuscleSystem {
       else if (under > 0) t = er(under);
       if (t !== 0) { qfrc[e.dof] += t; byTissue[e.dof] += t; this.armDofs.push(e.dof); }
     }
-    // juncturae tendinum: E = ½k(Δe − slack)², Δe = excursion difference; tension +F on the more
-    // lengthened tendon, −F (relief) on the other
-    const kJ = SIM.muscles.juncturaeStiffness.v, slack = SIM.muscles.juncturaeSlack.v;
-    this.junc.forEach((j, q) => {
-      // finger-joint excursions (hood-scaled moment arms × angle from the relaxed cascade)
-      const exc = (i: number, js: { q: number; dof: number; rest: number }[]) => {
-        const row = this.momentRow(i); let e = 0;
-        for (const jj of js) { const c = row.cols.indexOf(jj.dof); if (c >= 0) e += row.vals[c] * (qp[jj.q] - jj.rest); }
-        return e;
-      };
-      const de = exc(j.k, j.jk) - exc(j.four, j.j4);
-      const s = Math.abs(de) > slack ? de - Math.sign(de) * slack : 0;
-      const F = kJ * s;
-      this.juncturae[q] = F;
-      // tension +F on tendon k, relief on EDC4 (never below slack): through the hood rows
-      const Fk = this.muscles[j.k].hill!.F, F4 = this.muscles[j.four].hill!.F;
-      const addK = Math.max(-Fk, F), add4 = Math.max(-F4, -F);
-      for (const [idx, add] of [[j.k, addK], [j.four, add4]] as [number, number][]) {
-        const row = this.momentRow(idx);
-        row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * add; byTissue[c] -= row.vals[k] * add; this.armDofs.push(c); });
-      }
+    // Independent passive spring: forces are the negative gradient of its energy.
+    // No clipping against active muscle tension: that breaks the spring's potential.
+    const coupling = this.juncturaeState();
+    coupling.forEach((band, q) => {
+      this.juncturae[q] = band.force;
+      band.row.cols.forEach((c, k) => {
+        const tau = -band.force * band.row.vals[k];
+        qfrc[c] += tau; byTissue[c] += tau; this.armDofs.push(c);
+      });
+    });
+  }
+
+  /** Signed excursion difference, energy and its force gradient for each passive band. */
+  juncturaeState() {
+    const { data: d } = this.core;
+    const stiffness = SIM.muscles.juncturaeStiffness.v, slack = SIM.muscles.juncturaeSlack.v;
+    return this.junc.map(j => {
+      const excursion = this.hoodTransmission.length(d, j.tendon) - this.hoodTransmission.length(d, j.four) - j.rest;
+      const stretch = Math.sign(excursion) * Math.max(0, Math.abs(excursion) - slack);
+      const a = this.hoodTransmission.tendonRow(d, j.tendon, j.digit), b = this.hoodTransmission.tendonRow(d, j.four, 4);
+      const map = new Map<number, number>();
+      a.cols.forEach((c, k) => map.set(c, (map.get(c) ?? 0) + a.vals[k]));
+      b.cols.forEach((c, k) => map.set(c, (map.get(c) ?? 0) - b.vals[k]));
+      return { excursion, energy: 0.5 * stiffness * stretch * stretch, force: stiffness * stretch, row: { cols: [...map.keys()], vals: [...map.values()] } };
     });
   }
 

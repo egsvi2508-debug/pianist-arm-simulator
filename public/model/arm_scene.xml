@@ -2856,7 +2856,7 @@
       <site site="RI2-P2_r"/>
       <geom geom="2ndmcp_ellipsoid_wrap" sidesite="2ndmcp_ellipsoid_site_RI2_side_r"/>
       <site site="RI2-P3_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC2-P8_r"/><geom geom="Secondmd_wrap" sidesite="Secondmd_site_EDC2_side_r"/><site site="EDC2-P9_r"/></spatial>
     <spatial name="LU_RB2_tendon" class="myoarm_forearm_muscle" springlength="0.0973018">
       <site site="LU_RB2-P1_r"/>
       <site site="LU_RB2-P2_r"/>
@@ -2865,7 +2865,7 @@
       <geom geom="Secondpm_wrap" sidesite="Secondpm_site_LU_RB2_side_r"/>
       <site site="LU_RB2-P5_r"/>
       <site site="LU_RB2-P6_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC2-P8_r"/><geom geom="Secondmd_wrap" sidesite="Secondmd_site_EDC2_side_r"/><site site="EDC2-P9_r"/></spatial>
     <spatial name="UI_UB2_tendon" class="myoarm_forearm_muscle" springlength="0.0973597">
       <site site="UI_UB2-P1_r"/>
       <site site="UI_UB2-P2_r"/>
@@ -2874,12 +2874,12 @@
       <geom geom="Secondpm_wrap" sidesite="Secondpm_site_UI_UB2_side_r"/>
       <site site="UI_UB2-P5_r"/>
       <site site="UI_UB2-P6_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC2-P8_r"/><geom geom="Secondmd_wrap" sidesite="Secondmd_site_EDC2_side_r"/><site site="EDC2-P9_r"/></spatial>
     <spatial name="RI3_tendon" class="myoarm_forearm_muscle" springlength="0.0492188">
       <site site="RI3-P1_r"/>
       <site site="RI3-P2_r"/>
       <site site="RI3-P3_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC3-P8_r"/><geom geom="Thirdmd_wrap" sidesite="Thirdmd_site_EDC3_side_r"/><site site="EDC3-P9_r"/></spatial>
     <spatial name="LU_RB3_tendon" class="myoarm_forearm_muscle" springlength="0.0933213">
       <site site="LU_RB3-P1_r"/>
       <site site="LU_RB3-P2_r"/>
@@ -2887,7 +2887,7 @@
       <site site="LU_RB3-P4_r"/>
       <geom geom="Thirdpm_wrap" sidesite="Thirdpm_site_LU_RB3_side_r"/>
       <site site="LU_RB3-P5_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC3-P8_r"/><geom geom="Thirdmd_wrap" sidesite="Thirdmd_site_EDC3_side_r"/><site site="EDC3-P9_r"/></spatial>
     <spatial name="UI_UB3_tendon" class="myoarm_forearm_muscle" springlength="0.092526">
       <site site="UI_UB3-P1_r"/>
       <site site="UI_UB3-P2_r"/>
@@ -2895,19 +2895,19 @@
       <site site="UI_UB3-P4_r"/>
       <geom geom="Thirdpm_wrap" sidesite="Thirdpm_site_UI_UB3_side_r"/>
       <site site="UI_UB3-P5_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC3-P8_r"/><geom geom="Thirdmd_wrap" sidesite="Thirdmd_site_EDC3_side_r"/><site site="EDC3-P9_r"/></spatial>
     <spatial name="RI4_tendon" class="myoarm_forearm_muscle" springlength="0.0567866">
       <site site="RI4-P1_r"/>
       <site site="RI4-P2_r"/>
       <site site="RI4-P3_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC4-P8_r"/><geom geom="Fourthmd_wrap" sidesite="Fourthmd_site_EDC4_side_r"/><site site="EDC4-P9_r"/></spatial>
     <spatial name="LU_RB4_tendon" class="myoarm_forearm_muscle" springlength="0.0770786">
       <site site="LU_RB4-P1_r"/>
       <site site="LU_RB4-P2_r"/>
       <site site="LU_RB4-P3_r"/>
       <site site="LU_RB4-P4_r"/>
       <site site="LU_RB4-P5_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC4-P8_r"/><geom geom="Fourthmd_wrap" sidesite="Fourthmd_site_EDC4_side_r"/><site site="EDC4-P9_r"/></spatial>
     <spatial name="UI_UB4_tendon" class="myoarm_forearm_muscle" springlength="0.0786634">
       <site site="UI_UB4-P1_r"/>
       <site site="UI_UB4-P2_r"/>
@@ -2916,12 +2916,12 @@
       <site site="UI_UB4-P4_r"/>
       <geom geom="Fourthpm_wrap" sidesite="Fourthpm_site_UI_UB4_side_r"/>
       <site site="UI_UB4-P5_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC4-P8_r"/><geom geom="Fourthmd_wrap" sidesite="Fourthmd_site_EDC4_side_r"/><site site="EDC4-P9_r"/></spatial>
     <spatial name="RI5_tendon" class="myoarm_forearm_muscle" springlength="0.0411251">
       <site site="RI5-P1_r"/>
       <site site="RI5-P2_r"/>
       <site site="RI5-P3_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC5-P8_r"/><geom geom="Fifthmd_wrap" sidesite="Fifthmd_site_EDC5_side_r"/><site site="EDC5-P9_r"/></spatial>
     <spatial name="LU_RB5_tendon" class="myoarm_forearm_muscle" springlength="0.0975617">
       <site site="LU_RB5-P1_r"/>
       <site site="LU_RB5-P2_r"/>
@@ -2930,7 +2930,7 @@
       <site site="LU_RB5-P4_r"/>
       <geom geom="Fifthpm_wrap" sidesite="Fifthpm_site_LU_RB5_side_r"/>
       <site site="LU_RB5-P5_r"/>
-    </spatial>
+    <pulley divisor="2"/><site site="EDC5-P8_r"/><geom geom="Fifthmd_wrap" sidesite="Fifthmd_site_EDC5_side_r"/><site site="EDC5-P9_r"/></spatial>
     <spatial name="UI_UB5_tendon" class="myoarm_forearm_muscle" springlength="0.0969003">
       <site site="UI_UB5-P1_r"/>
       <site site="UI_UB5-P2_r"/>
@@ -2939,8 +2939,8 @@
       <site site="UI_UB5-P4_r"/>
       <geom geom="Fifthpm_wrap" sidesite="Fifthpm_site_UI_UB5_side_r"/>
       <site site="UI_UB5-P5_r"/>
-    </spatial>
-  
+    <pulley divisor="2"/><site site="EDC5-P8_r"/><geom geom="Fifthmd_wrap" sidesite="Fifthmd_site_EDC5_side_r"/><site site="EDC5-P9_r"/></spatial>
+  <spatial name="EDC2_finger_excursion"><site site="EDC2-P4_r"/><geom geom="2ndmcp_ellipsoid_wrap" sidesite="2ndmcp_ellipsoid_site_EDC2_side_r"/><site site="EDC2-P5_r"/><site site="EDC2-P6_r"/><geom geom="Secondpm_wrap" sidesite="Secondpm_site_EDC2_side_r"/><site site="EDC2-P7_r"/><site site="EDC2-P8_r"/><geom geom="Secondmd_wrap" sidesite="Secondmd_site_EDC2_side_r"/><site site="EDC2-P9_r"/></spatial><spatial name="EDC3_finger_excursion"><site site="EDC3-P4_r"/><geom geom="3rdmcp_ellipsoid_wrap" sidesite="3rdmcp_ellipsoid_site_EDC3_side_r"/><site site="EDC3-P5_r"/><site site="EDC3-P6_r"/><geom geom="Thirdpm_wrap" sidesite="Thirdpm_site_EDC3_side_r"/><site site="EDC3-P7_r"/><site site="EDC3-P8_r"/><geom geom="Thirdmd_wrap" sidesite="Thirdmd_site_EDC3_side_r"/><site site="EDC3-P9_r"/></spatial><spatial name="EDC4_finger_excursion"><site site="EDC4-P4_r"/><geom geom="4thmcp_ellipsoid_wrap" sidesite="4thmcp_ellipsoid_site_EDC4_side_r"/><site site="EDC4-P5_r"/><site site="EDC4-P6_r"/><geom geom="Fourthpm_wrap" sidesite="Fourthpm_site_EDC4_side_r"/><site site="EDC4-P7_r"/><site site="EDC4-P8_r"/><geom geom="Fourthmd_wrap" sidesite="Fourthmd_site_EDC4_side_r"/><site site="EDC4-P9_r"/></spatial><spatial name="EDC5_finger_excursion"><site site="EDC5-P4_r"/><geom geom="5thmcp_ellipsoid_wrap" sidesite="5thmcp_ellipsoid_site_EDC5_side_r"/><site site="EDC5-P5_r"/><site site="EDC5-P6_r"/><geom geom="Fifthpm_wrap" sidesite="Fifthpm_site_EDC5_side_r"/><site site="EDC5-P7_r"/><site site="EDC5-P8_r"/><geom geom="Fifthmd_wrap" sidesite="Fifthmd_site_EDC5_side_r"/><site site="EDC5-P9_r"/></spatial>
     <fixed name="jack_53" class="jack" range="0 10"><joint joint="hammer_53" coef="1"/><joint joint="key_53" coef="-9.354855"/></fixed>
     <fixed name="backcheck_53" class="backcheck" range="-100 10"><joint joint="hammer_53" coef="1"/><joint joint="key_53" coef="-1.775079"/></fixed>
     <fixed name="restrail_53" class="restrail" range="-0.008333333 10"><joint joint="hammer_53" coef="1"/></fixed>
@@ -3177,18 +3177,18 @@
     <general name="FPL" class="myoarm_forearm_muscle" tendon="FPL_tendon" dyntype="none" gaintype="fixed" biastype="none" gainprm="1" ctrllimited="true" ctrlrange="-804 0"/>
     <general name="APL" class="myoarm_forearm_muscle" tendon="APL_tendon" dyntype="none" gaintype="fixed" biastype="none" gainprm="1" ctrllimited="true" ctrlrange="-466.8 0"/>
     <general name="OP" class="myoarm_forearm_muscle" tendon="OP_tendon" lengthrange="0.0314264 0.06414976" gainprm="0.75 1.05 180 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 180 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="RI2" class="myoarm_forearm_muscle" tendon="RI2_tendon" lengthrange="0.03139874 0.06096512" gainprm="0.75 1.05 61.2 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 61.2 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="LU_RB2" class="myoarm_forearm_muscle" tendon="LU_RB2_tendon" lengthrange="0.0898587 0.1263603" gainprm="0.75 1.05 61.2 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 61.2 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="UI_UB2" class="myoarm_forearm_muscle" tendon="UI_UB2_tendon" lengthrange="0.0913261 0.1101849" gainprm="0.75 1.05 61.2 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 61.2 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="RI3" class="myoarm_forearm_muscle" tendon="RI3_tendon" lengthrange="0.0358365 0.05333103" gainprm="0.75 1.05 61.2 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 61.2 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="LU_RB3" class="myoarm_forearm_muscle" tendon="LU_RB3_tendon" lengthrange="0.0827603 0.1117213" gainprm="0.75 1.05 98 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 98 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="UI_UB3" class="myoarm_forearm_muscle" tendon="UI_UB3_tendon" lengthrange="0.0853434 0.1004624" gainprm="0.75 1.05 98 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 98 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="RI4" class="myoarm_forearm_muscle" tendon="RI4_tendon" lengthrange="0.04156767 0.06143795" gainprm="0.75 1.05 97 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 97 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="LU_RB4" class="myoarm_forearm_muscle" tendon="LU_RB4_tendon" lengthrange="0.06909158 0.0909592" gainprm="0.75 1.05 76.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 76.9 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="UI_UB4" class="myoarm_forearm_muscle" tendon="UI_UB4_tendon" lengthrange="0.07737295 0.0969029" gainprm="0.75 1.05 76.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 76.9 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="RI5" class="myoarm_forearm_muscle" tendon="RI5_tendon" lengthrange="0.0279474 0.0462661" gainprm="0.75 1.05 59.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 59.9 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="LU_RB5" class="myoarm_forearm_muscle" tendon="LU_RB5_tendon" lengthrange="0.09363104 0.1115497" gainprm="0.75 1.05 47.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 47.9 200 0.5 1.6 1.5 0.39 1.2"/>
-    <general name="UI_UB5" class="myoarm_forearm_muscle" tendon="UI_UB5_tendon" lengthrange="0.0910226 0.1083144" gainprm="0.75 1.05 47.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 47.9 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="RI2" class="myoarm_forearm_muscle" tendon="RI2_tendon" lengthrange="0.0314087 0.0654545" gainprm="0.75 1.05 61.2 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 61.2 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="LU_RB2" class="myoarm_forearm_muscle" tendon="LU_RB2_tendon" lengthrange="0.0898587 0.1307561" gainprm="0.75 1.05 61.2 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 61.2 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="UI_UB2" class="myoarm_forearm_muscle" tendon="UI_UB2_tendon" lengthrange="0.0913261 0.1146651" gainprm="0.75 1.05 61.2 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 61.2 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="RI3" class="myoarm_forearm_muscle" tendon="RI3_tendon" lengthrange="0.0358365 0.05793935" gainprm="0.75 1.05 61.2 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 61.2 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="LU_RB3" class="myoarm_forearm_muscle" tendon="LU_RB3_tendon" lengthrange="0.0827603 0.1161783" gainprm="0.75 1.05 98 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 98 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="UI_UB3" class="myoarm_forearm_muscle" tendon="UI_UB3_tendon" lengthrange="0.0853434 0.1052176" gainprm="0.75 1.05 98 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 98 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="RI4" class="myoarm_forearm_muscle" tendon="RI4_tendon" lengthrange="0.0435566 0.06699242" gainprm="0.75 1.05 97 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 97 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="LU_RB4" class="myoarm_forearm_muscle" tendon="LU_RB4_tendon" lengthrange="0.07328613 0.09559112" gainprm="0.75 1.05 76.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 76.9 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="UI_UB4" class="myoarm_forearm_muscle" tendon="UI_UB4_tendon" lengthrange="0.080899 0.0969029" gainprm="0.75 1.05 76.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 76.9 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="RI5" class="myoarm_forearm_muscle" tendon="RI5_tendon" lengthrange="0.03147403 0.05031887" gainprm="0.75 1.05 59.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 59.9 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="LU_RB5" class="myoarm_forearm_muscle" tendon="LU_RB5_tendon" lengthrange="0.0970142 0.1163921" gainprm="0.75 1.05 47.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 47.9 200 0.5 1.6 1.5 0.39 1.2"/>
+    <general name="UI_UB5" class="myoarm_forearm_muscle" tendon="UI_UB5_tendon" lengthrange="0.0910226 0.1131236" gainprm="0.75 1.05 47.9 200 0.5 1.6 1.5 1.3 1.2" biasprm="0.75 1.05 47.9 200 0.5 1.6 1.5 0.39 1.2"/>
   <position name="servo_elv_angle_r" joint="elv_angle_r" kp="300" kv="18" ctrlrange="-1.658 2.269" ctrllimited="true"/><position name="servo_shoulder_elv_r" joint="shoulder_elv_r" kp="300" kv="18" ctrlrange="0 3.142" ctrllimited="true"/><position name="servo_shoulder_rot_r" joint="shoulder_rot_r" kp="300" kv="18" ctrlrange="-1.571 2.094" ctrllimited="true"/><position name="servo_elbow_flexion_r" joint="elbow_flexion_r" kp="150" kv="9" ctrlrange="0 2.269" ctrllimited="true"/><position name="servo_pro_sup_r" joint="pro_sup_r" kp="150" kv="9" ctrlrange="-1.5708 1.5708" ctrllimited="true"/><position name="servo_flexion_r" joint="flexion_r" kp="25" kv="1.5" ctrlrange="-1.22 1.13" ctrllimited="true"/><position name="servo_deviation_r" joint="deviation_r" kp="25" kv="1.5" ctrlrange="-0.61 0.44" ctrllimited="true"/><position name="servo_cmc_flexion" joint="cmc_flexion" kp="3.5" kv="0.21" ctrlrange="-0.78 0.7" ctrllimited="true"/><position name="servo_cmc_abduction" joint="cmc_abduction" kp="3.5" kv="0.21" ctrlrange="-0.5 0.78" ctrllimited="true"/><position name="servo_mp_flexion_r" joint="mp_flexion_r" kp="3.5" kv="0.21" ctrlrange="-0.785398 0.698132" ctrllimited="true"/><position name="servo_ip_flexion_r" joint="ip_flexion_r" kp="3.5" kv="0.21" ctrlrange="-1.309 0.436332" ctrllimited="true"/><position name="servo_cmc4_flexion_r" joint="cmc4_flexion_r" kp="1.5" kv="0.09" ctrlrange="0 0.26" ctrllimited="true"/><position name="servo_cmc5_flexion_r" joint="cmc5_flexion_r" kp="1.5" kv="0.09" ctrlrange="0 0.44" ctrllimited="true"/><position name="servo_mcp2_flexion_r" joint="mcp2_flexion_r" kp="1.5" kv="0.09" ctrlrange="-0.35 1.5708" ctrllimited="true"/><position name="servo_mcp2_abduction_r" joint="mcp2_abduction_r" kp="1.5" kv="0.09" ctrlrange="-0.42 0.42" ctrllimited="true"/><position name="servo_pm2_flexion_r" joint="pm2_flexion_r" kp="1.5" kv="0.09" ctrlrange="0 1.92" ctrllimited="true"/><position name="servo_md2_flexion_r" joint="md2_flexion_r" kp="1.5" kv="0.09" ctrlrange="-0.17 1.4" ctrllimited="true"/><position name="servo_mcp3_flexion_r" joint="mcp3_flexion_r" kp="1.5" kv="0.09" ctrlrange="-0.35 1.5708" ctrllimited="true"/><position name="servo_mcp3_abduction_r" joint="mcp3_abduction_r" kp="1.5" kv="0.09" ctrlrange="-0.42 0.42" ctrllimited="true"/><position name="servo_pm3_flexion_r" joint="pm3_flexion_r" kp="1.5" kv="0.09" ctrlrange="0 1.92" ctrllimited="true"/><position name="servo_md3_flexion" joint="md3_flexion" kp="1.5" kv="0.09" ctrlrange="-0.17 1.4" ctrllimited="true"/><position name="servo_mcp4_flexion_r" joint="mcp4_flexion_r" kp="1.5" kv="0.09" ctrlrange="-0.35 1.5708" ctrllimited="true"/><position name="servo_mcp4_abduction_r" joint="mcp4_abduction_r" kp="1.5" kv="0.09" ctrlrange="-0.42 0.42" ctrllimited="true"/><position name="servo_pm4_flexion" joint="pm4_flexion" kp="1.5" kv="0.09" ctrlrange="0 1.92" ctrllimited="true"/><position name="servo_md4_flexion_r" joint="md4_flexion_r" kp="1.5" kv="0.09" ctrlrange="-0.17 1.4" ctrllimited="true"/><position name="servo_mcp5_flexion_r" joint="mcp5_flexion_r" kp="1.5" kv="0.09" ctrlrange="-0.35 1.5708" ctrllimited="true"/><position name="servo_mcp5_abduction_r" joint="mcp5_abduction_r" kp="1.5" kv="0.09" ctrlrange="-0.42 0.42" ctrllimited="true"/><position name="servo_pm5_flexion_r" joint="pm5_flexion_r" kp="1.5" kv="0.09" ctrlrange="0 1.92" ctrllimited="true"/><position name="servo_md5_flexion_r" joint="md5_flexion_r" kp="1.5" kv="0.09" ctrlrange="-0.17 1.4" ctrllimited="true"/>
   </actuator>
 </mujoco>

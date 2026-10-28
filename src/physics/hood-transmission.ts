@@ -49,7 +49,7 @@ export class HoodTransmission {
 
   private update(data: SimCore['data']) {
     const q = data.qpos, h = SIM.muscles.extensorHood.v;
-    const config = [h.pip0, h.pip1, h.dip0, h.dip1, h.pipRef, h.dipRef].join(',');
+    const config = [h.pip0, h.pip1, h.dip0, h.dip1, h.pipRef, h.dipRef, this.core.model.opt.jacobian].join(',');
     if (config === this.cachedConfig && q.every((v: number, i: number) => v === this.cachedQ[i])) return;
     this.cachedQ.set(q); this.cachedConfig = config;
     this.scratch.qpos.set(q);
@@ -74,13 +74,28 @@ export class HoodTransmission {
 
   row(data: SimCore['data'], actuator: number, digit: number): { cols: number[]; vals: number[] } {
     this.update(data);
-    const s = this.scratch, q = data.qpos, h = SIM.muscles.extensorHood.v, j = this.digits.get(digit)!;
-    const [cp, cd, dp, dd] = hoodFactors(q[j.mcpQ]);
+    const s = this.scratch;
     const adr = s.moment_rowadr[actuator], end = adr + s.moment_rownnz[actuator];
+    return this.transformRow(data, digit, Array.from(s.moment_colind.slice(adr, end)), Array.from(s.actuator_moment.slice(adr, end)));
+  }
+
+  tendonRow(data: SimCore['data'], tendon: number, digit: number): { cols: number[]; vals: number[] } {
+    this.update(data);
+    const s = this.scratch;
+    // MuJoCo 3.17 tendon Jacobians always use the model's fixed sparse pattern,
+    // independently of the dense/sparse constraint-Jacobian option.
+    const m = this.core.model;
+    const adr = m.ten_J_rowadr[tendon], end = adr + m.ten_J_rownnz[tendon];
+    return this.transformRow(data, digit, Array.from(m.ten_J_colind.slice(adr, end)), Array.from(s.ten_J.slice(adr, end)));
+  }
+
+  private transformRow(data: SimCore['data'], digit: number, indices: number[], native: number[]) {
+    const q = data.qpos, h = SIM.muscles.extensorHood.v, j = this.digits.get(digit)!;
+    const [cp, cd, dp, dd] = hoodFactors(q[j.mcpQ]);
     const cols: number[] = [], vals: number[] = [];
     let cross = 0;
-    for (let k = adr; k < end; k++) {
-      const col = s.moment_colind[k], r = s.actuator_moment[k];
+    for (let k = 0; k < indices.length; k++) {
+      const col = indices[k], r = native[k];
       cols.push(col);
       vals.push(col === j.pip ? cp * r : col === j.dip ? cd * r : r);
       if (col === j.pip) cross += r * dp * (q[j.pipQ] - h.pipRef);
