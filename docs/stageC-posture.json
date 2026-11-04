@@ -1,0 +1,1288 @@
+{
+  "scope": "Stage C engineering criteria (docs/VALIDATION.md §3): stability and tracking with arm motors disabled. Engineering allowances, NOT evidence of human agreement.",
+  "protocol": {
+    "settle_ms": 500,
+    "window_ms": 2000,
+    "push": {
+      "force_N": 5,
+      "duration_ms": 50,
+      "body": "thirdmc_r",
+      "recover_ms": 500
+    },
+    "posture": "stageCPosture (src/physics/postures.ts)",
+    "T2_prescribed_tip_force_N": 0.4,
+    "E4": "max |error| over the window; proximal = shoulder, elbow/forearm, wrist; fingers = finger + thumb joints",
+    "T2_force": "time-averaged pad force per digit in [0.3, 1.0] N"
+  },
+  "sha256": {
+    "public/model/arm_scene.xml": "8a12854849b05d271a9f3971592d8305c16bf7bc49c97eb8bb5210166dc96a45",
+    "public/model/hill_muscles.json": "52c214496168f13273c2f7564de19d127f2e258e944406748fc4289da5c27a13",
+    "config/sim.config.ts": "e8ac78340907b140463ed353638369a4e714b8c507d1dc2b86b0252f043018e6",
+    "src/physics/posture.ts": "b05cfeaf9d0b2c40ec18ec353522d48876c7434b119d91e4fbed75d22d5ab372",
+    "src/physics/muscles.ts": "768a9d42610e5f799b994c8c9bc1f102f6858307aa79365b4e1a22cfcda90b54",
+    "src/physics/postures.ts": "027aabc741a0b619a3c70ca2f68983568427da655991a77aabbecdfbcece69f4",
+    "tools/stage-c-posture.ts": "ff78c2824ef5cc46d128fe7ae637d813e27fecbc7f82769d671976de0caf2f7c"
+  },
+  "runs": [
+    {
+      "task": "T1",
+      "push": null,
+      "initialContacts": [],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        0.5168434754478275,
+        0.7396691310055137,
+        0.8387833651929456,
+        2.534272889455117,
+        2.7440410837687246
+      ],
+      "E3_tip_drift_mm_s": [
+        0.6138633889633281,
+        0.42874645231038483,
+        0.3284775343152452,
+        0.12716524390078424,
+        0.1394410567791816
+      ],
+      "E4_proximal_max_deg": [
+        "deviation_r",
+        0.20131726430480568
+      ],
+      "E4_finger_max_deg": [
+        "md3_flexion",
+        3.1126018588773197
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.0021567978809710012,
+        "shoulder_elv_r": 0.002648028507184203,
+        "shoulder_rot_r": 0.025155468861564435,
+        "elbow_flexion_r": 0.011780020415066617,
+        "pro_sup_r": 0.005081175726971169,
+        "flexion_r": 0.15544089623619087,
+        "deviation_r": 0.20131726430480568,
+        "cmc_flexion": 0.7715729901174783,
+        "cmc_abduction": 0.37031396355765056,
+        "mp_flexion_r": 1.2048337330269823,
+        "ip_flexion_r": 2.277280155040879,
+        "cmc4_flexion_r": 2.243735097288819,
+        "cmc5_flexion_r": 2.9797511485018,
+        "mcp2_flexion_r": 0.7348616757239714,
+        "mcp2_abduction_r": 0.9360207894180317,
+        "pm2_flexion_r": 0.891766213163154,
+        "md2_flexion_r": 1.3717221331673881,
+        "mcp3_flexion_r": 1.4529845079886052,
+        "mcp3_abduction_r": 0.29773562126063813,
+        "pm3_flexion_r": 2.230290137220442,
+        "md3_flexion": 3.1126018588773197,
+        "mcp4_flexion_r": 0.641695585827991,
+        "mcp4_abduction_r": 0.3659359586830664,
+        "pm4_flexion": 0.41938382001646257,
+        "md4_flexion_r": 0.7521846764804715,
+        "mcp5_flexion_r": 0.7112019251582673,
+        "mcp5_abduction_r": 0.361642926671065,
+        "pm5_flexion_r": 0.7749987697867436,
+        "md5_flexion_r": 1.2884319578569936
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        4.2305165153327097e-16
+      ],
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": true,
+        "E3": true,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T1",
+      "push": "+x",
+      "initialContacts": [],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.9231012881643847,
+        1.6882899774899893,
+        1.4527004616926131,
+        3.637939111625826,
+        3.0394370440748237
+      ],
+      "E3_tip_drift_mm_s": [
+        0.9912885224458957,
+        0.8148285773530504,
+        0.673627510953136,
+        1.8728570654527026,
+        0.8394630902258958
+      ],
+      "E4_proximal_max_deg": [
+        "deviation_r",
+        0.9344347475436843
+      ],
+      "E4_finger_max_deg": [
+        "md3_flexion",
+        3.1664124857610836
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.20066289366136122,
+        "shoulder_elv_r": 0.06816357017695289,
+        "shoulder_rot_r": 0.8159815485710719,
+        "elbow_flexion_r": 0.14229328502394434,
+        "pro_sup_r": 0.04851723997845926,
+        "flexion_r": 0.5573122614390826,
+        "deviation_r": 0.9344347475436843,
+        "cmc_flexion": 1.00960445081145,
+        "cmc_abduction": 1.0701527341898136,
+        "mp_flexion_r": 1.6039250172766233,
+        "ip_flexion_r": 2.5109354601279708,
+        "cmc4_flexion_r": 2.2021856265706945,
+        "cmc5_flexion_r": 2.9368479644386514,
+        "mcp2_flexion_r": 1.5313081517491687,
+        "mcp2_abduction_r": 0.7595309093838409,
+        "pm2_flexion_r": 1.1799612143567537,
+        "md2_flexion_r": 2.0559856445379823,
+        "mcp3_flexion_r": 0.28370032698223646,
+        "mcp3_abduction_r": 1.1647044937656528,
+        "pm3_flexion_r": 1.8782926774303996,
+        "md3_flexion": 3.1664124857610836,
+        "mcp4_flexion_r": 2.878760997976653,
+        "mcp4_abduction_r": 1.1858728718433114,
+        "pm4_flexion": 1.6751551997665937,
+        "md4_flexion_r": 0.7516356419628069,
+        "mcp5_flexion_r": 0.9455405732700485,
+        "mcp5_abduction_r": 0.41941775566748507,
+        "pm5_flexion_r": 0.44807470460324256,
+        "md5_flexion_r": 1.2227250863726817
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        6.202945268864327e-16
+      ],
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": false,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T1",
+      "push": "-x",
+      "initialContacts": [],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        2.2315695219302096,
+        2.184414685400526,
+        2.0326285193376146,
+        3.3068581397266614,
+        3.0442917932332825
+      ],
+      "E3_tip_drift_mm_s": [
+        0.6184288046268742,
+        1.3149977921452394,
+        1.268298961193828,
+        1.1216517343405026,
+        0.8301597832983751
+      ],
+      "E4_proximal_max_deg": [
+        "shoulder_rot_r",
+        0.9828953673201287
+      ],
+      "E4_finger_max_deg": [
+        "md3_flexion",
+        3.333486391650999
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.1827562401652701,
+        "shoulder_elv_r": 0.10211163892672714,
+        "shoulder_rot_r": 0.9828953673201287,
+        "elbow_flexion_r": 0.23599288356383027,
+        "pro_sup_r": 0.04381646501492842,
+        "flexion_r": 0.4823857730513739,
+        "deviation_r": 0.9550277321539506,
+        "cmc_flexion": 1.2982310519532256,
+        "cmc_abduction": 0.9739682775704217,
+        "mp_flexion_r": 1.799101143342701,
+        "ip_flexion_r": 2.6229539566900866,
+        "cmc4_flexion_r": 2.1858134777936815,
+        "cmc5_flexion_r": 2.8796844917637285,
+        "mcp2_flexion_r": 1.2280608494343683,
+        "mcp2_abduction_r": 0.7968483046602627,
+        "pm2_flexion_r": 2.1562614102113513,
+        "md2_flexion_r": 1.4289608040980928,
+        "mcp3_flexion_r": 0.43484213232648794,
+        "mcp3_abduction_r": 1.376689476691572,
+        "pm3_flexion_r": 1.8222762149616618,
+        "md3_flexion": 3.333486391650999,
+        "mcp4_flexion_r": 1.8428024291524037,
+        "mcp4_abduction_r": 1.2295684544254273,
+        "pm4_flexion": 1.1689910377627217,
+        "md4_flexion_r": 0.9536394581759349,
+        "mcp5_flexion_r": 0.34433428707479913,
+        "mcp5_abduction_r": 0.8277123130666914,
+        "pm5_flexion_r": 0.7419002068915947,
+        "md5_flexion_r": 0.8714970874711887
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        6.945509720637493e-16
+      ],
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": false,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T1",
+      "push": "+y",
+      "initialContacts": [],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.4450151663192736,
+        1.447614988418035,
+        1.516529446873052,
+        2.862834365194768,
+        2.7050795623852744
+      ],
+      "E3_tip_drift_mm_s": [
+        1.494722317453161,
+        1.582833565012468,
+        1.3844396611696852,
+        1.2652874233202078,
+        1.3923821389981208
+      ],
+      "E4_proximal_max_deg": [
+        "deviation_r",
+        0.5625205736547442
+      ],
+      "E4_finger_max_deg": [
+        "md3_flexion",
+        3.0858990428061603
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.021761630168250685,
+        "shoulder_elv_r": 0.22944579397413425,
+        "shoulder_rot_r": 0.44344486814454653,
+        "elbow_flexion_r": 0.12608042745387846,
+        "pro_sup_r": 0.013979790714806388,
+        "flexion_r": 0.24354986070274776,
+        "deviation_r": 0.5625205736547442,
+        "cmc_flexion": 0.8260759298112793,
+        "cmc_abduction": 0.6206742475041545,
+        "mp_flexion_r": 1.316482970478841,
+        "ip_flexion_r": 2.196374916227539,
+        "cmc4_flexion_r": 2.2078746776498805,
+        "cmc5_flexion_r": 2.9153636761461703,
+        "mcp2_flexion_r": 0.8906693884392772,
+        "mcp2_abduction_r": 0.749713683016111,
+        "pm2_flexion_r": 0.8582710675129781,
+        "md2_flexion_r": 1.66451913251508,
+        "mcp3_flexion_r": 0.14709691493232507,
+        "mcp3_abduction_r": 0.6035317075852499,
+        "pm3_flexion_r": 1.553379873090371,
+        "md3_flexion": 3.0858990428061603,
+        "mcp4_flexion_r": 1.5161809572980718,
+        "mcp4_abduction_r": 1.063468328870434,
+        "pm4_flexion": 1.1794199011379152,
+        "md4_flexion_r": 1.0639832162567866,
+        "mcp5_flexion_r": 0.6007866814222964,
+        "mcp5_abduction_r": 0.23492625404303993,
+        "pm5_flexion_r": 0.4319832232380977,
+        "md5_flexion_r": 1.1031344429914682
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        5.091363369075146e-16
+      ],
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": true,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T1",
+      "push": "-y",
+      "initialContacts": [],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.6888749565098842,
+        1.7307964144601895,
+        1.5973794738604292,
+        3.514418361826159,
+        3.2947091225553193
+      ],
+      "E3_tip_drift_mm_s": [
+        1.6452634743101622,
+        1.4537417822385201,
+        1.6692216649462526,
+        1.545267870707649,
+        1.3982647178589094
+      ],
+      "E4_proximal_max_deg": [
+        "shoulder_rot_r",
+        0.5499184639769865
+      ],
+      "E4_finger_max_deg": [
+        "md3_flexion",
+        3.0897565675157295
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.027980153632127212,
+        "shoulder_elv_r": 0.2485972989692805,
+        "shoulder_rot_r": 0.5499184639769865,
+        "elbow_flexion_r": 0.16303688105703962,
+        "pro_sup_r": 0.022877766891070888,
+        "flexion_r": 0.22482096830467038,
+        "deviation_r": 0.4712110476230266,
+        "cmc_flexion": 1.0515533017539564,
+        "cmc_abduction": 0.7255041932205183,
+        "mp_flexion_r": 1.4571754421261984,
+        "ip_flexion_r": 2.355076783209984,
+        "cmc4_flexion_r": 2.2311910907203725,
+        "cmc5_flexion_r": 2.8484300541420065,
+        "mcp2_flexion_r": 0.7312679386827989,
+        "mcp2_abduction_r": 0.759126954504283,
+        "pm2_flexion_r": 1.6482980487198124,
+        "md2_flexion_r": 1.3403442165465054,
+        "mcp3_flexion_r": 0.29968018444208766,
+        "mcp3_abduction_r": 0.9423111280993847,
+        "pm3_flexion_r": 1.634624493614684,
+        "md3_flexion": 3.0897565675157295,
+        "mcp4_flexion_r": 2.341266485279562,
+        "mcp4_abduction_r": 1.1146147503406503,
+        "pm4_flexion": 1.316841191297575,
+        "md4_flexion_r": 0.9641640024153254,
+        "mcp5_flexion_r": 0.21356434828676632,
+        "mcp5_abduction_r": 0.5707329113768339,
+        "pm5_flexion_r": 0.7176668094916878,
+        "md5_flexion_r": 0.9072198629407711
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        5.45902376560496e-16
+      ],
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": false,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T1",
+      "push": "+z",
+      "initialContacts": [],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        2.0328759271632526,
+        2.087935083132126,
+        2.339808171465495,
+        2.8044085951108135,
+        2.7977258867130845
+      ],
+      "E3_tip_drift_mm_s": [
+        2.119566968895132,
+        2.37284498850205,
+        2.4213883065150106,
+        2.020453704972757,
+        2.19214536520916
+      ],
+      "E4_proximal_max_deg": [
+        "flexion_r",
+        0.5906822680841206
+      ],
+      "E4_finger_max_deg": [
+        "md3_flexion",
+        3.148575149568487
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.1291158411818724,
+        "shoulder_elv_r": 0.32315926118946253,
+        "shoulder_rot_r": 0.3706306713684535,
+        "elbow_flexion_r": 0.19076480856591016,
+        "pro_sup_r": 0.022602885488045888,
+        "flexion_r": 0.5906822680841206,
+        "deviation_r": 0.33564126103019415,
+        "cmc_flexion": 0.8763120452915569,
+        "cmc_abduction": 0.6072039927731866,
+        "mp_flexion_r": 1.2438117102172828,
+        "ip_flexion_r": 2.065676040000033,
+        "cmc4_flexion_r": 2.2007711822542717,
+        "cmc5_flexion_r": 2.9236082197239566,
+        "mcp2_flexion_r": 0.46869946492433745,
+        "mcp2_abduction_r": 0.757347147867578,
+        "pm2_flexion_r": 0.8197935000995998,
+        "md2_flexion_r": 1.5251056724271226,
+        "mcp3_flexion_r": 0.8078472601769764,
+        "mcp3_abduction_r": 0.5387459940089068,
+        "pm3_flexion_r": 1.5644532876899537,
+        "md3_flexion": 3.148575149568487,
+        "mcp4_flexion_r": 1.3775926799481315,
+        "mcp4_abduction_r": 0.32061002596011223,
+        "pm4_flexion": 1.0947938462113853,
+        "md4_flexion_r": 1.7145436054357532,
+        "mcp5_flexion_r": 0.5118535393805507,
+        "mcp5_abduction_r": 0.2005658423734139,
+        "pm5_flexion_r": 0.558135405259212,
+        "md5_flexion_r": 1.2875829086536872
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        4.788620000081499e-16
+      ],
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": true,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T1",
+      "push": "-z",
+      "initialContacts": [],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.4199789152706135,
+        2.509610217863918,
+        1.5807767645179804,
+        3.155963657341296,
+        3.340630878108427
+      ],
+      "E3_tip_drift_mm_s": [
+        1.3823856301629323,
+        2.475448738432656,
+        1.7686473502758457,
+        1.2790602698244438,
+        1.2608713323142164
+      ],
+      "E4_proximal_max_deg": [
+        "deviation_r",
+        0.44595592539681445
+      ],
+      "E4_finger_max_deg": [
+        "md3_flexion",
+        4.230978458901553
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.07496682968955833,
+        "shoulder_elv_r": 0.1995612321477967,
+        "shoulder_rot_r": 0.2663752285245847,
+        "elbow_flexion_r": 0.12966038986023926,
+        "pro_sup_r": 0.03170291063898475,
+        "flexion_r": 0.1909615684965798,
+        "deviation_r": 0.44595592539681445,
+        "cmc_flexion": 1.4208658625861454,
+        "cmc_abduction": 0.35239174182096306,
+        "mp_flexion_r": 1.2211936238736008,
+        "ip_flexion_r": 2.3272940681820886,
+        "cmc4_flexion_r": 2.271265161593361,
+        "cmc5_flexion_r": 2.8947609750810215,
+        "mcp2_flexion_r": 2.056473654758306,
+        "mcp2_abduction_r": 0.7300575248087025,
+        "pm2_flexion_r": 4.023382911048527,
+        "md2_flexion_r": 3.274736878767233,
+        "mcp3_flexion_r": 0.82505597116057,
+        "mcp3_abduction_r": 1.5178634342698563,
+        "pm3_flexion_r": 1.367907174246673,
+        "md3_flexion": 4.230978458901553,
+        "mcp4_flexion_r": 0.44962630462054515,
+        "mcp4_abduction_r": 0.7746204100464578,
+        "pm4_flexion": 1.0028682474637882,
+        "md4_flexion_r": 1.1007571087894021,
+        "mcp5_flexion_r": 0.704888547992581,
+        "mcp5_abduction_r": 0.6505579438367866,
+        "pm5_flexion_r": 1.2004319703851862,
+        "md5_flexion_r": 1.9566212119800668
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        4.824988167596484e-16
+      ],
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": false,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T2",
+      "push": null,
+      "initialContacts": [
+        "distal_thumb_coll_r/keyhead_60 0.20 mm",
+        "distph2_coll_2_r/keyhead_62 0.15 mm",
+        "distph3_coll_2_r/keyhead_64 0.24 mm",
+        "distph4_coll_2_r/keyhead_65 0.20 mm",
+        "5distph_coll_2_r/keyhead_67 0.20 mm"
+      ],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.1237301198640235,
+        1.1650521054612646,
+        1.220368660324731,
+        1.6737998362815432,
+        2.3243223559147146
+      ],
+      "E3_tip_drift_mm_s": [
+        0.11061978232842404,
+        0.3845618831833252,
+        0.4844403323440585,
+        0.18777955176023986,
+        0.3626830052232497
+      ],
+      "E4_proximal_max_deg": [
+        "flexion_r",
+        0.3190549160070514
+      ],
+      "E4_finger_max_deg": [
+        "ip_flexion_r",
+        3.6466686378808584
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.013835649164528747,
+        "shoulder_elv_r": 0.06871371823676597,
+        "shoulder_rot_r": 0.02374057951985197,
+        "elbow_flexion_r": 0.10129108638531227,
+        "pro_sup_r": 0.010693953869408468,
+        "flexion_r": 0.3190549160070514,
+        "deviation_r": 0.172040024318583,
+        "cmc_flexion": 0.051713115378811736,
+        "cmc_abduction": 0.31693209086375806,
+        "mp_flexion_r": 2.3027823563556002,
+        "ip_flexion_r": 3.6466686378808584,
+        "cmc4_flexion_r": 1.912672257662427,
+        "cmc5_flexion_r": 2.5798398548017962,
+        "mcp2_flexion_r": 0.9438695949847373,
+        "mcp2_abduction_r": 1.1344518369173149,
+        "pm2_flexion_r": 0.5522687953886263,
+        "md2_flexion_r": 0.6205003178089608,
+        "mcp3_flexion_r": 1.906238337841364,
+        "mcp3_abduction_r": 0.2114038756194358,
+        "pm3_flexion_r": 1.72678369454776,
+        "md3_flexion": 0.28285961948204474,
+        "mcp4_flexion_r": 0.6928600413815991,
+        "mcp4_abduction_r": 1.066727832852921,
+        "pm4_flexion": 0.9784484758436873,
+        "md4_flexion_r": 0.9251344796630598,
+        "mcp5_flexion_r": 0.8277281146532084,
+        "mcp5_abduction_r": 0.630839727868331,
+        "pm5_flexion_r": 2.2637214985375755,
+        "md5_flexion_r": 1.563305753268539
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        7.702736584298931e-16
+      ],
+      "T2_force_N": {
+        "mean": [
+          0.4033182166305229,
+          0.42319787311095813,
+          0.4118649401343029,
+          0.3565682894974134,
+          0.3346928691379729
+        ],
+        "min": [
+          0.4010404593335592,
+          0.4100225897708133,
+          0.3944671179901433,
+          0.35078782988429785,
+          0.30065376822874623
+        ],
+        "max": [
+          0.4148160498953341,
+          0.4557444875220792,
+          0.41794043748526666,
+          0.3659534197862059,
+          0.3576726675787333
+        ]
+      },
+      "T2_max_dip_mm": 0.3454896767135269,
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": true,
+        "E3": true,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "T2_force": true,
+        "T2_dip": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T2",
+      "push": "+x",
+      "initialContacts": [
+        "distal_thumb_coll_r/keyhead_60 0.20 mm",
+        "distph2_coll_2_r/keyhead_62 0.15 mm",
+        "distph3_coll_2_r/keyhead_64 0.24 mm",
+        "distph4_coll_2_r/keyhead_65 0.20 mm",
+        "5distph_coll_2_r/keyhead_67 0.20 mm"
+      ],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.6402201445867481,
+        1.3698806415900573,
+        1.2533926928048746,
+        3.5428057660480383,
+        2.304221145365681
+      ],
+      "E3_tip_drift_mm_s": [
+        1.080654447534758,
+        0.6735911363169035,
+        0.8630236271891745,
+        1.1674286594358767,
+        0.9869552767445731
+      ],
+      "E4_proximal_max_deg": [
+        "shoulder_rot_r",
+        0.45898977552760606
+      ],
+      "E4_finger_max_deg": [
+        "mcp4_abduction_r",
+        6.566168335633929
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.178213309504518,
+        "shoulder_elv_r": 0.16397391352006704,
+        "shoulder_rot_r": 0.45898977552760606,
+        "elbow_flexion_r": 0.11683236663404938,
+        "pro_sup_r": 0.023801561548915988,
+        "flexion_r": 0.24414117159225673,
+        "deviation_r": 0.4261155367768567,
+        "cmc_flexion": 0.8918170310313154,
+        "cmc_abduction": 0.8440570575612698,
+        "mp_flexion_r": 3.075247530170988,
+        "ip_flexion_r": 3.965612754904998,
+        "cmc4_flexion_r": 2.0969410950760063,
+        "cmc5_flexion_r": 2.6707540469317412,
+        "mcp2_flexion_r": 1.1888079748671356,
+        "mcp2_abduction_r": 0.8679264396949284,
+        "pm2_flexion_r": 2.9941728914080366,
+        "md2_flexion_r": 1.9624256515239817,
+        "mcp3_flexion_r": 1.6001018043597544,
+        "mcp3_abduction_r": 0.503632112128604,
+        "pm3_flexion_r": 1.627132594625736,
+        "md3_flexion": 0.8864467045625617,
+        "mcp4_flexion_r": 5.669759937967892,
+        "mcp4_abduction_r": 6.566168335633929,
+        "pm4_flexion": 5.9623170588448415,
+        "md4_flexion_r": 4.724331853635235,
+        "mcp5_flexion_r": 0.9194419134155859,
+        "mcp5_abduction_r": 0.6756543269467218,
+        "pm5_flexion_r": 1.7250647290583017,
+        "md5_flexion_r": 1.6529646417744437
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "elv_angle_r",
+        1.6434186762668753e-15
+      ],
+      "T2_force_N": {
+        "mean": [
+          0.40157027904458265,
+          0.4284290328693937,
+          0.411064613555608,
+          0.33510207904820793,
+          0.3166671043628687
+        ],
+        "min": [
+          0.3857221269712135,
+          0.38263747778334856,
+          0.4015674018827544,
+          0.22094619800672471,
+          0.22472942953912367
+        ],
+        "max": [
+          0.41045874566774,
+          0.4865041789983831,
+          0.4566816897464394,
+          0.6167887547813168,
+          0.3796092969351696
+        ]
+      },
+      "T2_max_dip_mm": 0.33182880713568225,
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": false,
+        "E3": false,
+        "E4": false,
+        "E5": true,
+        "E6": true,
+        "T2_force": true,
+        "T2_dip": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T2",
+      "push": "-x",
+      "initialContacts": [
+        "distal_thumb_coll_r/keyhead_60 0.20 mm",
+        "distph2_coll_2_r/keyhead_62 0.15 mm",
+        "distph3_coll_2_r/keyhead_64 0.24 mm",
+        "distph4_coll_2_r/keyhead_65 0.20 mm",
+        "5distph_coll_2_r/keyhead_67 0.20 mm"
+      ],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.2983629144182673,
+        1.6011181440040017,
+        1.3266548989135412,
+        2.4944191113347043,
+        2.2791637058523553
+      ],
+      "E3_tip_drift_mm_s": [
+        1.0185119864426924,
+        0.9207372373083401,
+        0.9701786114705995,
+        0.7166382006681362,
+        0.20114990863845833
+      ],
+      "E4_proximal_max_deg": [
+        "shoulder_rot_r",
+        0.43149401551861616
+      ],
+      "E4_finger_max_deg": [
+        "mcp5_abduction_r",
+        4.186316426968331
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.17443186197752195,
+        "shoulder_elv_r": 0.0948771546006794,
+        "shoulder_rot_r": 0.43149401551861616,
+        "elbow_flexion_r": 0.18461162583039373,
+        "pro_sup_r": 0.03923104472785809,
+        "flexion_r": 0.3259698898259048,
+        "deviation_r": 0.24396163067676244,
+        "cmc_flexion": 0.9632030527927156,
+        "cmc_abduction": 1.0321115176549798,
+        "mp_flexion_r": 3.225501439010677,
+        "ip_flexion_r": 4.100957709773288,
+        "cmc4_flexion_r": 2.0097245832559922,
+        "cmc5_flexion_r": 2.780348125990936,
+        "mcp2_flexion_r": 1.3577862235401141,
+        "mcp2_abduction_r": 0.9191324165746758,
+        "pm2_flexion_r": 2.105258357049519,
+        "md2_flexion_r": 3.8775375763319917,
+        "mcp3_flexion_r": 1.2903618347680812,
+        "mcp3_abduction_r": 1.6076943946339066,
+        "pm3_flexion_r": 1.473996114723851,
+        "md3_flexion": 1.1235872073485953,
+        "mcp4_flexion_r": 1.8637699802582985,
+        "mcp4_abduction_r": 2.094362475579647,
+        "pm4_flexion": 2.0708744648571056,
+        "md4_flexion_r": 1.8719343247256055,
+        "mcp5_flexion_r": 4.153897534575607,
+        "mcp5_abduction_r": 4.186316426968331,
+        "pm5_flexion_r": 3.043814321814649,
+        "md5_flexion_r": 2.495517448216157
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "elv_angle_r",
+        0.00000784236961905901
+      ],
+      "T2_force_N": {
+        "mean": [
+          0.40155658545844897,
+          0.4318764103702355,
+          0.40303997622441523,
+          0.3556504486909382,
+          0.3059698366538342
+        ],
+        "min": [
+          0.39465553472350023,
+          0.3730013666485835,
+          0.3855450396416006,
+          0.3088631488033822,
+          0.21681292723406437
+        ],
+        "max": [
+          0.41636997440059764,
+          0.5074729040629982,
+          0.4357534200129565,
+          0.9733718261459092,
+          0.4074756512236239
+        ]
+      },
+      "T2_max_dip_mm": 0.2175579185072544,
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": true,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "T2_force": true,
+        "T2_dip": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T2",
+      "push": "+y",
+      "initialContacts": [
+        "distal_thumb_coll_r/keyhead_60 0.20 mm",
+        "distph2_coll_2_r/keyhead_62 0.15 mm",
+        "distph3_coll_2_r/keyhead_64 0.24 mm",
+        "distph4_coll_2_r/keyhead_65 0.20 mm",
+        "5distph_coll_2_r/keyhead_67 0.20 mm"
+      ],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.4085129724608034,
+        1.1338407818006286,
+        1.1334156781213127,
+        2.302139739404738,
+        2.1763398055429595
+      ],
+      "E3_tip_drift_mm_s": [
+        0.6639433956505408,
+        0.44358733229138825,
+        0.6312807439863791,
+        0.9585427130764249,
+        0.7082211161958991
+      ],
+      "E4_proximal_max_deg": [
+        "flexion_r",
+        0.25974466542299474
+      ],
+      "E4_finger_max_deg": [
+        "ip_flexion_r",
+        3.8255870462263895
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.035214057185639594,
+        "shoulder_elv_r": 0.2547303180971123,
+        "shoulder_rot_r": 0.17391545593352414,
+        "elbow_flexion_r": 0.1224106503617605,
+        "pro_sup_r": 0.025683182643201834,
+        "flexion_r": 0.25974466542299474,
+        "deviation_r": 0.2489220279586005,
+        "cmc_flexion": 0.21578002620944664,
+        "cmc_abduction": 0.4894561735972615,
+        "mp_flexion_r": 2.6008297594274676,
+        "ip_flexion_r": 3.8255870462263895,
+        "cmc4_flexion_r": 1.9482967272345368,
+        "cmc5_flexion_r": 2.5504845066735387,
+        "mcp2_flexion_r": 1.0526514097231734,
+        "mcp2_abduction_r": 0.8916107256820515,
+        "pm2_flexion_r": 0.9711476430323543,
+        "md2_flexion_r": 1.378887748415194,
+        "mcp3_flexion_r": 0.7837378251806076,
+        "mcp3_abduction_r": 0.35429827338469166,
+        "pm3_flexion_r": 0.7518223521827258,
+        "md3_flexion": 0.7888127556039929,
+        "mcp4_flexion_r": 2.2475881764602157,
+        "mcp4_abduction_r": 1.1878488878835969,
+        "pm4_flexion": 1.6419462438653507,
+        "md4_flexion_r": 0.8826250810802525,
+        "mcp5_flexion_r": 0.44902469033791104,
+        "mcp5_abduction_r": 0.5378281079508725,
+        "pm5_flexion_r": 1.736623572398344,
+        "md5_flexion_r": 1.2735503356540827
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        8.20296097842035e-16
+      ],
+      "T2_force_N": {
+        "mean": [
+          0.40162925976543584,
+          0.42304659251668714,
+          0.4163863424380627,
+          0.3592577524707349,
+          0.31902006562251795
+        ],
+        "min": [
+          0.39906173516288646,
+          0.4023721265621555,
+          0.40767372620751596,
+          0.343325448390444,
+          0.22895550999008754
+        ],
+        "max": [
+          0.40738718832643206,
+          0.45731100142783526,
+          0.4300801943192317,
+          0.38119117072297537,
+          0.38292304137315186
+        ]
+      },
+      "T2_max_dip_mm": 0.35242072731242435,
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": true,
+        "E3": true,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "T2_force": true,
+        "T2_dip": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T2",
+      "push": "-y",
+      "initialContacts": [
+        "distal_thumb_coll_r/keyhead_60 0.20 mm",
+        "distph2_coll_2_r/keyhead_62 0.15 mm",
+        "distph3_coll_2_r/keyhead_64 0.24 mm",
+        "distph4_coll_2_r/keyhead_65 0.20 mm",
+        "5distph_coll_2_r/keyhead_67 0.20 mm"
+      ],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.2588429287576466,
+        1.4607513604022517,
+        1.2130057951393478,
+        2.44177371036703,
+        2.336516691344276
+      ],
+      "E3_tip_drift_mm_s": [
+        1.1875338121157228,
+        1.0798600579529953,
+        1.1419644381267455,
+        1.1898654577349956,
+        0.7220320086707936
+      ],
+      "E4_proximal_max_deg": [
+        "flexion_r",
+        0.3999315097369621
+      ],
+      "E4_finger_max_deg": [
+        "ip_flexion_r",
+        3.9481582784087625
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.049290675286859965,
+        "shoulder_elv_r": 0.15683617090050758,
+        "shoulder_rot_r": 0.24854712700239429,
+        "elbow_flexion_r": 0.22285965030685215,
+        "pro_sup_r": 0.030800254124035278,
+        "flexion_r": 0.3999315097369621,
+        "deviation_r": 0.21277211446518043,
+        "cmc_flexion": 0.3408246539091024,
+        "cmc_abduction": 0.5916652706441246,
+        "mp_flexion_r": 2.7845373616268296,
+        "ip_flexion_r": 3.9481582784087625,
+        "cmc4_flexion_r": 2.0037820986860524,
+        "cmc5_flexion_r": 2.681789053319746,
+        "mcp2_flexion_r": 0.7488751983693117,
+        "mcp2_abduction_r": 0.9661593211675263,
+        "pm2_flexion_r": 1.5639710137992315,
+        "md2_flexion_r": 0.9520307964199666,
+        "mcp3_flexion_r": 0.5910683091887724,
+        "mcp3_abduction_r": 1.0318105959361066,
+        "pm3_flexion_r": 0.8758984142827533,
+        "md3_flexion": 0.5291542579180297,
+        "mcp4_flexion_r": 0.9155855814569155,
+        "mcp4_abduction_r": 1.0760831171748884,
+        "pm4_flexion": 1.817668989730595,
+        "md4_flexion_r": 1.7460259225405976,
+        "mcp5_flexion_r": 1.069010695720098,
+        "mcp5_abduction_r": 1.0216933373697754,
+        "pm5_flexion_r": 2.161484079448954,
+        "md5_flexion_r": 2.068547732299469
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        9.398880824801626e-16
+      ],
+      "T2_force_N": {
+        "mean": [
+          0.4018203192656742,
+          0.4181229228515315,
+          0.40978897800550806,
+          0.35228724928505956,
+          0.30718862975582245
+        ],
+        "min": [
+          0.394364242337066,
+          0.38900866043178417,
+          0.3854728640348073,
+          0.31491020465127556,
+          0.22742803115177188
+        ],
+        "max": [
+          0.41251888455945596,
+          0.4477986833881057,
+          0.42286194210127326,
+          0.608661849800423,
+          0.35624796514473
+        ]
+      },
+      "T2_max_dip_mm": 0.35036539029881014,
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": true,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "T2_force": true,
+        "T2_dip": true,
+        "finite": true
+      }
+    },
+    {
+      "task": "T2",
+      "push": "+z",
+      "initialContacts": [
+        "distal_thumb_coll_r/keyhead_60 0.20 mm",
+        "distph2_coll_2_r/keyhead_62 0.15 mm",
+        "distph3_coll_2_r/keyhead_64 0.24 mm",
+        "distph4_coll_2_r/keyhead_65 0.20 mm",
+        "5distph_coll_2_r/keyhead_67 0.20 mm"
+      ],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.4638477380874622,
+        2.935104211638977,
+        2.0690056216313573,
+        2.1607323288388907,
+        2.1274856042115515
+      ],
+      "E3_tip_drift_mm_s": [
+        1.1043925970643964,
+        0.8934597878603394,
+        2.4094770700757775,
+        0.60648384326432,
+        0.5964301741308706
+      ],
+      "E4_proximal_max_deg": [
+        "deviation_r",
+        0.7715995215189702
+      ],
+      "E4_finger_max_deg": [
+        "mcp5_abduction_r",
+        4.430984310453475
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.07218544841192341,
+        "shoulder_elv_r": 0.19121932617510531,
+        "shoulder_rot_r": 0.09400251865394707,
+        "elbow_flexion_r": 0.1945517578047025,
+        "pro_sup_r": 0.04624367366660917,
+        "flexion_r": 0.3486131119800949,
+        "deviation_r": 0.7715995215189702,
+        "cmc_flexion": 0.4065594205622025,
+        "cmc_abduction": 1.3458001596736622,
+        "mp_flexion_r": 2.4876751724156576,
+        "ip_flexion_r": 4.051074153543316,
+        "cmc4_flexion_r": 1.9734479263715332,
+        "cmc5_flexion_r": 2.655327074253625,
+        "mcp2_flexion_r": 3.202456654016237,
+        "mcp2_abduction_r": 1.2226918156136615,
+        "pm2_flexion_r": 3.1322134836281923,
+        "md2_flexion_r": 3.938171193409928,
+        "mcp3_flexion_r": 4.260200729004062,
+        "mcp3_abduction_r": 1.5402303998826792,
+        "pm3_flexion_r": 1.3069191840733685,
+        "md3_flexion": 1.5004718974388649,
+        "mcp4_flexion_r": 1.926391624575871,
+        "mcp4_abduction_r": 1.571205335193237,
+        "pm4_flexion": 1.3349275309024593,
+        "md4_flexion_r": 1.1249663181345422,
+        "mcp5_flexion_r": 2.2414871319132788,
+        "mcp5_abduction_r": 4.430984310453475,
+        "pm5_flexion_r": 1.6057786536037575,
+        "md5_flexion_r": 1.0111013147383818
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        7.762872201382045e-16
+      ],
+      "T2_force_N": {
+        "mean": [
+          0.40771102399177395,
+          0.35062489396939067,
+          0.4464845973862781,
+          0.3612773707794371,
+          0.3593414389588802
+        ],
+        "min": [
+          0.4026697114884952,
+          0.2402790564146895,
+          0.42227815058779683,
+          0.3362943315950186,
+          0.3274441851404362
+        ],
+        "max": [
+          0.42259746787775326,
+          0.40976879399327815,
+          0.5242483898621488,
+          1.13617832499717,
+          0.5414923549192763
+        ]
+      },
+      "T2_max_dip_mm": 3.9338684508249817,
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": true,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "T2_force": true,
+        "T2_dip": false,
+        "finite": true
+      }
+    },
+    {
+      "task": "T2",
+      "push": "-z",
+      "initialContacts": [
+        "distal_thumb_coll_r/keyhead_60 0.20 mm",
+        "distph2_coll_2_r/keyhead_62 0.15 mm",
+        "distph3_coll_2_r/keyhead_64 0.24 mm",
+        "distph4_coll_2_r/keyhead_65 0.20 mm",
+        "5distph_coll_2_r/keyhead_67 0.20 mm"
+      ],
+      "E1_motor_samples_on_or_nonzero": 0,
+      "E2_tip_rms_mm": [
+        1.4713448015585764,
+        2.038742356766055,
+        2.5914672143925483,
+        2.458514695878975,
+        2.351660286149446
+      ],
+      "E3_tip_drift_mm_s": [
+        0.6629455611701425,
+        0.9838347770219334,
+        2.1445162141782106,
+        1.566486201385051,
+        0.7193553367631568
+      ],
+      "E4_proximal_max_deg": [
+        "flexion_r",
+        0.3706030441605559
+      ],
+      "E4_finger_max_deg": [
+        "ip_flexion_r",
+        3.8093321422520687
+      ],
+      "E4_joint_max_deg": {
+        "elv_angle_r": 0.045092636510622265,
+        "shoulder_elv_r": 0.11082903021153055,
+        "shoulder_rot_r": 0.14717936975311374,
+        "elbow_flexion_r": 0.2150679423379314,
+        "pro_sup_r": 0.03500243289040571,
+        "flexion_r": 0.3706030441605559,
+        "deviation_r": 0.17193919393942944,
+        "cmc_flexion": 0.5459370994675168,
+        "cmc_abduction": 0.4061420184092798,
+        "mp_flexion_r": 2.4616552222524413,
+        "ip_flexion_r": 3.8093321422520687,
+        "cmc4_flexion_r": 1.945096086914838,
+        "cmc5_flexion_r": 2.582826688957853,
+        "mcp2_flexion_r": 1.848859426048414,
+        "mcp2_abduction_r": 1.017739864769836,
+        "pm2_flexion_r": 3.3149025508027834,
+        "md2_flexion_r": 2.604486635906198,
+        "mcp3_flexion_r": 1.8340930617811473,
+        "mcp3_abduction_r": 0.9623313643572663,
+        "pm3_flexion_r": 2.497151576118898,
+        "md3_flexion": 2.3305140727042595,
+        "mcp4_flexion_r": 2.4927180326254246,
+        "mcp4_abduction_r": 1.297101385542566,
+        "pm4_flexion": 2.0511321663162017,
+        "md4_flexion_r": 0.8281153209435338,
+        "mcp5_flexion_r": 1.0563123835278365,
+        "mcp5_abduction_r": 1.1196016556734685,
+        "pm5_flexion_r": 2.531211760871705,
+        "md5_flexion_r": 2.583360009185043
+      },
+      "E5_saturated": [],
+      "E6_residual_rms_Nm": [
+        "shoulder_elv_r",
+        7.017335011551703e-16
+      ],
+      "T2_force_N": {
+        "mean": [
+          0.4019127908935443,
+          0.4019700303120142,
+          0.35260132285239715,
+          0.38062417426838463,
+          0.3488326201977436
+        ],
+        "min": [
+          0.3973872959027974,
+          0.2978278041461039,
+          0.33132309086924006,
+          0.358642267619114,
+          0.27170985114009955
+        ],
+        "max": [
+          0.40651329981892825,
+          0.5103925247882303,
+          0.36459524239890806,
+          0.7295841355579205,
+          0.38788732601002546
+        ]
+      },
+      "T2_max_dip_mm": 1.7039351094088668,
+      "finite": true,
+      "pass": {
+        "E1": true,
+        "E2": true,
+        "E3": false,
+        "E4": true,
+        "E5": true,
+        "E6": true,
+        "T2_force": true,
+        "T2_dip": false,
+        "finite": true
+      }
+    }
+  ]
+}

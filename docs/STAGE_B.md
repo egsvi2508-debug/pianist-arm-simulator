@@ -312,9 +312,11 @@ Results on the integrated model (all 34 cases complete; `docs/stageB-sensitivity
 
 - **fingerStrike (middle finger, E4)** sounds E4 in every case. With the documented
   forces (FDS/FDP 2–10× weaker than MyoArm's) the same scripted burst now gives
-  1.29 m/s and 5.2 N peak fingertip force (PR #4's model: 2.92 m/s, 30 N). The estimated
-  juncturae now dominate the outcome: stiffness ×0.5 / ×2 → 1.67 / 0.30 m/s, slack 0 /
-  ×2 → 0.54 / 1.96 m/s; strength ±20 % → 0.86 / 1.60 m/s. Fibre-length, FDP-coupling,
+  1.27 m/s and ≈ 5 N peak fingertip force (PR #4's model: 2.92 m/s, 30 N). The estimated
+  juncturae now dominate the outcome: stiffness ×0.5 / ×2 → 1.66 / 0.48 m/s, slack 0 /
+  ×2 → 0.51 / 1.95 m/s; strength ±20 % → 0.85 / 1.60 m/s. (Values after Stage C restored the
+  FDP3/FDP4 via points and changed the hold-tool defaults; at the Stage B merge they were
+  1.29 m/s baseline and 0.30–1.96 m/s across the juncturae cases.) Fibre-length, FDP-coupling,
   intrinsic-share and pad cases change it by ≤ 5 %. Those juncturae values are
   ESTIMATES (3000 N/m, 3 mm), so measuring or bounding them is the first priority
   before any claim about finger-strike loudness.

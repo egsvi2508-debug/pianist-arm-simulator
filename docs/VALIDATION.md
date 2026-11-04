@@ -20,7 +20,7 @@ The sources are the PDFs collected for the project. Values marked *(fig.)* were 
 
 ## 2. First-milestone tasks and boundary conditions
 
-Common to T1–T4: the reference configuration (rule 6), and the C–G playing posture of `fiveFingerPosture` (fingertips over C4–G4, forearm ≈ 72° pronated). The simulation is deterministic, so each task is run once from its initial state, and a repeat must be bit-identical. If a stochastic element (motor noise, perturbations) is added later, each task will be run 10 times and a repeatability bound will be declared here before that evaluation. Every number in this table is an **engineering allowance** (rule 7) unless stated otherwise.
+Common to T1–T4: the reference configuration (rule 6), and the C–G playing posture (fingertips over C4–G4, forearm ≈ 72° pronated). Since Stage C this is `stageCPosture` (src/physics/postures.ts): every fingertip pad in front of the black keys (25–40 mm in from the white-key front) and the pad height defined by the measured distance between each fingertip pad and its own white key (T1: 10 mm; T2: 0.2 mm, then pressed by the prescribed resting force). The earlier `fiveFingerPosture` tips (60–70 mm in) put the middle and ring fingertips inside the black keys at hover heights below the black-key top, so T1/T2 were physically impossible as first set up. Each task starts from a valid configuration: T1 collision-free, T2 with only the five pads touching, each its own key. The simulation is deterministic, so each task is run once from its initial state, and a repeat must be bit-identical. If a stochastic element (motor noise, perturbations) is added later, each task will be run 10 times and a repeatability bound will be declared here before that evaluation. Every number in this table is an **engineering allowance** (rule 7) unless stated otherwise.
 
 | Task | Targets and timing (prescribed inputs) | Recorded outcomes | Pass/fail |
 |---|---|---|---|
@@ -44,6 +44,8 @@ These are stability and tracking criteria: **engineering allowances** (rule 7), 
 | E5 | Muscle saturation | No muscle at excitation 1.0 for more than 5 % of the interval |
 | E6 | Torque-balance residual (constraint-solver convergence, support record) | RMS ≤ 1e-3 N·m on every evaluated joint |
 | E7 | Robustness | T1/T2 criteria still met after a 5 N, 50 ms push on the hand in any of 6 directions, within 0.5 s |
+
+How the criteria are evaluated (stated with the first evaluation, Stage C; `tools/stage-c-posture.ts`): the evaluated joints are the 29 pose joints. E2 is each fingertip's RMS distance from its position in the target posture; E3 the magnitude of each fingertip's linear-regression velocity over the window; E4 the maximum absolute joint error over the window (proximal = shoulder, elbow/forearm and wrist groups; fingers = finger and thumb groups, including the ligament-held CMC4/5); E5 counts excitation ≥ 0.999; E6 is the per-joint RMS of the support-ledger residual. T2's force condition is the time-averaged key-contact force of each digit in 0.3–1.0 N, and the dip condition the maximum key-front dip of every key at every sample. E7: the push (5 N on the third metacarpal body, world ±x, ±y, ±z) follows the 0.5 s settling period; the 2.0 s window starts 0.5 s after the push ends, and every T1/T2 criterion must hold in it.
 
 ## 4. Human-agreement criteria for the first milestone (Stage D gate)
 
@@ -223,3 +225,4 @@ Papers still to obtain (they affect Stage B and the tone study, not Stage A): An
   - V3a relabelled as an engineering allowance, with no coverage claim.
   - T4 given press and release timing, a numerical rest criterion and a deadline after every release, including the last.
   - E1 now requires the motor enable flag to be off as well as zero motor torque.
+- 4 November 2026 (Stage C, before claiming the gate): the T1–T4 posture redefined as `stageCPosture` (above) because the original one penetrated the black keys; evaluation details of E2–E7 and the T2 conditions stated; T2's resting force is a prescribed input (target 0.40 N per finger, held by fingertip-force feedback with a stated sensing assumption, docs/STAGE_C.md). No criterion value changed.

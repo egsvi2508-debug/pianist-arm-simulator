@@ -55,6 +55,17 @@ export class HoldPosture {
   pgsIters = 40;
   /** per-group multipliers of the holding stiffness (a player 'sets' wrist and forearm before a stroke) */
   stiffen: Record<string, number> = {};
+  /** activation-lag compensation (s): 0 = excitation set to the solved activation (original tool);
+   *  > 0 = every step the excitation inverts the first-order activation dynamics so the activation
+   *  approaches the solved value with this time constant (computed-muscle-control style) */
+  activationLookahead = SIM.muscles.holdActivationLag.v;
+  /** muscles whose activation the compensation drives (default: MuJoCo-native; elastic-tendon muscles track force) */
+  compensate: ((i: number) => boolean) | null = (i) => this.muscles.muscles[i].kind === 'native';
+  /** fingertip forces the hold also produces (N, world frame, force the fingertip exerts), by site id:
+   *  joint torques Jᵀ·F are added to the requirement (e.g. resting on keys with a set force) */
+  tipForces = new Map<number, [number, number, number]>();
+  /** solved hold activations (the optimiser's output, before lag compensation) */
+  private desired: Float64Array | null = null;
 
   constructor(public core: SimCore, public arm: Arm, public muscles: MuscleSystem) {
     const m = core.model, mj = core.mj;
@@ -82,7 +93,10 @@ export class HoldPosture {
   }
   private softEq = new Map<number, { md: number; pm: number; c: number }>();
 
-  setTarget(q: Record<string, number>) { this.target = { ...q }; this.integ.clear(); }
+  setTarget(q: Record<string, number>) { this.target = { ...q }; this.integ.clear(); this.anchor = null; }
+  /** static holding solution at a fixed target (set by prime(…, anchored)); the effort penalty then
+   *  measures the distance from it, λ‖a − a_static‖², instead of from zero */
+  private anchor: Float64Array | null = null;
   /** joints the tool lets go of (e.g. those moved by manually excited muscles): no target, no weight */
   released = new Set<string>();
   setReleased(names: Iterable<string>) { this.released = new Set(names); for (const dof of this.dofs) this.integ.delete(dof); }
@@ -96,12 +110,20 @@ export class HoldPosture {
   /**
    * Starts the hold from rest without a transient: solves for the static excitations at the current
    * posture and puts every muscle's activation (and elastic-tendon fibre) straight into that state.
+   * `anchored`: the static solution is computed with the effort penalty scaled by `anchorScale`
+   * (nearly exact torque balance) and kept as the anchor of the effort penalty for this target, so
+   * holding the target exactly costs nothing and feedback only adds corrections (the plain effort
+   * penalty pulls every solution toward zero activation and leaves a small unmet torque that the
+   * light fingers turn into a start-up transient).
    */
-  prime(iters = 6) {
+  prime(iters = 6, anchored = false, anchorScale = SIM.muscles.holdAnchorLambdaScale.v) {
     const { core, muscles } = this;
     const { model: m, data: d, mj } = core;
     for (let i = 0; i < m.nv; i++) d.qvel[i] = 0;
     mj.mj_forward(m, d);
+    this.anchor = null;
+    const lambda = this.lambda, pgsIters = this.pgsIters;
+    if (anchored) { this.lambda = lambda * anchorScale; this.pgsIters = Math.max(pgsIters, 400); }
     for (let it = 0; it < iters; it++) {
       this.solve();
       muscles.muscles.forEach((mu, i) => {
@@ -113,19 +135,34 @@ export class HoldPosture {
       muscles.apply();
       mj.mj_forward(m, d);
     }
+    if (anchored) { this.lambda = lambda; this.pgsIters = pgsIters; this.anchor = Float64Array.from(this.desired ?? muscles.hold); }
     this.active = true; this.wasActive = true; this.tick = 1;
   }
 
   private wasActive = false;
   private update() {
     if (!this.active) {
-      if (this.wasActive) { this.muscles.hold.fill(0); this.muscles.holdGain.fill(NaN); this.wasActive = false; }
+      if (this.wasActive) { this.muscles.hold.fill(0); this.muscles.holdGain.fill(NaN); this.desired = null; this.wasActive = false; }
       return;
     }
     this.wasActive = true;
     if (this.frozen) return;
-    if (this.tick++ % this.every !== 0) return;
-    this.solve();
+    if (this.tick++ % this.every === 0) this.solve();
+    if (this.activationLookahead > 0) this.compensateLag();
+  }
+
+  /** Excitation that makes each muscle's activation approach (manual + solved hold) with time constant T. */
+  private compensateLag() {
+    const { muscles } = this, a = muscles.activations(), want = this.desired;
+    if (!want) return;
+    const T = this.activationLookahead, M = SIM.muscles;
+    for (let i = 0; i < want.length; i++) {
+      if (this.compensate && !this.compensate(i)) { muscles.hold[i] = want[i]; continue; }
+      const target = Math.min(1, muscles.manualEffective(i) + want[i]), ai = a[i];
+      const tau = target > ai ? M.activationTime.v * (0.5 + 1.5 * ai) : M.deactivationTime.v / (0.5 + 1.5 * ai);
+      const u = Math.min(1, Math.max(0, ai + (target - ai) * tau / T));
+      muscles.hold[i] = u - muscles.manualEffective(i);
+    }
   }
 
   // ------------------------------------------------------------------ precomputed structure
@@ -134,7 +171,7 @@ export class HoldPosture {
     col: Int32Array; indep: number[]; chainTo: Int32Array; chainCoup: (Arm['couplings'][number] | null)[];
     nativeActAdr: Int32Array; edc: [number, number, number];
   } | null = null;
-  private bufs: { qacc: Float64Array; tauFull: Float64Array; out: { GetView(): Float64Array; delete(): void } } | null = null;
+  private bufs: { qacc: Float64Array; tauFull: Float64Array; out: { GetView(): Float64Array; delete(): void }; jac?: { GetView(): Float64Array; delete(): void } } | null = null;
 
   private prepare() {
     const { core, arm, muscles } = this;
@@ -210,6 +247,15 @@ export class HoldPosture {
     dqacc.set(saveQacc);
     const rne = B.out.GetView(), qp = d.qfrc_passive;
     for (let i = 0; i < nv; i++) tauFull[i] = rne[i] - qp[i] + imp[i];
+    // prescribed fingertip forces: the muscles produce the joint torques that push with F at the site
+    if (this.tipForces.size) {
+      const J = B.jac ?? (B.jac = new mj.DoubleBuffer(3 * nv));
+      for (const [site, F] of this.tipForces) {
+        mj.mj_jacSite(m, d, J, null, site);
+        const jv = J.GetView();
+        for (let i = 0; i < nv; i++) tauFull[i] += jv[i] * F[0] + jv[nv + i] * F[1] + jv[2 * nv + i] * F[2];
+      }
+    }
     // the soft DIP–PIP couplings (oblique retinacular ligament) are tissue forces the muscles feel:
     // joint equality md = c·pm, row Jacobian [md: 1, pm: −c]
     const EQ = mj.mjtConstraint.mjCNSTR_EQUALITY.value;
@@ -304,6 +350,7 @@ export class HoldPosture {
       }
     }
     for (let i = 0; i < N; i++) H[i * N + i] += this.lambda;
+    if (this.anchor) for (let i = 0; i < N; i++) f[i] += this.lambda * this.anchor[i];
     // compressed sparse rows of the Hessian (off-diagonal) for Gauss–Seidel
     const rowPtr = new Int32Array(N + 1), colIdx = new Int32Array(N * N), val = new Float64Array(N * N), diag = new Float64Array(N);
     let nnz = 0;
@@ -318,8 +365,9 @@ export class HoldPosture {
     }
     rowPtr[N] = nnz;
     // projected Gauss–Seidel, warm-started from the previous solution
-    const a = Float64Array.from(muscles.hold);
+    const a = Float64Array.from(this.desired ?? muscles.hold);
     pgs(rowPtr, colIdx, val, diag, f, a, this.pgsIters, cap);
+    this.desired = a;
     muscles.hold.set(a);
     // elastic-tendon muscles track the force the solution asks for (activation/tendon lag feedback)
     for (let i = 0; i < N; i++) muscles.holdGain[i] = muscles.muscles[i].kind === 'compliant' ? -g[i] : NaN;
