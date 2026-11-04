@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { SIM } from '../config/sim.config';
-import { AUTHOR_ARCHITECTURE } from '../src/shared/muscle-architecture';
+import { AUTHOR_ARCHITECTURE, LIEBER_1990_WRIST, L0_FROM_MEASURED } from '../src/shared/muscle-architecture';
 import { loadArm } from '../tests/phase2-skeleton.test';
 import { ArmCommands } from '../src/physics/arm-commands';
 
@@ -41,9 +41,12 @@ async function experiment(name: Case, task: typeof TASKS[number]) {
     }
     for (const p of specs) {
       const oldL0 = p.L0;
-      if (name.startsWith('wrist-fibres-') && /^(FCR|FCU|ECRL|ECRB|ECU)$/.test(p.name)) p.L0 *= name === 'wrist-fibres-low' ? 0.9 : 1.1;
+      // wrist muscles: ± the measured between-specimen SD of Lieber et al. 1990 (SD = SEM·√n), in L0 terms
+      if (name.startsWith('wrist-fibres-') && LIEBER_1990_WRIST[p.name]) {
+        const w = LIEBER_1990_WRIST[p.name]; p.L0 += (name === 'wrist-fibres-low' ? -1 : 1) * L0_FROM_MEASURED * w.fiberSemMm * Math.sqrt(w.n) / 1000;
+      }
       if (name.startsWith('author-fibres-') && AUTHOR_ARCHITECTURE[p.name]) {
-        const a = AUTHOR_ARCHITECTURE[p.name]; p.L0 += (name === 'author-fibres-minus-sd' ? -1 : 1) * a.fiberSdMm / 1000;
+        const a = AUTHOR_ARCHITECTURE[p.name]; p.L0 += (name === 'author-fibres-minus-sd' ? -1 : 1) * L0_FROM_MEASURED * a.fiberSdMm / 1000;
       }
       // Preserve the configured optimal MTU reference, as the builder does.
       p.Ls += (oldL0 - p.L0) * Math.cos(p.alpha0);
@@ -100,7 +103,7 @@ if (index >= 0) {
       protocol: 'Existing middle-finger fingerStrike and index-finger singleStrokePreset tasks; within each task the activation schedule, timing, controller and piano settings are fixed. Initial posture and planner rerun per parameter case. Motor assistance is recorded. Outputs are NOT matched in loudness and this is NOT muscle-only play.',
       ranges: 'Engineering uncertainty scenarios, not confidence intervals. Author mean +/- SD changes all 19 fibre lengths coherently, not a population sample. Unverified wrist values +/-10%, force scale +/-20%, fingertip stiffness +/-25%. Intrinsic branch near-zero uses divisor 1e12 and holds native normalization fixed.',
       materiality: 'Priority flags fixed before running: note change, target-note hammer speed change >5%, or peak fingertip-force change >10%. These are engineering choices, not biological tolerances.',
-      sha256: Object.fromEntries(['public/model/arm_scene.xml', 'public/model/hill_muscles.json', 'tools/stage-b-sensitivity.ts', 'tools/stage-b-sensitivity-cases.ts', 'config/sim.config.ts', 'src/shared/muscle-architecture.ts', 'src/physics/muscles.ts', 'src/physics/hood-transmission.ts', 'src/physics/technique.ts', 'src/physics/arm-commands.ts'].map(p => [p, createHash('sha256').update(fs.readFileSync(p)).digest('hex')])),
+      sha256: Object.fromEntries(['public/model/arm_scene.xml', 'public/model/hill_muscles.json', 'tools/stage-b-sensitivity.ts', 'tools/stage-b-sensitivity-cases.ts', 'config/sim.config.ts', 'src/shared/muscle-architecture.ts', 'src/physics/muscles.ts', 'src/physics/hood-transmission.ts', 'src/physics/mobl-path.ts', 'src/physics/technique.ts', 'src/physics/arm-commands.ts'].map(p => [p, createHash('sha256').update(fs.readFileSync(p)).digest('hex')])),
       materially_changed: materiallyChanged.map(r => `${r.task}/${r.name}`), results,
     }, null, 2) + '\n');
     console.log(`${task}/${name}: notes ${results.at(-1)!.notes.join(',')}, hammer ${results.at(-1)!.hammer_m_s.map(v => v.toFixed(3)).join(',')} m/s`);

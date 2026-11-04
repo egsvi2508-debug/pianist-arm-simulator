@@ -1,9 +1,12 @@
 # Stage B — mechanics, provenance and sensitivity audit
 
-Stage B remains **blocked**, with a reproducible readiness report. Passing regression tests does not close the two remaining mechanics/evidence issues. The first audit measured the old inconsistencies
-at commit `86d711d295b0c19d0b87a6e7ea1cce98a85047ae`. This increment corrects the
-six long-extensor paths (EDC2–5, EIP, EDM), the twelve intrinsic terminal
-transmissions, and the passive juncturae energy gradient. It does not establish human validity.
+The readiness gate now reports **ready-for-review** (B1–B4 pass on current evidence).
+That is an engineering/evidence screen for review, **not** biological validation, and
+the known discrepancies listed below remain and limit claims. The first audit measured the
+old inconsistencies at commit `86d711d295b0c19d0b87a6e7ea1cce98a85047ae`. PR #4 corrected the
+six long-extensor paths (EDC2–5, EIP, EDM), the twelve intrinsic terminal transmissions and
+the passive juncturae energy gradient; the integration (below) adds documented forces,
+verified wrist architecture, the biceps wrap and the restored pronator-teres path.
 
 ## Reproduce
 
@@ -13,6 +16,7 @@ From the repository root after `npm ci`:
 npm run build:model
 npm run typecheck
 node --import tsx tests/run-one.ts stageB
+node --import tsx tests/run-one.ts stageBmodel
 npm run audit:mechanics
 npm run audit:sensitivity
 npm run audit:readiness  # exits 2 while discrepancies remain
@@ -21,10 +25,12 @@ npm test
 
 On hosts that prohibit tsx's IPC socket, use `node --import tsx` for each tool/test
 entry point. The complete suite can be run by invoking `tests/run-one.ts` with
-phase1, phase2, phase3, phase4, stageA and stageB in separate processes.
+phase1, phase2, phase3, phase4, stageA, stageB and stageBmodel in separate processes.
+Checks listed in `tests/known-failures.ts` print XFAIL and do not fail the suite; if one
+starts passing it prints XPASS and fails the suite, so the list cannot go stale.
 
 The audit exports 57 muscle/posture samples, twenty forearm positions at exactly 90 degrees elbow flexion and an inventory
-of the 24 compliant-muscle parameters. The JSON includes source/model SHA-256
+of the 25 compliant-muscle parameters, plus the restored pronator-teres path checks. The JSON includes source/model SHA-256
 hashes, units, step sizes and coordinate assumptions. The audit itself uses a
 mesh-free kinematic model, never steps, and makes no contact/support claim. The
 arm/playing/support regression suites separately use the complete reference model.
@@ -142,53 +148,139 @@ energy-gradient discrepancies below 7.7e-11 N·m. The closed-loop work is below
 7.3e-14 J. Applied tissue torques match that gradient; zero stiffness removes the
 spring force and energy. None of these checks establishes agreement with human data.
 
-## Architecture source correction
+## Integration of the two Stage B branches
 
-Nineteen of the twenty-four compliant-muscle entries now use visually checked
-measurements from Lieber's author-authored *Skeletal Muscle Structure and Function*,
-Table 1.3, printed pp. 34–35 (PDF page 8). The footnote on printed p. 36 attributes
-extrinsic data to Lieber et al. 1990/1991. The edition/year of this scanned excerpt
-has not been independently established. The filename is not evidence of its edition.
+This document describes the integrated Stage B (branch `stage-b/integrated`). It is
+ChatGPT's mechanics audit (PR #4: corrected transmissions, provenance inventory,
+sensitivity protocol, readiness gate) with Claude's Stage B work (PR #3) merged in:
+documented muscle forces, the radial biceps wrap, the expected-failure harness and its
+model checks. Two blockers of PR #4 are then resolved here: the wrist measurements
+(read from the original table) and the forearm leverage (biceps wrap plus the restored
+MoBL pronator-teres path).
 
-- Source: https://courses.washington.edu/bioen520/notes/Lieber-Muscle_%281992%29.pdf
-- Download SHA-256: `b61150ca9f68da4f210ee1feced56339cb19d102c28c90327eb363e724a85b15`
-- Means, reported standard deviations, sample sizes and row mappings are in
-  `src/shared/muscle-architecture.ts`; the generated inventory includes these.
-- FDS index uses the **combined bellies** row, not either individual belly.
-  The author's EDQ maps to the simulator's EDM.
-- Fibre measurements are converted mm → m and pennation degrees → radians.
-  Assigning measured fibre length to Hill optimal length remains a modelling
-  assumption; these are not subject-specific optimal lengths.
-- FCR, FCU, ECRL, ECRB and ECU retain the five unverified wrist estimates.
-  The original 1990 wrist article and final 1992 finger tables have **not** been
-  inspected. No entry is relabelled as verified against those journal tables.
-- Maximum force remains inherited from MyoArm. Tendon slack length and native
-  intrinsic normalization remain geometry-derived assumptions.
+## Muscle forces (from PR #3)
 
-## Forearm direction screen and rejected change
+- Peak forces of all 50 muscles listed in Holzbaur, Murray & Delp 2005 Table 1 are
+  taken from that table (`SIM.muscles.muscleForce`): PCSA × 45 N/cm² for forearm and
+  hand muscles, × 140 N/cm² for elbow and shoulder muscles, as Holzbaur derived them.
+- The 13 MyoHand intrinsics use Jacobson et al. 1992 Table I PCSA by the same method
+  (× 2.2/2.7 for the sarcomere convention, × 45 N/cm²); the auditable digit-by-digit
+  mapping is in STATUS.md.
+- MyoArm's forces had been used before: forearm and hand muscles 2–10× stronger
+  (FCR 408 vs 74 N, EDC5 139 vs 13 N, PQ 285 vs 76 N), shoulder/elbow about ±50 %.
+  They remain only as a labelled legacy option (`muscleForceSource: 'MyoArm'`).
+- Corroboration (calibration consistency, not validation): peak isometric wrist
+  moments are 13.4 / 7.7 N·m flexion/extension against the 11 / 6.5 N·m of Delp et al.
+  1996, which Holzbaur's forces were scaled to reproduce.
+- The passive-force scale of MuJoCo's native muscles had been calibrated on MyoArm's
+  forces (limp arm). It is re-calibrated 0.3 → 0.15 (labelled calibration in the config).
 
-The fresh audit samples -90 to +90 degrees rotation in 10-degree steps plus the
-72-degree playing posture, with elbow fixed at 90 degrees. Positive torque is
-pronation. At 72 degrees, BIClong/BICshort/PT have torque arms of
--0.32375/+0.45188/-2.05961 mm. At 80 degrees, both biceps slips pronate and PT
-supinates. These reversals must not be interpreted as physiological predictions.
+## Architecture sources
 
-The comparison source is Haugstvedt, Berger & Berglund (2001), *A mechanical study
-of the moment-forces of the supinators and pronators of the forearm*,
-DOI https://doi.org/10.1080/000164701317269076,
-https://actaorthop.org/actao/article/download/20120/23925/67676 .
-Its eight cadaveric extremities were tested with elbow fixed at 90 degrees.
-Biceps/supinator supinate and pronator teres pronates. This motivates a preliminary
-direction screen; the study does not independently validate the two model biceps
-heads or supply a digitized curve in this implementation.
+All 25 elastic-tendon muscles now have a recorded source measurement
+(`src/shared/muscle-architecture.ts`; the generated inventory lists each one):
 
-A local candidate rotated the radius-attached biceps sites by -50 degrees and PT
-sites by -30 degrees about the rotation axis. It corrected directions near the
-playing pose but reversed biceps action in supination around -60 degrees. It was
-rejected and is absent from the committed model. This shows why adjusting a
-single posture cannot establish an anatomical correction. A credible next change
-must review the rotation axis, attachments and wrapping together, compare the
-full measured rotation curve, and rerun the length-gradient checks.
+- **19 entries** from Lieber's author-authored *Skeletal Muscle Structure and Function*,
+  Table 1.3, printed pp. 34–35 (PDF page 8), visually checked. The footnote on printed
+  p. 36 attributes extrinsic data to Lieber et al. 1990/1991. The edition/year of this
+  scanned excerpt has not been independently established.
+  - Source: https://courses.washington.edu/bioen520/notes/Lieber-Muscle_%281992%29.pdf
+  - Download SHA-256: `b61150ca9f68da4f210ee1feced56339cb19d102c28c90327eb363e724a85b15`
+  - FDS index uses the **combined bellies** row; the author's EDQ maps to EDM.
+- **5 wrist entries (FCR, FCU, ECRL, ECRB, ECU)** from the original journal table, read
+  directly: Lieber, Fazeli & Botte 1990, *J Hand Surg* 15A:244–250, Table I (mean ± SEM,
+  n = 5, fibre lengths normalised to 2.2 µm sarcomere length). The between-specimen SD
+  used by the sensitivity cases is SEM·√n.
+- **Pronator teres** (elastic-tendon since this increment, see below) from Holzbaur
+  et al. 2005 Table 1, read directly; footnote d attributes it to Murray et al. 2000,
+  which was not inspected. Its fibre length is already normalised to 2.7 µm.
+- **Sarcomere convention.** Lieber's fibre lengths are normalised to 2.2 µm. The Hill
+  optimal length uses Holzbaur's 2.7 µm optimal sarcomere length:
+  `L0 = measured × 2.7/2.2`. PR #4 had used the 2.2 µm lengths directly (≈ 19 % short).
+  The convention is corroborated: it reproduces Holzbaur's Table 1 within 3 % for all
+  23 muscles Holzbaur also took from Lieber (ECRL excepted: Holzbaur used Murray et al.).
+- Fibre measurements are converted mm → m and degrees → radians. Assigning a measured
+  fibre length to the Hill optimal length remains a modelling assumption; these are not
+  subject-specific optimal lengths. Tendon slack lengths stay geometry-derived
+  (`optimalAtExcursion`): for PT this gives 101.9 mm against Holzbaur's separately
+  tuned 98 mm (4 %).
+
+## Forearm rotation
+
+The readiness screen (B1) samples −90…90° rotation at elbow 90° (positive torque arm =
+pronation). PR #4 found the biceps slips pronating and PT supinating at the playing
+pronation (72–80°). Both are now corrected, by different, documented means.
+
+**Biceps (from PR #3).** MyoArm has no wrapping surface around the radius; MoBL modelled
+the insertion region with a moving path point, which the port froze. A cylinder on the
+radial neck (centroid and radius taken from the bone mesh at the insertion level, not
+tuned) with a via point in the cubital fossa, 12 mm anterior to the neck, now carries
+both heads (`SIM.muscles.radiusWraps`). Both heads supinate over the whole range
+(−7.4 … −12.8 mm), the paths are smooth (≤ 0.06 mm per 0.25°) and dL/dq equals the
+row within 0.003 mm, at elbow 30/90/120°. At 50–90° pronation the supination arm is
+7.5–8.4 mm against Haugstvedt's 9.2–10.5 mm (max error 2.3 mm). The wrap side
+(anteromedial) was chosen by scanning 8 sides against these data, so the biceps
+comparison is partly calibration. Outside the playing range the biceps remains off:
+8.9 vs 11.5 mm at neutral and 10–13 vs 0.7–4 mm in full supination.
+
+**Pronator teres: restored MoBL path (this increment).** The reversal beyond ≈ 64° is a
+conversion artefact, not MoBL's anatomy. In the original model (MOBL_ARMS_41.osim,
+OpenSim 4.1 distribution of Holzbaur et al. 2005) `PT-P3` is a *MovingPathPoint* on the
+ulna, linear in pro_sup, and `PT-P4` a *ConditionalPathPoint* on the radius, active only
+for pro_sup ≤ 29.2°. MyoArm froze P3 at its neutral position and kept P4 always active;
+the pure geometry of that frozen path reproduces the old MuJoCo values exactly (−4.09 mm
+at 80°, −6.41 mm at 90°), and P3 and P4 become collinear with the rotation axis at ≈ 64°.
+
+MuJoCo tendons cannot move or drop a site. `src/physics/mobl-path.ts` therefore adds the
+exact difference: the segment P2 → P3 → [P4] → P5 spans only the forearm-rotation hinge,
+so its restored length minus the native segment is a scalar function ΔL(pro_sup). The
+effective length is `ten_length + ΔL` and the force row is the native tendon row plus
+dΔL/dq on the rotation dof: one scalar length, conservative by construction (the same
+pattern as the hood transmission). Because the Hill force must use that length, PT is
+now an elastic-tendon muscle (Holzbaur: tendon slack twice the fibre length) driven by
+the project's Hill model; F0 stays 566.2 N.
+
+MoBL's hard switch at 29.2° leaves a 0.065 mm length step. The switch is placed where the
+P4 detour is shortest instead (found at load: 18.8°, 0.008 mm) and blended C¹ over ±2.5°
+(blend width: estimate), so the length is continuous. Measured through MuJoCo's own
+kinematics with the site moved to its tabulated position, the restored length matches
+MoBL's definition within 0.062 mm, with identical moment arms outside the switch window.
+Energy checks at nine elbow × rotation postures (including both sides of the switch):
+length-gradient mismatch ≤ 1.3e-11 m/rad, curl ≤ 4.4e-12 m/rad², loop work ≤ 4e-18 J/N.
+
+Result (elbow 90°, + = pronation, model / Haugstvedt reading): −90° 7.5 / 4.5,
+0° 9.5 / 7.5, 50° 7.0 / 4.0, 60° 5.9 / 2.5, 72° 4.2 / –, 80° 2.8 / 2.0, 90° 0.8 / 0.5 mm.
+The sign and the decline toward full pronation now match the data everywhere, but the
+lever is too large by 2.3–3.4 mm at 50–70°. That exceeds the 3 mm allowance used for the
+biceps and is kept as an expected failure: nothing was fitted to these data, which stay
+validation data for PT. Claims resting on PT strength in the playing range are limited
+accordingly (up to ≈ 2× too strong there).
+
+Haugstvedt values are read from the figures (±0.5 mm): Haugstvedt, Berger & Berglund
+2001, DOI https://doi.org/10.1080/000164701317269076, eight cadaveric extremities, elbow
+fixed at 90°. The study measures whole muscles; it does not validate the two biceps
+heads separately.
+
+A PR #4 candidate that rotated the radius-attached sites (biceps −50°, PT −30°) fixed the
+playing pose but reversed the biceps in supination; it was rejected and is not in the
+model. Bone-derived wrapping cylinders for PT were also scanned (all sides, three radii)
+and rejected: with the frozen P3 none kept PT pronating without a length jump.
+
+## Other frozen MoBL path points (inherited, not restored)
+
+MoBL defines further moving or conditional path points that the MuJoCo port froze or
+replaced. Sized against MoBL's own splines:
+
+| Muscle | MoBL point | Coordinate | In this model | Effect of freezing |
+|---|---|---|---|---|
+| BIClong/BICshort | moving point on the radius | pro_sup | replaced by the radial wrap above | — |
+| PT | P3 moving, P4 conditional | pro_sup | **restored** (this increment) | sign reversal beyond ≈ 64° removed |
+| FCU | P2 moving on the radius | pro_sup | frozen at neutral | rotation lever ≤ 1.7 mm different (full supination); 0.1 mm at 72° |
+| FPL | P5 moving on the hand | wrist flexion | frozen at neutral | wrist-flexion lever ≤ 1.5 mm different (40° flexion); 0.4 mm at neutral |
+| BRA | P2/P3 conditional | elbow flexion | replaced by MyoArm with a wrapping cylinder | not audited |
+| DELT2, PECM1–3, LAT1–3, TMAJ | moving/conditional points | shoulder | MyoArm wrapping surfaces | not audited (shoulder is Stage C/E context) |
+
+APL and the other MyoHand-defined thumb paths do not share MoBL's sites.
 
 ## Sensitivity protocol
 
@@ -201,16 +293,33 @@ the changed parameters, so the complete activation histories are not identical. 
 
 The scenarios cover junctura stiffness/slack, voluntary FDP coupling, intrinsic
 branch share, fingertip contact stiffness, fibre lengths and muscle strength.
-Fibre-length scenarios use author mean ± SD coherently across nineteen entries;
-these are not population samples or confidence bounds. The unverified wrist
-lengths use engineering ±10% scenarios, force ±20%, pad stiffness ±25%.
+Fibre-length scenarios use author mean ± SD coherently across nineteen entries, and the
+five wrist entries ± their measured between-specimen SD (SEM·√n, Lieber et al. 1990), in
+L0 terms (× 2.7/2.2); these are not population samples or confidence bounds. Force
+±20 % (all muscles, PT included), pad stiffness ±25 %. PT's fibre length is not varied
+(no spread recorded for Murray et al. 2000 here).
 Intrinsic-share variation changes compiled pulley weights while holding native
 normalization fixed; it is an uncertainty stress test, not a calibrated alternative.
 
 The report records **all** notes, the intended note's hammer speed, unexpected
 notes, peak fingertip force, activation integral, wrist motion and motor support.
-The baseline index attempt sounds C4 as well as intended D4. This is retained as
-a task defect, not hidden by selecting only the intended strike.
+
+Results on the integrated model (all 34 cases complete; `docs/stageB-sensitivity.json`):
+
+- **fingerStrike (middle finger, E4)** sounds E4 in every case. With the documented
+  forces (FDS/FDP 2–10× weaker than MyoArm's) the same scripted burst now gives
+  1.29 m/s and 5.2 N peak fingertip force (PR #4's model: 2.92 m/s, 30 N). The estimated
+  juncturae now dominate the outcome: stiffness ×0.5 / ×2 → 1.67 / 0.30 m/s, slack 0 /
+  ×2 → 0.54 / 1.96 m/s; strength ±20 % → 0.86 / 1.60 m/s. Fibre-length, FDP-coupling,
+  intrinsic-share and pad cases change it by ≤ 5 %. Those juncturae values are
+  ESTIMATES (3000 N/m, 3 mm), so measuring or bounding them is the first priority
+  before any claim about finger-strike loudness.
+- **indexStroke (intended D4)** no longer sounds D4 in any case; C4 sounds at an
+  unchanged 0.68 m/s in all but the low-strength case (silent). PR #4's model sounded
+  C4 as well as D4. The scripted index burst was tuned on the over-strong forces; this
+  task's rows therefore no longer measure sensitivity of the intended keystroke. This is
+  retained as a task defect, not hidden. The index keystroke is re-derived properly in
+  Stage D (with Stage C's muscle-only posture).
 
 Priority flags were chosen before running: any note-list change, target hammer
 speed change >5%, or peak force change >10%. These are engineering priorities,
@@ -227,19 +336,36 @@ sensitivity-case coverage. Tests verify that missing evidence and reversed torqu
 cannot accidentally produce a ready result. Ready-for-review would still not mean
 biological validation.
 
-The outstanding work is specific:
+Both blockers of PR #4 are resolved in this increment: B1 by the biceps wrap and the
+restored MoBL pronator-teres path (no torque patch: both are path geometry, conservative
+by construction and checked by length-gradient audits); B2 by reading the original Lieber
+et al. 1990 Table I and applying the documented sarcomere convention. The gate now reads:
 
-1. **Forearm routing:** replace the incorrect rotation leverage with an anatomically
-   supported path correction across the rotation range, with coordinate conventions
-   documented and the measured curve compared. Do not substitute a torque patch.
-2. **Five wrist measurements:** inspect the original source for FCR, FCU, ECRL,
-   ECRB and ECU, check normalization conventions, then replace or explicitly bound
-   their recalled values with evidence. Engineering ±10% sweeps alone do not do this.
+| Check | Result |
+|---|---|
+| Evidence current (source/model hashes) | pass |
+| B1 forearm directions, 0–80° pronation (PT > 0, both biceps < 0) | pass: PT 2.8–9.5 mm, biceps −7.6 … −8.9 mm |
+| B2 parameter provenance (every compliant muscle has a recorded measurement) | pass: 25/25 |
+| B3 transmission consistency | pass: max length-gradient mismatch ≈ 1e-11 m/rad (restored PT path included) |
+| B4 sensitivity coverage | pass: 34/34 |
+
+What still limits claims (expected failures are listed in `tests/known-failures.ts`):
+
+1. **PT lever magnitude:** 2.3–3.4 mm above Haugstvedt at 50–70° (expected failure).
+2. **Supinator** moment arm 2–3× the data; **biceps** outside the playing range off
+   (neutral 8.9 vs 11.5 mm; full supination 10–13 vs 0.7–4 mm).
+3. **Fibre operating range** at extreme combined wrist+finger postures (expected failure).
+4. **Active intrinsic split** unresolved (index PIP extension changes 4.6×).
+5. **Scripted presets** (arm-weight drop, forearm rotation; three expected failures) and the
+   sensitivity index stroke no longer produce their scripted notes on the corrected
+   mechanics; they are re-derived after Stage C / in Stage D.
+6. **Juncturae** stiffness and slack (estimates) dominate the middle-finger strike in the
+   sensitivity report; they need measurement or bounds before loudness claims.
 
 The Stage B gate in `docs/VISION.md` allows an explicitly restricted claim when a
-discrepancy cannot be resolved. For now the restriction is that forearm muscle demand
-and rotation-based technique explanations are unavailable. This report does not
-silently declare the stronger intended mechanics foundation complete.
+discrepancy cannot be resolved. The restrictions now are the six items above; in
+particular, PT pronation strength in the playing range is overestimated (up to ≈ 2×),
+so rotation-based technique explanations must state that bound.
 
 Independent human-task validation remains Stage D, under `docs/VALIDATION.md`.
 Muscle-only posture support remains Stage C. The current presets retain artificial
@@ -247,9 +373,11 @@ joint-servo support.
 
 ## Verification of this increment
 
-Piano 57/57, skeleton 28/28, muscles 60/60, playing 18/18, support 18/18 and
-mechanics/provenance/gate 44/44: **225/225 numerical/regression checks pass**.
-All 34 sensitivity experiments complete. Model regeneration produces byte-identical
-reference files; TypeScript checking and production bundling pass.
-Commands and measured results are recorded in `shots/stageB/test-output.txt`. No timestep or behavioural acceptance threshold was
-changed. Regression success is separate from the blocked Stage B readiness report.
+`npm test` (7 suites) plus reruns of phase4 and stageB after test-only changes:
+piano 57/57, skeleton 28/28, muscles 60/60, playing 15/18 (3 expected failures),
+support 18/18, mechanics/provenance/gate 45/45, mechanics on the built model 14/16
+(2 expected failures): **237/242 pass, 5 expected failures, 0 unexpected failures**.
+All 34 sensitivity experiments complete; the readiness gate exits 0 (ready-for-review).
+Model regeneration is byte-identical; TypeScript checking and production bundling pass.
+No timestep changed. Test changes are listed at the top of `shots/stageB/test-output.txt`,
+which records the commands and full outputs.

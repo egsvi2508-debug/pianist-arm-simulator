@@ -37,6 +37,12 @@ export interface CompiledMuscle { biasprm: number[]; gainprm: number[] }
  * call again with the compiled per-body inertias so masses can be scaled to de Leva exactly —
  * several MyoArm bodies have no <inertial> and get their mass from their bone mesh volume.
  */
+/** documented peak force of a muscle (config muscleForce), or undefined to keep MyoArm's */
+function muscleF0(name: string): number | undefined {
+  if (SIM.muscles.muscleForceSource.v !== 'MoBL') return undefined;
+  return SIM.muscles.muscleForce.v[name];
+}
+
 export interface HillSpec { name: string; tendon: string; F0: number; L0: number; alpha0: number; Ls: number; Lrange: [number, number] }
 
 export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?: Map<string, CompiledMuscle>, mtuRange?: Map<string, [number, number]>): { xml: string; meshes: string[]; hill: HillSpec[] } {
@@ -220,8 +226,13 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
       const mm = muscles.get(g.getAttribute('name') ?? '');
       if (!mm) continue;
       const b = [...mm.biasprm]; b[7] *= sc;
+      const gp = [...mm.gainprm];
+      // peak force from the documented source (config muscleForce, Stage B); MuJoCo's muscle model
+      // reads it from gainprm[2] and biasprm[2]
+      const F0src = muscleF0(g.getAttribute('name') ?? '');
+      if (F0src !== undefined) { gp[2] = F0src; b[2] = F0src; }
       g.setAttribute('biasprm', b.slice(0, 9).map(fmt).join(' '));
-      g.setAttribute('gainprm', mm.gainprm.slice(0, 9).map(fmt).join(' '));
+      g.setAttribute('gainprm', gp.slice(0, 9).map(fmt).join(' '));
       // MuJoCo normalises muscle length by the actuator length range. MyoArm's ranges were computed
       // for its own hand geometry; after the segment scaling and the added CMC joints some muscles
       // (notably the lumbricals: 3.4 mm range) leave them and their passive force saturates. The range
@@ -240,6 +251,42 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
       }
     }
     if (widened.length) console.log(`muscle length ranges widened: ${widened.join(', ')}`);
+  }
+
+  // ---------------------------------------------------------------- forearm-rotator wrapping (Stage B)
+  // The biceps tendons wrap around the radial neck as the radius rotates (cylinder taken from the
+  // bone mesh, config radiusWraps); without it the biceps loses and reverses its supination moment
+  // arm at the pianist's ≈ 70° of pronation. (Pronator teres: see config — not fixable this way.)
+  {
+    const W = SIM.muscles.radiusWraps.v;
+    const radius = byName('body', 'radius_r')!, ulna = byName('body', 'ulna_r')!;
+    const quatZto = (a: number[]) => { const n = Math.hypot(...a), x = a[0] / n, y = a[1] / n, z = a[2] / n; const w = 1 + z; if (w < 1e-9) return [0, 1, 0, 0]; const q = [w, -y, x, 0]; const m = Math.hypot(...q); return q.map((v) => v / m); };
+    const addCyl = (name: string, c: { pos: number[]; axis: number[]; radius: number; halfLength: number }) => {
+      const g = doc.createElement('geom');
+      g.setAttribute('name', name); g.setAttribute('class', 'myoarm_wrap'); g.setAttribute('type', 'cylinder');
+      g.setAttribute('size', `${fmt(c.radius)} ${fmt(c.halfLength)}`); g.setAttribute('pos', c.pos.map(fmt).join(' '));
+      g.setAttribute('quat', quatZto(c.axis).map(fmt).join(' ')); g.setAttribute('contype', '0'); g.setAttribute('conaffinity', '0');
+      radius.appendChild(g);
+    };
+    addCyl('radius_BIC_wrap', W.BIC);
+    // side site: the tendons wind around the anteromedial side of the radial neck
+    const side = doc.createElement('site');
+    side.setAttribute('name', 'radius_BIC_wrap_side_r');
+    side.setAttribute('pos', W.BIC.pos.map((c, i) => fmt(c + (W.BIC.radius + 0.006) * W.bicSide[i])).join(' '));
+    radius.appendChild(side);
+    const tendon = (n: string) => all('spatial').find((e) => e.getAttribute('name') === n)!;
+    const insertBefore = (t: XElement, siteName: string, nodes: XElement[]) => {
+      const ref = (Array.from(t.childNodes) as XElement[]).find((c) => c.tagName === 'site' && c.getAttribute('site') === siteName)!;
+      for (const nd of nodes) t.insertBefore(nd, ref);
+    };
+    const pathSite = (name: string) => { const e = doc.createElement('site'); e.setAttribute('site', name); return e; };
+    const pathGeom = (name: string, sidesite?: string) => { const e = doc.createElement('geom'); e.setAttribute('geom', name); if (sidesite) e.setAttribute('sidesite', sidesite); return e; };
+    for (const [mus, ins] of [['BIClong', 'BIClong_BIClong-P10_r'], ['BICshort', 'BICshort_BICshort-P6_r']] as [string, string][]) {
+      const s = doc.createElement('site');
+      s.setAttribute('name', `${mus}_radius_via_r`); s.setAttribute('pos', W.bicVia[mus].map(fmt).join(' '));
+      ulna.appendChild(s);
+      insertBefore(tendon(`${mus}_tendon`), ins, [pathSite(`${mus}_radius_via_r`), pathGeom('radius_BIC_wrap', 'radius_BIC_wrap_side_r')]);
+    }
   }
 
   // ---------------------------------------------------------------- extensor routing at the DIP
@@ -389,7 +436,7 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
     if (!(name in comp)) continue;
     const [L0, alpha0] = comp[name];
     const mm = muscles?.get(name);
-    const F0 = mm ? mm.gainprm[2] : Number((g.getAttribute('gainprm') ?? '0 0 100').split(' ')[2]);
+    const F0 = muscleF0(name) ?? (mm ? mm.gainprm[2] : Number((g.getAttribute('gainprm') ?? '0 0 100').split(' ')[2]));
     // muscle–tendon length range sampled on THIS model's geometry and joint ranges (pass 1)
     const lr = mtuRange?.get(name) ?? (g.getAttribute('lengthrange') ?? '0.3 0.35').split(' ').map(Number);
     // tendon slack length: fibres at optimal length at a set fraction of the MTU excursion

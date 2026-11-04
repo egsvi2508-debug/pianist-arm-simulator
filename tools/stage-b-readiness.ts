@@ -10,7 +10,7 @@ const expected = TASKS.flatMap(task => CASES.map(name => `${task}/${name}`));
 const completed = new Set(s.results.filter((r: any) => r.completed).map((r: any) => `${r.task}/${r.name}`));
 const result = assessStageB({
   evidenceCurrent: staleEvidence.length === 0,
-  geometryError: Math.max(...m.muscle_geometry.flatMap((r: any) => r.axes.map((a: any) => Math.abs(a.mismatch)))),
+  geometryError: Math.max(...[...m.muscle_geometry, ...(m.restored_path?.geometry ?? [])].flatMap((r: any) => r.axes.map((a: any) => Math.abs(a.mismatch)))),
   springGradientError: Math.max(...m.spring_energy_checks.map((r: any) => r.max_gradient_error_Nm)),
   forearmSamples: m.forearm,
   unverifiedMuscles: m.compliant_parameter_inventory.filter((p: any) => !p.author_measurement).map((p: any) => p.muscle),

@@ -14,11 +14,14 @@
  * remain estimates; this is not a validated force-sharing network.
  * Intrinsic terminal branches are part of their native tendon paths. Juncturae forces
  * derive from a passive spring potential over finger-only tendon excursions.
+ * Restored MoBL path points (src/physics/mobl-path.ts): the effective length of those muscles is
+ * the native tendon length plus a hinge-only correction; force rows are its gradient.
  */
 import { SIM } from '../../config/sim.config';
 import { HillMuscle, HillParams } from './hill';
 import type { SimCore } from './sim-core';
 import { HoodTransmission, hoodFactors, extensorDigit } from './hood-transmission';
+import { PathRestoration, pathRestorations } from './mobl-path';
 
 export interface HillSpecJson extends HillParams { tendon: string }
 
@@ -58,6 +61,8 @@ export class MuscleSystem {
   enabled = true;
   /** extensor-hood muscles: muscle index → digit dofs */
   private hood = new Map<number, { mcpQ: number; pip: number; dip: number; pipQ: number; dipQ: number }>();
+  /** muscles on a restored MoBL path: muscle index → length correction */
+  private restored = new Map<number, PathRestoration>();
   /** effective musculotendon length used by each compliant muscle's fibre (m) */
   effLength: Float64Array;
   private armDofs: number[] = [];
@@ -65,7 +70,7 @@ export class MuscleSystem {
   /**
    * Support accounting (observation only): the generalised forces this system wrote into
    * qfrc_applied during the last step, attributed where they are written (the summed array cannot
-   * be separated afterwards). muscle = extensor-hood and lateral-band muscle tension; tissue =
+   * be separated afterwards). muscle = extensor-hood and restored-path (PT) muscle tension; tissue =
    * finger end-range moments and juncturae tendinum bands.
    */
   appliedBy: { muscle: Float64Array; tissue: Float64Array };
@@ -110,6 +115,15 @@ export class MuscleSystem {
       if (!/^(mcp[2-5]_(flexion|abduction)_r|pm[2-5]_flexion(_r)?|md[2-5]_flexion(_r)?|cmc[45]?_flexion(_r)?|cmc_abduction|mp_flexion_r|ip_flexion_r)$/.test(nm)) continue;
       this.endRange.push({ q: m.jnt_qposadr[j], dof: m.jnt_dofadr[j], lo: m.jnt_range[2 * j], hi: m.jnt_range[2 * j + 1] });
     }
+    const restorations = pathRestorations(mj, m, (name) => {
+      const mu = this.byName.get(name);
+      return mu ? mj.mj_id2name(m, mj.mjtObj.mjOBJ_TENDON.value, mu.tendon) ?? undefined : undefined;
+    });
+    for (const [name, r] of restorations) {
+      const i = this.muscles.findIndex((mu) => mu.name === name);
+      if (this.muscles[i].kind !== 'compliant') throw new Error(`restored path of ${name} needs an elastic-tendon (compliant) muscle`);
+      this.restored.set(i, r);
+    }
     this.hoodTransmission = new HoodTransmission(core);
     core.onDispose.push(() => this.hoodTransmission.dispose());
     const reference = Float64Array.from(core.data.qpos);
@@ -129,6 +143,9 @@ export class MuscleSystem {
     core.preStep.push(() => this.apply());
   }
 
+  /** Restored MoBL path of muscle i, if it has one. */
+  restoration(i: number): PathRestoration | undefined { return this.restored.get(i); }
+
   /** Hood transmission to the PIP and DIP for the current MCP flexion. */
   static hoodFactors(mcp: number): [number, number] {
     const [cp, cd] = hoodFactors(mcp);
@@ -147,14 +164,21 @@ export class MuscleSystem {
     for (let k = adr; k < adr + nnz; k++) {
       cols.push(ci[k]); vals.push(am[k]);
     }
+    const r = this.restored.get(i);
+    if (r) {
+      const dL = r.delta(d.qpos)[1], k = cols.indexOf(r.dof);
+      if (k < 0) { cols.push(r.dof); vals.push(dL); } else vals[k] += dL;
+    }
     return { cols, vals };
   }
 
-  /** Effective musculotendon length: the hood takes up part of the IP excursion of the extensors. */
+  /** Effective musculotendon length: the hood takes up part of the IP excursion of the extensors;
+   *  restored MoBL paths add their hinge-only correction. */
   updateEffLength() {
     const { data: d } = this.core;
     this.muscles.forEach((mu, i) => {
-      this.effLength[i] = this.hood.has(i) ? this.hoodTransmission.length(d, mu.tendon) : d.ten_length[mu.tendon];
+      const r = this.restored.get(i);
+      this.effLength[i] = this.hood.has(i) ? this.hoodTransmission.length(d, mu.tendon) : r ? d.ten_length[mu.tendon] + r.delta(d.qpos)[0] : d.ten_length[mu.tendon];
     });
   }
 
@@ -209,8 +233,8 @@ export class MuscleSystem {
       const G = this.holdGain[i];
       if (this.enabled && G === G) u = Math.min(1, Math.max(0, u + (kF * (G * u + mu.hill!.passiveForce() - mu.hill!.F)) / mu.F0));
       const F = mu.hill!.step(dt, u, L[i]);
-      if (!this.hood.has(i)) { ctrl[mu.act] = -F; continue; }
-      // extensor hood: generalised force from the effective-length gradient
+      if (!this.hood.has(i) && !this.restored.has(i)) { ctrl[mu.act] = -F; continue; }
+      // extensor hood, restored MoBL path: generalised force from the effective-length gradient
       ctrl[mu.act] = 0;
       const row = this.momentRow(i);
       row.cols.forEach((c, k) => { qfrc[c] -= row.vals[k] * F; byMuscle[c] -= row.vals[k] * F; this.armDofs.push(c); });

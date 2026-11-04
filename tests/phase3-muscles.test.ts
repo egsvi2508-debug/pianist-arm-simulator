@@ -129,10 +129,12 @@ export async function run(): Promise<boolean> {
     // elbow's) and the elbow follows after ≈ 0.15 s: reported below for information.
     const bic = { BIClong: 0.2, BICshort: 0.2 };
     const lim = (r: Awaited<ReturnType<typeof drive>>, j: string) => { const jj = r.arm.joints.find((x) => x.name === j)!; return Math.abs(r.a1[j] - jj.lo) < 0.05 || Math.abs(r.a1[j] - jj.hi) < 0.05; };
-    const e = await drive(bic, ['elbow_flexion_r'], 0.3, { pro_sup_r: 0.7 });
+    // (0.1 s: a direction test. With the documented biceps forces (Holzbaur 2005; Stage B) 20 % drives
+    //  the free elbow to its flexion stop within 0.3 s, the window used with MyoArm's weaker biceps.)
+    const e = await drive(bic, ['elbow_flexion_r'], 0.1, { pro_sup_r: 0.7 });
     const eEl = (e.a1.elbow_flexion_r - e.a0.elbow_flexion_r) * DEG, eLim = lim(e, 'elbow_flexion_r');
     e.core.dispose();
-    s.check('biceps 20 % for 0.3 s (elbow released): elbow flexes, not to its limit', `Δflex ${eEl.toFixed(1)}°${eLim ? ' (AT LIMIT)' : ''}`, 'Δflex > 5°', eEl > 5 && !eLim);
+    s.check('biceps 20 % for 0.1 s (elbow released): elbow flexes, not to its limit', `Δflex ${eEl.toFixed(1)}°${eLim ? ' (AT LIMIT)' : ''}`, 'Δflex > 2°', eEl > 2 && !eLim);
     const p = await drive(bic, ['pro_sup_r'], 0.06, { pro_sup_r: 0.7 });
     const pPs = (p.a1.pro_sup_r - p.a0.pro_sup_r) * DEG, pLim = lim(p, 'pro_sup_r');
     p.core.dispose();

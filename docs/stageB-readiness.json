@@ -1,24 +1,14 @@
 {
-  "status": "blocked",
+  "status": "ready-for-review",
   "checks": {
     "evidence_current": true,
-    "B1_forearm_direction_screen": false,
-    "B2_parameter_provenance": false,
+    "B1_forearm_direction_screen": true,
+    "B2_parameter_provenance": true,
     "B3_transmission_consistency": true,
     "B4_sensitivity_experiments": true
   },
-  "forearmFailures": [
-    70,
-    72,
-    80
-  ],
-  "unverifiedMuscles": [
-    "ECRL",
-    "ECRB",
-    "ECU",
-    "FCR",
-    "FCU"
-  ],
+  "forearmFailures": [],
+  "unverifiedMuscles": [],
   "staleEvidence": [],
   "gateMeaning": "Ready-for-review is an engineering/evidence screen, NOT biological validation. Known discrepancies cannot be erased by regression-test success.",
   "scope": "B1 checks model-slip directions over 0–80 degrees pronation at elbow 90 degrees; this is a preliminary screen motivated by the whole-muscle cadaver study, not a fitted curve or validation of separate biceps heads.",
@@ -29,21 +19,12 @@
     "fingerStrike/slack-zero",
     "fingerStrike/slack-double",
     "fingerStrike/pad-soft",
-    "fingerStrike/pad-stiff",
     "fingerStrike/strength-low",
     "fingerStrike/strength-high",
-    "indexStroke/slack-zero",
-    "indexStroke/pad-soft",
-    "indexStroke/pad-stiff",
-    "indexStroke/intrinsic-share-zero",
-    "indexStroke/intrinsic-share-one",
-    "indexStroke/author-fibres-minus-sd",
-    "indexStroke/author-fibres-plus-sd",
-    "indexStroke/strength-low",
-    "indexStroke/strength-high"
+    "indexStroke/strength-low"
   ],
   "sha256": {
-    "docs/stageB-mechanics.json": "5a57f5696efab6a4e162abbcd65d07eb548eabdaba7e4eb75a003bd780a829d9",
-    "docs/stageB-sensitivity.json": "c9464dbe9cb178e32b0c744995e003f3a08586fdef70cee7293fce66dc78b532"
+    "docs/stageB-mechanics.json": "c769bd0935d54c14b3ee535423ad8846ab970330c544488ef9d5096291d3c45f",
+    "docs/stageB-sensitivity.json": "d6a7ceea64de07466d875134d1ce058da4f882ecd1badee07ca31f79682e51db"
   }
 }

@@ -1,7 +1,7 @@
 # Pianist Arm Simulator
 
 A browser simulation of a seated pianist's right arm at a grand piano.
-- **Physics:** MuJoCo (WebAssembly) runs a musculoskeletal arm, from clavicle and scapula to the fingertips, with 63 muscles (24 of them Hill models with elastic tendons). It also runs a mechanically modelled grand-piano action: keys, jacks, repetition levers, hammers, backchecks and dampers.
+- **Physics:** MuJoCo (WebAssembly) runs a musculoskeletal arm, from clavicle and scapula to the fingertips, with 63 muscles (25 of them Hill models with elastic tendons). It also runs a mechanically modelled grand-piano action: keys, jacks, repetition levers, hammers, backchecks and dampers.
 - **Rendering and sound:** Three.js draws the scene, and recorded samples sound at the moment the simulated hammer reaches the string.
 
 There is no autonomous playing. The arm moves only when you pose it, excite muscles, press keys, or start one of the four fixed technique presets. What then happens at the keys is the physics' answer.
@@ -59,19 +59,22 @@ URL parameters (for testing):
 npm test
 ```
 
-Runs the acceptance suites:
+Runs the acceptance suites, each in its own process:
 - Phase 1 piano (57 checks);
 - Phase 2 skeleton (28);
 - Phase 3 muscles (60);
-- Phase 4 playing (18).
+- Phase 4 playing (18);
+- Stage A support accounting (18);
+- Stage B audit mathematics (45) and mechanics on the built model (16).
 
-It takes 15–25 minutes, mostly long stress runs. Saved outputs are in `shots/phase*/test-output.txt`.
+Checks listed in `tests/known-failures.ts` are known, documented failures: they print XFAIL with their reason and owner and do not fail the run; one that starts passing prints XPASS and fails the run. It takes 20–30 minutes, mostly long stress runs. Saved outputs are in `shots/phase*/test-output.txt` and `shots/stageB/test-output.txt`.
 
 | Command | What it does |
 |---|---|
 | `npm run shots` | Renders the screenshot sets in `shots/` with headless Chrome. |
 | `npm run perf` | Measures frame rate and physics speed per quality level in headless Chrome on this machine's GPU. |
 | `npm run moment-arms` | Compares model moment arms with published data (writes `docs/moment-arms.*`). |
+| `npm run audit:mechanics` / `audit:sensitivity` / `audit:readiness` | Stage B evidence: transmission consistency, the 34-case sensitivity experiments (≈ 45 min), and the readiness gate (`docs/STAGE_B.md`). |
 | `npm run typecheck` | TypeScript check. |
 
 In the browser, `window.sim` exposes a test API, for example:

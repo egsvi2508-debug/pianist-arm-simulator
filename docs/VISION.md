@@ -31,7 +31,7 @@ Repeated notes are the next milestone after support and single-key interaction a
 
 Keep and extend the current MuJoCo/TypeScript model, piano action, contact, recorder and tests.
 
-- The model has 63 muscle-tendon units, including 24 compliant-tendon units; several anatomical structures remain absent or simplified.
+- The model has 63 muscle-tendon units, including 25 compliant-tendon units (24 when this plan was agreed; PT joined in Stage B); several anatomical structures remain absent or simplified.
 - The HoldPosture controller already solves for muscle excitations. Improve or replace components as evidence requires; a second controller from scratch is not a prerequisite.
 - Technique presets use scripted excitation schedules and extensive joint-servo support; their trajectories and hand placements include tuned choices.
 - Piano mechanics are an equivalent reduced model, not a component-by-component grand action.

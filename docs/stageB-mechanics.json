@@ -2,13 +2,14 @@
   "scope": "Kinematic self-consistency only; mesh-free scratch model; no dynamics or empirical validation.",
   "reference": "public/model/arm_scene.xml and hill_muscles.json; regenerate with build:model after geometry/config changes",
   "sha256": {
-    "public/model/arm_scene.xml": "0b45b2b976b40ca1308a488c40498072056a819069df69526d066e47485113bb",
-    "public/model/hill_muscles.json": "ad1f0b3cb712c7c842b044526932b19e882e853a49acb7e4b28ef56c58e210e1",
-    "config/sim.config.ts": "a2c97dcc1ca674bae0b62f5c2bda3702c69c560fc135da1cfb3e00f133e562b1",
-    "src/physics/muscles.ts": "e1f272e33901794c4bcfb68ca5461c1069fa5da4f5b76db348cf8656b54bbbeb",
+    "public/model/arm_scene.xml": "a2303c5fcc278fc196d912b3e4b5a352b674385d42511607015f224951d97944",
+    "public/model/hill_muscles.json": "9f43f3e146f3d0f716eec5afb6bc62b448ff3e98ea5c47ce87106f36e79746a4",
+    "config/sim.config.ts": "0bfcd388d67870d744a9522a6fe9da6f18c5855548c7d6f4f099b8a38cf278d5",
+    "src/physics/muscles.ts": "768a9d42610e5f799b994c8c9bc1f102f6858307aa79365b4e1a22cfcda90b54",
     "src/physics/hood-transmission.ts": "0fd8c08fcb1145f5f0f0e7360045cce5f0d4dffae41be1782d9b513f69a11bd6",
-    "tools/arm-mjcf.ts": "21b68493fba387fc9afbf6d777c960524446524f9b34fcb8faa16aa59b32a563",
-    "src/shared/muscle-architecture.ts": "8c6f77e1208e9dd08d357b1a05f04a44bec7650fc293ff753fbbe72fe0de771c"
+    "src/physics/mobl-path.ts": "b264ddf5fcd50050af4f362dc5b878a208a371750654694a96bfa7d48390d881",
+    "tools/arm-mjcf.ts": "aaea8e03fe078b8f6a238b6ffd54d4c3a4210f93e16eabde49469570f80af1fa",
+    "src/shared/muscle-architecture.ts": "0fad4d5c3b96e15e83ad2ad00ec0d6fee0e03ad48eb7a20af610627307d3b6ab"
   },
   "derivative_step_rad": 0.00001,
   "fine_step_rad": 0.000005,
@@ -18,84 +19,129 @@
   "compliant_parameter_inventory": [
     {
       "muscle": "ECRL",
-      "F0_N": 337.3,
-      "L0_m": 0.081,
-      "pennation_rad": 0,
-      "tendon_slack_m": 0.2441295717064781,
-      "configured_L0_m": 0.081,
-      "configured_pennation_rad": 0,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
-      "author_measurement": null,
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "F0_N": 304.9,
+      "L0_m": 0.0936409090909091,
+      "pennation_rad": 0.04363323129985824,
+      "tendon_slack_m": 0.23157778801189693,
+      "configured_L0_m": 0.0936409090909091,
+      "configured_pennation_rad": 0.04363323129985824,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "ECRL",
+        "n": 5,
+        "fiberMm": 76.3,
+        "fiberSemMm": 5.9,
+        "angleDeg": 2.5,
+        "angleSemDeg": 0.7,
+        "csaMm2": 146
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "ECRB",
-      "F0_N": 252.2,
-      "L0_m": 0.059,
-      "pennation_rad": 0.16,
-      "tendon_slack_m": 0.2298793620807046,
-      "configured_L0_m": 0.059,
-      "configured_pennation_rad": 0.16,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
-      "author_measurement": null,
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "F0_N": 100.5,
+      "L0_m": 0.058540909090909095,
+      "pennation_rad": 0.15533430342749532,
+      "tendon_slack_m": 0.23028970311239402,
+      "configured_L0_m": 0.058540909090909095,
+      "configured_pennation_rad": 0.15533430342749532,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "ECRB",
+        "n": 5,
+        "fiberMm": 47.7,
+        "fiberSemMm": 3.7,
+        "angleDeg": 8.9,
+        "angleSemDeg": 2,
+        "csaMm2": 273
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "ECU",
-      "F0_N": 192.9,
-      "L0_m": 0.062,
-      "pennation_rad": 0.07,
-      "tendon_slack_m": 0.23805801286582465,
-      "configured_L0_m": 0.062,
-      "configured_pennation_rad": 0.07,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
-      "author_measurement": null,
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "F0_N": 93.2,
+      "L0_m": 0.06222272727272728,
+      "pennation_rad": 0.061086523819801536,
+      "tendon_slack_m": 0.23779950553790555,
+      "configured_L0_m": 0.06222272727272728,
+      "configured_pennation_rad": 0.061086523819801536,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "ECU",
+        "n": 5,
+        "fiberMm": 50.7,
+        "fiberSemMm": 2.5,
+        "angleDeg": 3.5,
+        "angleSemDeg": 0.3,
+        "csaMm2": 260
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FCR",
-      "F0_N": 407.9,
-      "L0_m": 0.063,
-      "pennation_rad": 0.05,
-      "tendon_slack_m": 0.2479104604871874,
-      "configured_L0_m": 0.063,
-      "configured_pennation_rad": 0.05,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
-      "author_measurement": null,
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "F0_N": 74,
+      "L0_m": 0.06283636363636365,
+      "pennation_rad": 0.054105206811824215,
+      "tendon_slack_m": 0.24808731357120867,
+      "configured_L0_m": 0.06283636363636365,
+      "configured_pennation_rad": 0.054105206811824215,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "FCR",
+        "n": 5,
+        "fiberMm": 51.2,
+        "fiberSemMm": 1.9,
+        "angleDeg": 3.1,
+        "angleSemDeg": 1.2,
+        "csaMm2": 199
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FCU",
-      "F0_N": 479.8,
-      "L0_m": 0.051,
-      "pennation_rad": 0.21,
-      "tendon_slack_m": 0.259945269607466,
-      "configured_L0_m": 0.051,
-      "configured_pennation_rad": 0.21,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "UNVERIFIED wrist estimate; original table unavailable",
-      "author_measurement": null,
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "F0_N": 128.9,
+      "L0_m": 0.05093181818181818,
+      "pennation_rad": 0.2111848394913139,
+      "tendon_slack_m": 0.2600245682225786,
+      "configured_L0_m": 0.05093181818181818,
+      "configured_pennation_rad": 0.2111848394913139,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "FCU",
+        "n": 5,
+        "fiberMm": 41.5,
+        "fiberSemMm": 2.3,
+        "angleDeg": 12.1,
+        "angleSemDeg": 0.6,
+        "csaMm2": 342
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "PL",
-      "F0_N": 101,
-      "L0_m": 0.0523,
+      "F0_N": 26.7,
+      "L0_m": 0.06418636363636364,
       "pennation_rad": 0.061086523819801536,
-      "tendon_slack_m": 0.2830186130917273,
-      "configured_L0_m": 0.0523,
+      "tendon_slack_m": 0.2711544199195765,
+      "configured_L0_m": 0.06418636363636364,
       "configured_pennation_rad": 0.061086523819801536,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "PL",
         "n": 6,
@@ -104,19 +150,41 @@
         "angleDeg": 3.5,
         "angleSdDeg": 1.2
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "PT",
+      "F0_N": 566.2,
+      "L0_m": 0.049,
+      "pennation_rad": 0.17453292519943295,
+      "tendon_slack_m": 0.10186120641303568,
+      "configured_L0_m": 0.049,
+      "configured_pennation_rad": 0.17453292519943295,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Secondary table read directly: Holzbaur, Murray & Delp 2005, Ann Biomed Eng 33:829, Table 1 (footnote d: Murray et al. 2000); Murray et al. 2000 itself NOT checked",
+      "author_measurement": {
+        "row": "Pronator teres (footnote d: Murray et al. 2000)",
+        "fiberMmAt27um": 49,
+        "angleDeg": 10,
+        "pcsaCm2": 4,
+        "tendonSlackMm": 98
+      },
+      "L0_convention": "Hill L0 = Holzbaur Table 1 fibre length, already normalised to 2.7 µm (no renormalisation); Holzbaur tendon slack 98 mm vs this model 101.9 mm",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDS5",
-      "F0_N": 75.3,
-      "L0_m": 0.0424,
+      "F0_N": 16.5,
+      "L0_m": 0.05203636363636364,
       "pennation_rad": 0.08552113334772216,
-      "tendon_slack_m": 0.3486095616850347,
-      "configured_L0_m": 0.0424,
+      "tendon_slack_m": 0.3390084161035587,
+      "configured_L0_m": 0.05203636363636364,
       "configured_pennation_rad": 0.08552113334772216,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "FDS S",
         "n": 9,
@@ -125,19 +193,20 @@
         "angleDeg": 4.9,
         "angleSdDeg": 0.7
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDS4",
-      "F0_N": 171.2,
-      "L0_m": 0.0601,
+      "F0_N": 57.9,
+      "L0_m": 0.07375909090909091,
       "pennation_rad": 0.07504915783575616,
-      "tendon_slack_m": 0.3349018968299696,
-      "configured_L0_m": 0.0601,
+      "tendon_slack_m": 0.32128125443795613,
+      "configured_L0_m": 0.07375909090909091,
       "configured_pennation_rad": 0.07504915783575616,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "FDS R",
         "n": 9,
@@ -146,19 +215,20 @@
         "angleDeg": 4.3,
         "angleSdDeg": 0.6
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDS3",
-      "F0_N": 258.8,
-      "L0_m": 0.0608,
+      "F0_N": 91,
+      "L0_m": 0.0746181818181818,
       "pennation_rad": 0.12042771838760874,
-      "tendon_slack_m": 0.29948063367937733,
-      "configured_L0_m": 0.0608,
+      "tendon_slack_m": 0.2857625322272614,
+      "configured_L0_m": 0.0746181818181818,
       "configured_pennation_rad": 0.12042771838760874,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "FDS M",
         "n": 9,
@@ -167,19 +237,20 @@
         "angleDeg": 6.9,
         "angleSdDeg": 0.7
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDS2",
-      "F0_N": 162.5,
-      "L0_m": 0.0676,
+      "F0_N": 61.2,
+      "L0_m": 0.08296363636363635,
       "pennation_rad": 0.0994837673636768,
-      "tendon_slack_m": 0.2958402390548642,
-      "configured_L0_m": 0.0676,
+      "tendon_slack_m": 0.280552567116369,
+      "configured_L0_m": 0.08296363636363635,
       "configured_pennation_rad": 0.0994837673636768,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "FDS I (C): combined bellies, not either individual belly",
         "n": 6,
@@ -188,19 +259,20 @@
         "angleDeg": 5.7,
         "angleSdDeg": 0.2
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDP5",
-      "F0_N": 236.8,
-      "L0_m": 0.060700000000000004,
+      "F0_N": 79.7,
+      "L0_m": 0.07449545454545455,
       "pennation_rad": 0.1361356816555577,
-      "tendon_slack_m": 0.3091273147667662,
-      "configured_L0_m": 0.060700000000000004,
+      "tendon_slack_m": 0.2954594979675351,
+      "configured_L0_m": 0.07449545454545455,
       "configured_pennation_rad": 0.1361356816555577,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "FDP S",
         "n": 9,
@@ -209,19 +281,20 @@
         "angleDeg": 7.8,
         "angleSdDeg": 0.9
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDP4",
-      "F0_N": 172.9,
-      "L0_m": 0.06459999999999999,
+      "F0_N": 64.1,
+      "L0_m": 0.07928181818181818,
       "pennation_rad": 0.11868238913561441,
-      "tendon_slack_m": 0.3223143740392681,
-      "configured_L0_m": 0.06459999999999999,
+      "tendon_slack_m": 0.30773583498843127,
+      "configured_L0_m": 0.07928181818181818,
       "configured_pennation_rad": 0.11868238913561441,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "FDP R",
         "n": 9,
@@ -230,19 +303,20 @@
         "angleDeg": 6.8,
         "angleSdDeg": 0.5
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDP3",
-      "F0_N": 212.4,
-      "L0_m": 0.0684,
+      "F0_N": 81.7,
+      "L0_m": 0.08394545454545456,
       "pennation_rad": 0.0994837673636768,
-      "tendon_slack_m": 0.3056969764310983,
-      "configured_L0_m": 0.0684,
+      "tendon_slack_m": 0.29022838529806466,
+      "configured_L0_m": 0.08394545454545456,
       "configured_pennation_rad": 0.0994837673636768,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "FDP M",
         "n": 9,
@@ -251,19 +325,20 @@
         "angleDeg": 5.7,
         "angleSdDeg": 0.3
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FDP2",
-      "F0_N": 197.3,
-      "L0_m": 0.061399999999999996,
+      "F0_N": 68.3,
+      "L0_m": 0.07535454545454547,
       "pennation_rad": 0.12566370614359174,
-      "tendon_slack_m": 0.3140705830090974,
-      "configured_L0_m": 0.061399999999999996,
+      "tendon_slack_m": 0.3002260733134817,
+      "configured_L0_m": 0.07535454545454547,
       "configured_pennation_rad": 0.12566370614359174,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "FDP I",
         "n": 9,
@@ -272,19 +347,20 @@
         "angleDeg": 7.2,
         "angleSdDeg": 0.7
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDC5",
-      "F0_N": 139.4,
-      "L0_m": 0.052899999999999996,
+      "F0_N": 13.1,
+      "L0_m": 0.06492272727272727,
       "pennation_rad": 0.041887902047863905,
-      "tendon_slack_m": 0.35907570050441945,
-      "configured_L0_m": 0.052899999999999996,
+      "tendon_slack_m": 0.3470635192061854,
+      "configured_L0_m": 0.06492272727272727,
       "configured_pennation_rad": 0.041887902047863905,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "EDC S",
         "n": 6,
@@ -293,19 +369,20 @@
         "angleDeg": 2.4,
         "angleSdDeg": 0.7
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDC4",
-      "F0_N": 109.2,
-      "L0_m": 0.0512,
+      "F0_N": 34,
+      "L0_m": 0.06283636363636365,
       "pennation_rad": 0.05585053606381855,
-      "tendon_slack_m": 0.3826274342691871,
-      "configured_L0_m": 0.0512,
+      "tendon_slack_m": 0.3710092144677968,
+      "configured_L0_m": 0.06283636363636365,
       "configured_pennation_rad": 0.05585053606381855,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "EDC R",
         "n": 7,
@@ -314,19 +391,20 @@
         "angleDeg": 3.2,
         "angleSdDeg": 0.54
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDC3",
-      "F0_N": 94.4,
-      "L0_m": 0.0588,
+      "F0_N": 35.3,
+      "L0_m": 0.07216363636363636,
       "pennation_rad": 0.05585053606381855,
-      "tendon_slack_m": 0.37879075109718874,
-      "configured_L0_m": 0.0588,
+      "tendon_slack_m": 0.36544795179402956,
+      "configured_L0_m": 0.07216363636363636,
       "configured_pennation_rad": 0.05585053606381855,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "EDC M",
         "n": 5,
@@ -335,19 +413,20 @@
         "angleDeg": 3.2,
         "angleSdDeg": 1
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDC2",
-      "F0_N": 48.8,
-      "L0_m": 0.0569,
+      "F0_N": 18.3,
+      "L0_m": 0.06983181818181818,
       "pennation_rad": 0.054105206811824215,
-      "tendon_slack_m": 0.3781041102751297,
-      "configured_L0_m": 0.0569,
+      "tendon_slack_m": 0.365191215606593,
+      "configured_L0_m": 0.06983181818181818,
       "configured_pennation_rad": 0.054105206811824215,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "EDC I",
         "n": 8,
@@ -356,19 +435,20 @@
         "angleDeg": 3.1,
         "angleSdDeg": 0.5
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EDM",
-      "F0_N": 72.4,
-      "L0_m": 0.055299999999999995,
+      "F0_N": 25.3,
+      "L0_m": 0.06786818181818181,
       "pennation_rad": 0.04537856055185257,
-      "tendon_slack_m": 0.35429663301166125,
-      "configured_L0_m": 0.055299999999999995,
+      "tendon_slack_m": 0.34174138925951886,
+      "configured_L0_m": 0.06786818181818181,
       "configured_pennation_rad": 0.04537856055185257,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "EDQ",
         "n": 7,
@@ -377,19 +457,20 @@
         "angleDeg": 2.6,
         "angleSdDeg": 0.6
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EIP",
-      "F0_N": 47.3,
-      "L0_m": 0.0484,
+      "F0_N": 21.7,
+      "L0_m": 0.0594,
       "pennation_rad": 0.10995574287564275,
-      "tendon_slack_m": 0.22821946196141224,
-      "configured_L0_m": 0.0484,
+      "tendon_slack_m": 0.21728589145140528,
+      "configured_L0_m": 0.0594,
       "configured_pennation_rad": 0.10995574287564275,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "EIP",
         "n": 6,
@@ -398,19 +479,20 @@
         "angleDeg": 6.3,
         "angleSdDeg": 0.8
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EPL",
-      "F0_N": 88.3,
-      "L0_m": 0.0436,
+      "F0_N": 39.5,
+      "L0_m": 0.053509090909090916,
       "pennation_rad": 0.09773843811168245,
-      "tendon_slack_m": 0.2737321084240681,
-      "configured_L0_m": 0.0436,
+      "tendon_slack_m": 0.2638703096424299,
+      "configured_L0_m": 0.053509090909090916,
       "configured_pennation_rad": 0.09773843811168245,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "EPL",
         "n": 7,
@@ -419,19 +501,20 @@
         "angleDeg": 5.6,
         "angleSdDeg": 1.3
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "EPB",
-      "F0_N": 46,
-      "L0_m": 0.055,
+      "F0_N": 14.2,
+      "L0_m": 0.0675,
       "pennation_rad": 0.12566370614359174,
-      "tendon_slack_m": 0.14435909239371353,
-      "configured_L0_m": 0.055,
+      "tendon_slack_m": 0.13195765862728254,
+      "configured_L0_m": 0.0675,
       "configured_pennation_rad": 0.12566370614359174,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "EPB",
         "n": 9,
@@ -440,19 +523,20 @@
         "angleDeg": 7.2,
         "angleSdDeg": 4.4
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "FPL",
-      "F0_N": 201,
-      "L0_m": 0.0451,
+      "F0_N": 77.2,
+      "L0_m": 0.05535,
       "pennation_rad": 0.12042771838760874,
-      "tendon_slack_m": 0.2433250714088737,
-      "configured_L0_m": 0.0451,
+      "tendon_slack_m": 0.23314930865409686,
+      "configured_L0_m": 0.05535,
       "configured_pennation_rad": 0.12042771838760874,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "FPL",
         "n": 9,
@@ -461,19 +545,20 @@
         "angleDeg": 6.9,
         "angleSdDeg": 0.2
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     },
     {
       "muscle": "APL",
-      "F0_N": 116.7,
-      "L0_m": 0.0581,
+      "F0_N": 59.5,
+      "L0_m": 0.07130454545454547,
       "pennation_rad": 0.1308996938995747,
-      "tendon_slack_m": 0.1582145785214727,
-      "configured_L0_m": 0.0581,
+      "tendon_slack_m": 0.1451229997837867,
+      "configured_L0_m": 0.07130454545454547,
       "configured_pennation_rad": 0.1308996938995747,
-      "provenance": "APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — Nineteen entries now use visually checked author-reported Table 1.3 measurements (src/shared/muscle-architecture.ts); measured fibre length is assigned to Hill L0 as a model assumption. Five wrist entries (FCR, FCU, ECRL, ECRB, ECU) remain recalled estimates and have NOT been original-table verified. The final 1992 journal table has not been checked; the inspected author compilation is not relabelled as that paper. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)",
-      "original_table_verification": "Author compilation visually checked; final journal table NOT checked; fibre length assigned to Hill L0 is an assumption",
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
       "author_measurement": {
         "row": "AbPL",
         "n": 9,
@@ -482,7 +567,8 @@
         "angleDeg": 7.5,
         "angleSdDeg": 2
       },
-      "F0_provenance": "Vendored MyoArm; not rechecked here",
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
       "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
     }
   ],
@@ -494,7 +580,7 @@
         0.0314087,
         0.0654545
       ],
-      "F0_N": 61.2,
+      "F0_N": 29.5,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -503,7 +589,7 @@
         0.0898587,
         0.1307561
       ],
-      "F0_N": 61.2,
+      "F0_N": 29.5,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -512,7 +598,7 @@
         0.0913261,
         0.1146651
       ],
-      "F0_N": 61.2,
+      "F0_N": 27.5,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -521,7 +607,7 @@
         0.0358365,
         0.05793935
       ],
-      "F0_N": 61.2,
+      "F0_N": 19.9,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -530,7 +616,7 @@
         0.0827603,
         0.1161783
       ],
-      "F0_N": 98,
+      "F0_N": 32.1,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -539,7 +625,7 @@
         0.0853434,
         0.1052176
       ],
-      "F0_N": 98,
+      "F0_N": 34.8,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -548,7 +634,7 @@
         0.0435566,
         0.06699242
       ],
-      "F0_N": 97,
+      "F0_N": 14.9,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -557,7 +643,7 @@
         0.07328613,
         0.09559112
       ],
-      "F0_N": 76.9,
+      "F0_N": 11.8,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -566,7 +652,7 @@
         0.080899,
         0.0969029
       ],
-      "F0_N": 76.9,
+      "F0_N": 33.4,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -575,7 +661,7 @@
         0.03147403,
         0.05031887
       ],
-      "F0_N": 59.9,
+      "F0_N": 13.7,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -584,7 +670,7 @@
         0.0970142,
         0.1163921
       ],
-      "F0_N": 47.9,
+      "F0_N": 10.9,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     },
     {
@@ -593,11 +679,313 @@
         0.0910226,
         0.1131236
       ],
-      "F0_N": 47.9,
+      "F0_N": 32.6,
       "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
     }
   ],
   "coupling_definition": "Energy = 0.5*k*max(abs(delta)-slack,0)^2, delta = relative finger-only effective tendon excursions from relaxed reference. Applied torques = negative gradient; no active-force clipping.",
+  "restored_path": {
+    "definition": "MOBL_ARMS_41.osim (Holzbaur, Murray & Delp 2005 MoBL-ARMS, OpenSim 4.1 distribution): PT-P3 is a MovingPathPoint on the ulna, linear in pro_sup between the two tabulated ends; PT-P4 is a ConditionalPathPoint on the radius, active for pro_sup in conditionalRange. MyoArm froze P3 at its pro_sup = 0 value and kept P4 always active, which reverses the PT pronation moment arm beyond ≈64° pronation. The conditional switch is placed where the P4 detour is shortest (found at load, ≈19°; MoBL switches at 29.2° where the detour is 0.065 mm) and blended C¹ over ±blendHalfWidth so the length stays continuous and forces conservative (blend width: ESTIMATE). Length deviates from MoBL by ≤ 0.07 mm.",
+    "geometry": [
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          -60
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307095,
+            "derivative": -0.014472270271070896,
+            "mismatch": 1.276380043324643e-11,
+            "convergence": -1.3877787807814457e-11
+          },
+          {
+            "row": -0.008725264656412053,
+            "derivative": -0.008725264649678266,
+            "mismatch": -6.733787139001635e-12,
+            "convergence": 5.551115123125783e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -1.3010426069826051e-12
+          }
+        ],
+        "loop_work_J_per_N": 3.920068479892902e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          0
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307093,
+            "derivative": -0.01447227026551978,
+            "mismatch": 7.212687044844124e-12,
+            "convergence": -6.938893903907228e-12
+          },
+          {
+            "row": -0.009515015839039305,
+            "derivative": -0.009515015833572171,
+            "mismatch": -5.4671336902067935e-12,
+            "convergence": 5.551115123125783e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -1.3010426069826053e-12
+          }
+        ],
+        "loop_work_J_per_N": 2.6546012566949773e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          60,
+          17
+        ],
+        "axes": [
+          {
+            "row": -0.011655257586832814,
+            "derivative": -0.01165525758684005,
+            "mismatch": 7.235531618299262e-15,
+            "convergence": 0
+          },
+          {
+            "row": -0.008794654512029184,
+            "derivative": -0.008794654510202449,
+            "mismatch": -1.826734943866093e-12,
+            "convergence": -1.3877787807814457e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -1.0408340855860843e-12
+          }
+        ],
+        "loop_work_J_per_N": 3.2305836608279015e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          19
+        ],
+        "axes": [
+          {
+            "row": -0.01447227025830709,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.661575391165293e-12,
+            "convergence": -5.551115123125783e-12
+          },
+          {
+            "row": -0.008714911824223398,
+            "derivative": -0.008714911825524752,
+            "mismatch": 1.3013531224848052e-12,
+            "convergence": 0
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -4.423544863740858e-12
+          }
+        ],
+        "loop_work_J_per_N": 5.89534931288993e-19
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          21
+        ],
+        "axes": [
+          {
+            "row": -0.0144722702583071,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.6615649828244372e-12,
+            "convergence": -5.551115123125783e-12
+          },
+          {
+            "row": -0.008585313806338885,
+            "derivative": -0.008585313809872375,
+            "mismatch": 3.533489473239726e-12,
+            "convergence": -6.938893903907228e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": 2.6020852139652106e-13
+          }
+        ],
+        "loop_work_J_per_N": 1.4535085374883794e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          29
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307093,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.6615719217183411e-12,
+            "convergence": -2.7755575615628914e-12
+          },
+          {
+            "row": -0.008313860710440324,
+            "derivative": -0.008313860708208942,
+            "mismatch": -2.231381746042871e-12,
+            "convergence": 4.163336342344337e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -1.9081958235744874e-12
+          }
+        ],
+        "loop_work_J_per_N": -1.0164395367051604e-20
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          120,
+          50
+        ],
+        "axes": [
+          {
+            "row": -0.014197812211237245,
+            "derivative": -0.014197812200911207,
+            "mismatch": -1.0326038635266599e-11,
+            "convergence": 1.2490009027033011e-11
+          },
+          {
+            "row": -0.0069622209655954125,
+            "derivative": -0.006962220969186638,
+            "mismatch": 3.591225407328924e-12,
+            "convergence": 0
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": 1.0842021724855044e-12
+          }
+        ],
+        "loop_work_J_per_N": 1.844837759119866e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          72
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307105,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.6615597786540093e-12,
+            "convergence": 1.3877787807814457e-12
+          },
+          {
+            "row": -0.004180947868405777,
+            "derivative": -0.004180947865695117,
+            "mismatch": -2.710659821603123e-12,
+            "convergence": 4.163336342344337e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -3.382710778154774e-12
+          }
+        ],
+        "loop_work_J_per_N": -1.3374650237145402e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          80
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307097,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.6615684522713892e-12,
+            "convergence": -1.3877787807814457e-12
+          },
+          {
+            "row": -0.002792144061304851,
+            "derivative": -0.0027921440659550707,
+            "mismatch": 4.6502198793041405e-12,
+            "convergence": -4.163336342344337e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -3.816391647148975e-12
+          }
+        ],
+        "loop_work_J_per_N": -1.0185571190732962e-18
+      }
+    ]
+  },
   "forearm_test_elbow_deg": 90,
   "spring_energy_checks": [
     {
@@ -617,9 +1005,9 @@
     {
       "pronation_deg": -90,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -5.806621790463521,
-        "BICshort": -6.972561748760502,
-        "PT": 4.360074104090865,
+        "BIClong": -10.008010670555015,
+        "BICshort": -8.554483967019745,
+        "PT": 7.5255900803755225,
         "PQ": -0.5801432392321739,
         "SUP": -6.767352846595753
       }
@@ -627,9 +1015,9 @@
     {
       "pronation_deg": -80,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -8.950026808887454,
-        "BICshort": -10.102140465279666,
-        "PT": 5.9394589543658105,
+        "BIClong": -11.973487488329758,
+        "BICshort": -10.533166514749565,
+        "PT": 7.944932766860802,
         "PQ": 0.48888884668134985,
         "SUP": -6.8430887959531495
       }
@@ -637,9 +1025,9 @@
     {
       "pronation_deg": -70,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -11.688749292517947,
-        "BICshort": -12.776132087912982,
-        "PT": 7.409612959201206,
+        "BIClong": -12.691466979583543,
+        "BICshort": -11.509267372435863,
+        "PT": 8.347436806784632,
         "PQ": 1.5503784405345948,
         "SUP": -6.943796066919398
       }
@@ -647,9 +1035,9 @@
     {
       "pronation_deg": -60,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -13.928072340375829,
-        "BICshort": -14.909143656578639,
-        "PT": 8.737623558995194,
+        "BIClong": -12.791529198512865,
+        "BICshort": -11.849174381718415,
+        "PT": 8.725264656412053,
         "PQ": 2.587713500584208,
         "SUP": -7.084946521458283
       }
@@ -657,9 +1045,9 @@
     {
       "pronation_deg": -50,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -15.611538263729113,
-        "BICshort": -16.45571179672428,
-        "PT": 9.888763908718191,
+        "BIClong": -12.542106577390335,
+        "BICshort": -11.777702014394647,
+        "PT": 9.066968972933282,
         "PQ": 3.5839050251642233,
         "SUP": -7.2689045629770535
       }
@@ -667,9 +1055,9 @@
     {
       "pronation_deg": -40,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -16.717385891216846,
-        "BICshort": -17.404863260053826,
-        "PT": 10.826130643009293,
+        "BIClong": -12.064069005210452,
+        "BICshort": -11.42347522289736,
+        "PT": 9.356954123356974,
         "PQ": 4.521295933781075,
         "SUP": -7.47963193256374
       }
@@ -677,9 +1065,9 @@
     {
       "pronation_deg": -30,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -17.251888466108284,
-        "BICshort": -17.772268664621123,
-        "PT": 11.510452276113723,
+        "BIClong": -11.418179534585374,
+        "BICshort": -10.86167047897104,
+        "PT": 9.5749514447659,
         "PQ": 5.223160714390425,
         "SUP": -7.683120967169078
       }
@@ -687,9 +1075,9 @@
     {
       "pronation_deg": -20,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -17.24187079239725,
-        "BICshort": -17.5922654781822,
-        "PT": 11.90028817452464,
+        "BIClong": -10.63909612270872,
+        "BICshort": -10.13889969601506,
+        "PT": 9.695536017027251,
         "PQ": 5.886729182329896,
         "SUP": -7.837183940261397
       }
@@ -697,9 +1085,9 @@
     {
       "pronation_deg": -10,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -16.72792834566562,
-        "BICshort": -16.911077594252472,
-        "PT": 11.952989006463511,
+        "BIClong": -9.749369179545637,
+        "BICshort": -9.286383632957556,
+        "PT": 9.687755285102751,
         "PQ": 6.482905256592704,
         "SUP": -7.907407059510959
       }
@@ -707,9 +1095,9 @@
     {
       "pronation_deg": 0,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -15.75905385749463,
-        "BICshort": -15.781709330237863,
-        "PT": 11.626977464583408,
+        "BIClong": -8.908919971767649,
+        "BICshort": -8.695205476778503,
+        "PT": 9.515015839039306,
         "PQ": 6.965832078559587,
         "SUP": -7.879029107993195
       }
@@ -717,9 +1105,9 @@
     {
       "pronation_deg": 10,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -14.388785893027771,
-        "BICshort": -14.260453571241348,
-        "PT": 10.88606392880781,
+        "BIClong": -8.894878970823651,
+        "BICshort": -8.70397704418763,
+        "PT": 9.13549654773634,
         "PQ": 7.297019020385949,
         "SUP": -7.757508089681257
       }
@@ -727,9 +1115,9 @@
     {
       "pronation_deg": 20,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -12.67267859995843,
-        "BICshort": -12.404710146458067,
-        "PT": 9.70645419923355,
+        "BIClong": -8.831061805064119,
+        "BICshort": -8.660450886554715,
+        "PT": 8.669456117666643,
         "PQ": 7.442623265300737,
         "SUP": -7.560916861625859
       }
@@ -737,9 +1125,9 @@
     {
       "pronation_deg": 30,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -10.666783539600495,
-        "BICshort": -10.271759557588407,
-        "PT": 8.086512591775687,
+        "BIClong": -8.72326883571606,
+        "BICshort": -8.57064435711038,
+        "PT": 8.274299807680773,
         "PQ": 7.370095500461088,
         "SUP": -7.311772079222379
       }
@@ -747,9 +1135,9 @@
     {
       "pronation_deg": 40,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -8.426843172710644,
-        "BICshort": -7.918181112798751,
-        "PT": 6.057879866566632,
+        "BIClong": -8.577281568733266,
+        "BICshort": -8.440569605697512,
+        "PT": 7.748577687806261,
         "PQ": 7.047873044161684,
         "SUP": -7.032191818014558
       }
@@ -757,9 +1145,9 @@
     {
       "pronation_deg": 50,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -6.007952748288104,
-        "BICshort": -5.399679076446598,
-        "PT": 3.6943338237334284,
+        "BIClong": -8.398717428590174,
+        "BICshort": -8.276071235446617,
+        "PT": 6.962220965595426,
         "PQ": 6.448257310866354,
         "SUP": -6.7420614099648235
       }
@@ -767,9 +1155,9 @@
     {
       "pronation_deg": 60,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -3.4645134858040185,
-        "BICshort": -2.7711527619177594,
-        "PT": 1.113063130899493,
+        "BIClong": -8.193002559734374,
+        "BICshort": -8.082788366500107,
+        "PT": 5.885106354437294,
         "PQ": 5.553619005068523,
         "SUP": -6.458693079618067
       }
@@ -777,9 +1165,9 @@
     {
       "pronation_deg": 70,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -0.850357079486924,
-        "BICshort": -0.0869039913764958,
-        "PT": -1.5359474971223825,
+        "BIClong": -7.965404825175019,
+        "BICshort": -7.866181925468424,
+        "PT": 4.496750146256684,
         "PQ": 4.365757225365427,
         "SUP": -6.1969170877289805
       }
@@ -787,9 +1175,9 @@
     {
       "pronation_deg": 72,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": -0.323749324222934,
-        "BICshort": 0.45187978142782576,
-        "PT": -2.059608713880822,
+        "BIClong": -7.91771507977526,
+        "BICshort": -7.820532990765674,
+        "PT": 4.180947868405777,
         "PQ": 4.095162888724672,
         "SUP": -6.148287913745794
       }
@@ -797,9 +1185,9 @@
     {
       "pronation_deg": 80,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": 1.7810359192379708,
-        "BICshort": 2.599084244450795,
-        "PT": -4.091747214603465,
+        "BIClong": -7.721090867033502,
+        "BICshort": -7.631589479540748,
+        "PT": 2.792144061304851,
         "PQ": 2.916435429316508,
         "SUP": -5.9691382443067935
       }
@@ -807,9 +1195,9 @@
     {
       "pronation_deg": 90,
       "torque_arm_mm_positive_pronation": {
-        "BIClong": 4.376273361832383,
-        "BICshort": 5.232839071221023,
-        "PT": -6.408380100932011,
+        "BIClong": -7.465187400110587,
+        "BICshort": -7.384286484817869,
+        "PT": 0.787640850996689,
         "PQ": 1.2742049810208629,
         "SUP": -5.785227957547287
       }

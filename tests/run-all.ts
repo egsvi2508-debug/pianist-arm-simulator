@@ -1,7 +1,7 @@
 /** npm test — runs every phase's acceptance suite (each in its own process) and prints the measured numbers. */
 import { execSync } from 'node:child_process';
 const only = process.argv[2];
-const suites = ['phase1', 'phase2', 'phase3', 'phase4', 'stageA', 'stageB'];
+const suites = ['phase1', 'phase2', 'phase3', 'phase4', 'stageA', 'stageB', 'stageBmodel'];
 execSync('npx tsx tools/build-model.ts', { stdio: 'inherit' });
 let ok = true;
 for (const name of suites) {

@@ -6,7 +6,7 @@ import { MuscleSystem } from '../src/physics/muscles';
 import { SIM } from '../config/sim.config';
 import fs from 'node:fs';
 import { assessStageB, type StageBInputs } from '../src/shared/stage-b-readiness';
-import { authorArchitectureParameters, AUTHOR_ARCHITECTURE } from '../src/shared/muscle-architecture';
+import { authorArchitectureParameters, AUTHOR_ARCHITECTURE, LIEBER_1990_WRIST, L0_FROM_MEASURED } from '../src/shared/muscle-architecture';
 
 export async function run(): Promise<boolean> {
   const s = new Suite('Stage B — mechanics audit mathematics (not human validation)');
@@ -24,10 +24,22 @@ export async function run(): Promise<boolean> {
   ];
   for (const [label, change] of blocked) s.check(`gate rejects ${label}`, assessStageB({ ...ready, ...change }).status, 'blocked', assessStageB({ ...ready, ...change }).status === 'blocked');
   const architecture = authorArchitectureParameters();
-  s.range('measured mm convert to metres', architecture.FDP2[0], 0.061399999, 0.061400001, 'm');
+  // FDP2 measured 61.4 mm at 2.2 µm sarcomere length → Hill L0 at Holzbaur's 2.7 µm optimum
+  s.range('measured mm convert to metres at the 2.7/2.2 µm sarcomere convention', architecture.FDP2[0], 0.0614 * L0_FROM_MEASURED - 1e-9, 0.0614 * L0_FROM_MEASURED + 1e-9, 'm');
   s.range('measured degrees convert to radians', architecture.FDP2[1], 0.12566370, 0.12566371, 'rad');
   s.check('combined index superficial-flexor row distinguished', AUTHOR_ARCHITECTURE.FDS2.row.includes('combined bellies'), 'true', AUTHOR_ARCHITECTURE.FDS2.row.includes('combined bellies'));
-  s.check('unverified wrist values excluded from author table', ['FCR', 'FCU', 'ECRL', 'ECRB', 'ECU'].every(n => !(n in AUTHOR_ARCHITECTURE)), 'true', ['FCR', 'FCU', 'ECRL', 'ECRB', 'ECU'].every(n => !(n in AUTHOR_ARCHITECTURE)));
+  {
+    // wrist muscles come from the original Lieber et al. 1990 Table I, kept separate from the author compilation
+    const wrist = ['FCR', 'FCU', 'ECRL', 'ECRB', 'ECU'];
+    const ok = wrist.every((n) => n in LIEBER_1990_WRIST && !(n in AUTHOR_ARCHITECTURE));
+    s.check('wrist values from the original Lieber, Fazeli & Botte 1990 Table I (not the author compilation)', ok, 'true', ok);
+    // cross-check of the 2.7/2.2 µm convention: L0 reproduces Holzbaur et al. 2005 Table 1 (cm), which renormalised
+    // the same Lieber data (ECRL excepted: Holzbaur used Murray et al.)
+    const HOLZBAUR: Record<string, number> = { FCR: 6.3, FCU: 5.1, ECRB: 5.9, ECU: 6.2, PL: 6.4, FDS2: 8.4, FDS3: 7.5, FDS4: 7.4, FDS5: 5.2, FDP2: 7.5, FDP3: 8.4, FDP4: 8.0, FDP5: 7.5, EDC2: 7.0, EDC3: 7.2, EDC4: 6.3, EDC5: 6.5, EDM: 6.8, EIP: 5.9, EPL: 5.4, EPB: 6.8, FPL: 5.5, APL: 7.1 };
+    const P = authorArchitectureParameters();
+    const worst = Object.entries(HOLZBAUR).map(([n, cm]) => [n, Math.abs(P[n][0] * 100 - cm) / cm] as [string, number]).sort((a, b) => b[1] - a[1])[0];
+    s.check('L0 = measured × 2.7/2.2 reproduces Holzbaur 2005 Table 1 for the 23 muscles taken from Lieber (corroboration of the convention)', `worst ${worst[0]} ${(100 * worst[1]).toFixed(1)} %`, '≤ 3 % (Table 1 rounds to 1 mm)', worst[1] <= 0.03);
+  }
   const consistent: GeometryEvaluator = ([x, y]) => ({ length: 0.3 + 0.01 * Math.sin(x) * y, row: [0.01 * Math.cos(x) * y, 0.01 * Math.sin(x)] });
   const a = auditGeometry(consistent, [0.5, 0.8]);
   s.range('consistent geometry: numerical derivative matches row', Math.max(...a.axes.map(x => Math.abs(x.mismatch))), 0, 1e-10, 'm/rad');

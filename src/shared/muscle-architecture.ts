@@ -28,5 +28,41 @@ export const AUTHOR_ARCHITECTURE: Record<string, { row: string; n: number; fiber
   FPL: { row: 'FPL', n: 9, fiberMm: 45.1, fiberSdMm: 2.1, angleDeg: 6.9, angleSdDeg: 0.2 },
 };
 
-export const authorArchitectureParameters = (): Record<string, [number, number]> =>
-  Object.fromEntries(Object.entries(AUTHOR_ARCHITECTURE).map(([name, d]) => [name, [d.fiberMm / 1000, d.angleDeg * Math.PI / 180] as [number, number]]));
+/**
+ * Wrist muscles from the ORIGINAL journal table: Lieber RL, Fazeli BM, Botte MJ (1990), Architecture of
+ * selected wrist flexor and extensor muscles, J Hand Surg 15A:244–250, Table I (p. 246; scanned PDF,
+ * read directly 4 Nov 2026). n = 5 cadavers, values mean ± SEM; SD = SEM·√5. The paper states (p. 246):
+ * "ML and FL were normalized to SL = 2.2 µm". ECRL: Holzbaur et al. 2005 took ECRL from Murray et al.
+ * (8.1 cm at 2.7 µm) instead; the original Lieber 1990 value is used here (93.6 mm at 2.7 µm).
+ */
+export const LIEBER_1990_WRIST: Record<string, { row: string; n: number; fiberMm: number; fiberSemMm: number; angleDeg: number; angleSemDeg: number; csaMm2: number }> = {
+  FCR: { row: 'FCR', n: 5, fiberMm: 51.2, fiberSemMm: 1.9, angleDeg: 3.1, angleSemDeg: 1.2, csaMm2: 199 },
+  FCU: { row: 'FCU', n: 5, fiberMm: 41.5, fiberSemMm: 2.3, angleDeg: 12.1, angleSemDeg: 0.6, csaMm2: 342 },
+  ECRB: { row: 'ECRB', n: 5, fiberMm: 47.7, fiberSemMm: 3.7, angleDeg: 8.9, angleSemDeg: 2.0, csaMm2: 273 },
+  ECRL: { row: 'ECRL', n: 5, fiberMm: 76.3, fiberSemMm: 5.9, angleDeg: 2.5, angleSemDeg: 0.7, csaMm2: 146 },
+  ECU: { row: 'ECU', n: 5, fiberMm: 50.7, fiberSemMm: 2.5, angleDeg: 3.5, angleSemDeg: 0.3, csaMm2: 260 },
+};
+
+/**
+ * Sarcomere-length convention. Lieber's fibre lengths (both the author compilation and the 1990
+ * table) are normalised to a sarcomere length of 2.2 µm. Hill's optimal fibre length L0 is the fibre
+ * length at the OPTIMAL sarcomere length, taken as 2.7 µm following Holzbaur, Murray & Delp 2005
+ * ("the published optimal fiber lengths are renormalized to an optimal sarcomere length of 2.7 µm, the
+ * optimal sarcomere length for mammalian muscle"). L0 = measured × 2.7/2.2. This reproduces Holzbaur's
+ * Table 1 (e.g. EDC2 56.9 mm → 69.8 mm vs 7.0 cm; FCR 51.2 → 62.8 mm vs 6.3 cm).
+ */
+export const MEASURED_SARCOMERE_UM = 2.2;
+export const OPTIMAL_SARCOMERE_UM = 2.7;
+export const L0_FROM_MEASURED = OPTIMAL_SARCOMERE_UM / MEASURED_SARCOMERE_UM;
+
+/** Pronator teres: Holzbaur, Murray & Delp 2005, Ann Biomed Eng 33:829, Table 1 (read directly), footnote d:
+ *  fibre length, PCSA and pennation from Murray et al. 2000; fibre length ALREADY normalised to 2.7 µm
+ *  (footnote a), so no 2.7/2.2 renormalisation is applied. Murray et al. 2000 itself was not inspected. */
+export const HOLZBAUR_2005_PT = { row: 'Pronator teres (footnote d: Murray et al. 2000)', fiberMmAt27um: 49, angleDeg: 10, pcsaCm2: 4.0, tendonSlackMm: 98 };
+
+/** [L0 m, pennation rad] for all 25 compliant muscles: 19 from the author compilation, 5 from Lieber 1990, PT from Holzbaur 2005 */
+export const authorArchitectureParameters = (): Record<string, [number, number]> => Object.fromEntries([
+  ...Object.entries(AUTHOR_ARCHITECTURE).map(([name, d]) => [name, [L0_FROM_MEASURED * d.fiberMm / 1000, d.angleDeg * Math.PI / 180]]),
+  ...Object.entries(LIEBER_1990_WRIST).map(([name, d]) => [name, [L0_FROM_MEASURED * d.fiberMm / 1000, d.angleDeg * Math.PI / 180]]),
+  ['PT', [HOLZBAUR_2005_PT.fiberMmAt27um / 1000, HOLZBAUR_2005_PT.angleDeg * Math.PI / 180]],
+] as [string, [number, number]][]);
