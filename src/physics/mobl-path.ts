@@ -41,6 +41,10 @@ function seg(a: V, b: V, da: V, db: V): [number, number] {
 export class PathRestoration {
   readonly qadr: number;
   readonly dof: number;
+  /** body holding the before/moving sites (display) */
+  readonly parentBody: number;
+  /** the restored segment ends the tendon path, so its last three wrap points are moving, conditional, after */
+  readonly tail: boolean;
   /** switch angle of the conditional point: where its detour is shortest (searched over the last quarter of its MoBL range) */
   readonly switchQ: number;
   private before: V; private frozen: V; private cond: V; private after: V;
@@ -63,6 +67,7 @@ export class PathRestoration {
     const k = ids.indexOf(b.s);
     if (k < 0 || ids[k + 1] !== mv.s || ids[k + 2] !== c.s || ids[k + 3] !== a.s)
       throw new Error(`path restoration ${tendonName}: native path is not ${spec.before} → ${spec.moving} → ${spec.conditional} → ${spec.after}`);
+    this.tail = k + 3 === ids.length - 1; this.parentBody = b.body;
     this.before = b.pos; this.frozen = mv.pos; this.cond = c.pos; this.after = a.pos;
     this.bodyPos = Array.from(m.body_pos.slice(3 * child, 3 * child + 3)) as V;
     this.bodyQuat = Array.from(m.body_quat.slice(4 * child, 4 * child + 4));
@@ -105,6 +110,18 @@ export class PathRestoration {
     return [mc[0] + ca[0] - ma[0], mc[1] + ca[1] - ma[1]];
   }
 
+  /** blend weight of the conditional point (1 = on the path, 0 = dropped) and its derivative */
+  private weight(q: number): [number, number] {
+    const h = this.spec.blendHalfWidth, s = Math.min(1, Math.max(0, (q - (this.switchQ - h)) / (2 * h)));
+    return [1 - s * s * (3 - 2 * s), s > 0 && s < 1 ? -6 * s * (1 - s) / (2 * h) : 0];
+  }
+
+  /** For drawing: the moving point in the parent-body frame and the conditional point's blend weight. */
+  display(qpos: ArrayLike<number>): { moving: V; weight: number } {
+    const q = qpos[this.qadr];
+    return { moving: this.moving(q)[0], weight: this.weight(q)[0] };
+  }
+
   /** ΔL = restored MoBL segment length − native (frozen, always-through) segment length, and dΔL/dq */
   delta(qpos: ArrayLike<number>): [number, number] {
     const q = qpos[this.qadr], Z: V = [0, 0, 0];
@@ -113,8 +130,7 @@ export class PathRestoration {
     const n1 = seg(this.before, this.frozen, Z, Z), n2 = seg(this.frozen, c, Z, dc), n3 = seg(c, a, dc, da);
     // restored: before → moving, then the direct path plus the blended detour through the conditional point
     const r1 = seg(this.before, m, Z, dm), r2 = seg(m, a, dm, da), [e, de] = this.detour(q);
-    const h = this.spec.blendHalfWidth, s = Math.min(1, Math.max(0, (q - (this.switchQ - h)) / (2 * h)));
-    const w = 1 - s * s * (3 - 2 * s), dw = s > 0 && s < 1 ? -6 * s * (1 - s) / (2 * h) : 0;
+    const [w, dw] = this.weight(q);
     const L = r1[0] + r2[0] + w * e - (n1[0] + n2[0] + n3[0]);
     const dL = r1[1] + r2[1] + w * de + dw * e - (n1[1] + n2[1] + n3[1]);
     return [L, dL];

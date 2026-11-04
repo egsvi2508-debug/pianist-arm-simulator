@@ -245,6 +245,10 @@ P4 detour is shortest instead (found at load: 18.8°, 0.008 mm) and blended C¹ 
 (blend width: estimate), so the length is continuous. Measured through MuJoCo's own
 kinematics with the site moved to its tabulated position, the restored length matches
 MoBL's definition within 0.062 mm, with identical moment arms outside the switch window.
+The same effective length is used by the posture optimiser, the support ledger (PT
+tension arrives through `qfrc_applied` and is attributed to muscle), the stand-alone
+moment-arm tool (`src/physics/moment-arms.ts`) and the 3D view, which draws P3 at its
+MoBL position and slides P4 onto the straight line as it drops out.
 Energy checks at nine elbow × rotation postures (including both sides of the switch):
 length-gradient mismatch ≤ 1.3e-11 m/rad, curl ≤ 4.4e-12 m/rad², loop work ≤ 4e-18 J/N.
 
@@ -373,7 +377,7 @@ joint-servo support.
 
 ## Verification of this increment
 
-`npm test` (7 suites) plus reruns of phase4 and stageB after test-only changes:
+A single full `npm test` run (7 suites):
 piano 57/57, skeleton 28/28, muscles 60/60, playing 15/18 (3 expected failures),
 support 18/18, mechanics/provenance/gate 45/45, mechanics on the built model 14/16
 (2 expected failures): **237/242 pass, 5 expected failures, 0 unexpected failures**.

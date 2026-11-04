@@ -24,7 +24,7 @@
     "indexStroke/strength-low"
   ],
   "sha256": {
-    "docs/stageB-mechanics.json": "c769bd0935d54c14b3ee535423ad8846ab970330c544488ef9d5096291d3c45f",
-    "docs/stageB-sensitivity.json": "d6a7ceea64de07466d875134d1ce058da4f882ecd1badee07ca31f79682e51db"
+    "docs/stageB-mechanics.json": "9ca86525d87f9b67add79ca0c78557a6938545fcd8a6772f12cbcc4a3edee055",
+    "docs/stageB-sensitivity.json": "fcb6a3fce50baba136a914eb26d064328becb9013318fcac18e1eb9caa39e5d2"
   }
 }

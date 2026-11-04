@@ -1,20 +1,20 @@
 {
   "status": "complete",
   "protocol": "Existing middle-finger fingerStrike and index-finger singleStrokePreset tasks; within each task the activation schedule, timing, controller and piano settings are fixed. Initial posture and planner rerun per parameter case. Motor assistance is recorded. Outputs are NOT matched in loudness and this is NOT muscle-only play.",
-  "ranges": "Engineering uncertainty scenarios, not confidence intervals. Author mean +/- SD changes all 19 fibre lengths coherently, not a population sample. Unverified wrist values +/-10%, force scale +/-20%, fingertip stiffness +/-25%. Intrinsic branch near-zero uses divisor 1e12 and holds native normalization fixed.",
+  "ranges": "Engineering uncertainty scenarios, not confidence intervals. Author mean +/- SD changes all 19 fibre lengths coherently, not a population sample. The five wrist fibre lengths +/- their measured between-specimen SD (SEM*sqrt(n), Lieber et al. 1990) in L0 terms (x 2.7/2.2); PT fibre length not varied. Force scale +/-20% (all muscles, PT included), fingertip stiffness +/-25%. Intrinsic branch near-zero uses divisor 1e12 and holds native normalization fixed.",
   "materiality": "Priority flags fixed before running: note change, target-note hammer speed change >5%, or peak fingertip-force change >10%. These are engineering choices, not biological tolerances.",
   "sha256": {
     "public/model/arm_scene.xml": "a2303c5fcc278fc196d912b3e4b5a352b674385d42511607015f224951d97944",
     "public/model/hill_muscles.json": "9f43f3e146f3d0f716eec5afb6bc62b448ff3e98ea5c47ce87106f36e79746a4",
-    "tools/stage-b-sensitivity.ts": "c376029de0c0d1ba3b71afab7133851bcaf1b482c6fce4ede9543abd8fadde90",
+    "tools/stage-b-sensitivity.ts": "7cb0d37ab4c1f9ab64ac07047bb3ba2e82bd0155a6a05ac964518a2f1eb2bb6e",
     "tools/stage-b-sensitivity-cases.ts": "271c3677865eb794adb9a9aaecfd19a6a6394c5ac178cef80dbf6b7b16e7e80b",
-    "config/sim.config.ts": "0bfcd388d67870d744a9522a6fe9da6f18c5855548c7d6f4f099b8a38cf278d5",
+    "config/sim.config.ts": "af4c2ae5855d594bfa37848ec84cb96ac13c4527e22cc07d2c85d38d98f80e3d",
     "src/shared/muscle-architecture.ts": "0fad4d5c3b96e15e83ad2ad00ec0d6fee0e03ad48eb7a20af610627307d3b6ab",
     "src/physics/muscles.ts": "768a9d42610e5f799b994c8c9bc1f102f6858307aa79365b4e1a22cfcda90b54",
     "src/physics/hood-transmission.ts": "0fd8c08fcb1145f5f0f0e7360045cce5f0d4dffae41be1782d9b513f69a11bd6",
-    "src/physics/mobl-path.ts": "b264ddf5fcd50050af4f362dc5b878a208a371750654694a96bfa7d48390d881",
+    "src/physics/mobl-path.ts": "6a65bce1fbc32fea93d9c4757c6afee94568fe2ed0a4eea78665a7127e33f779",
     "src/physics/technique.ts": "e29f29fd2f4b2e4acd32830cc20035f306bdca8ac891e76c30e20573e9fa6a35",
-    "src/physics/arm-commands.ts": "5a7f1444ab9a837c5c530f656d283fa7dd2823509ed1b4d017ce94b0744f5ade"
+    "src/physics/arm-commands.ts": "13b2ac982426fc582efd5e806670898adbfe9e6658c810c8b6cb60d0849f65fb"
   },
   "materially_changed": [
     "fingerStrike/bands-half",
