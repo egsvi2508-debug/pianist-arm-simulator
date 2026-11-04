@@ -1,3 +1,4 @@
+import { authorArchitectureParameters } from '../src/shared/muscle-architecture';
 /**
  * SINGLE SOURCE OF TRUTH for every physical number in the simulation.
  * SI units (m, kg, s, N, rad) unless the `unit` field says otherwise.
@@ -129,16 +130,42 @@ export const SIM = {
     passiveFiberStrainAtF0: q(0.6, '-', 'Thelen 2003: passive fibre strain at F0 = 0.6 (young adults)'),
     /** optimal fibre length (m) and pennation (rad) of the compliant muscles. Max isometric force comes from MyoArm (Holzbaur 2005). */
     compliant: q({
-      FCR: [0.063, 0.05], FCU: [0.051, 0.21], PL: [0.064, 0.07], ECRL: [0.081, 0.0], ECRB: [0.059, 0.16], ECU: [0.062, 0.07],
-      FDS2: [0.072, 0.1], FDS3: [0.070, 0.1], FDS4: [0.073, 0.1], FDS5: [0.070, 0.1],
-      FDP2: [0.075, 0.12], FDP3: [0.075, 0.12], FDP4: [0.075, 0.12], FDP5: [0.068, 0.12],
-      EDC2: [0.069, 0.05], EDC3: [0.065, 0.05], EDC4: [0.063, 0.05], EDC5: [0.059, 0.05], EIP: [0.059, 0.1], EDM: [0.062, 0.05],
-      FPL: [0.046, 0.12], EPL: [0.054, 0.1], EPB: [0.055, 0.12], APL: [0.046, 0.13],
-    } as Record<string, [number, number]>, '[L0 m, pennation rad]', 'APPROXIMATE: optimal fibre lengths and pennation of forearm muscles after Lieber et al. 1990 (wrist) and 1992 (fingers) and the MoBL table of Holzbaur et al. 2005 — values recalled to ≈ ±10 %, not re-checked against the original tables. Tendon slack length is derived from the model geometry (fibres at optimal length at mid excursion)'),
+      ...authorArchitectureParameters(),
+    } as Record<string, [number, number]>, '[L0 m, pennation rad]', 'All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)'),
+    /** MoBL-ARMS path points that the MuJoCo port (MyoArm) froze, restored in src/physics/mobl-path.ts */
+    pathRestoration: q({
+      PT: {
+        joint: 'pro_sup_r', before: 'PT-P2_r', moving: 'PT-P3_r', conditional: 'PT-P4_r', after: 'PT-P5_r',
+        movingQ: [-1.5708, 1.5708], movingX: [0.01884, 0.00554], movingY: [-0.06086, -0.06946], movingZ: [0.00506, -0.00944],
+        conditionalRange: [-1.5708, 0.509636], blendHalfWidth: 0.0436,
+      },
+    } as Record<string, { joint: string; before: string; moving: string; conditional: string; after: string; movingQ: [number, number]; movingX: [number, number]; movingY: [number, number]; movingZ: [number, number]; conditionalRange: [number, number]; blendHalfWidth: number }>,
+    '{site/joint names; movingQ rad; movingX/Y/Z m in the parent (ulna) frame; conditionalRange rad; blendHalfWidth rad}',
+    'MOBL_ARMS_41.osim (Holzbaur, Murray & Delp 2005 MoBL-ARMS, OpenSim 4.1 distribution): PT-P3 is a MovingPathPoint on the ulna, linear in pro_sup between the two tabulated ends; PT-P4 is a ConditionalPathPoint on the radius, active for pro_sup in conditionalRange. MyoArm froze P3 at its pro_sup = 0 value and kept P4 always active, which reverses the PT pronation moment arm beyond ≈64° pronation. The conditional switch is placed where the P4 detour is shortest (found at load, ≈19°; MoBL switches at 29.2° where the detour is 0.065 mm) and blended C¹ over ±blendHalfWidth so the length stays continuous and forces conservative (blend width: ESTIMATE). Length deviates from MoBL by ≤ 0.07 mm.'),
+    /** peak isometric force F0 (N) of every muscle; see the source note for the method */
+    muscleForce: q({
+      DELT1: 1142.6, DELT2: 1142.6, DELT3: 259.9, SUPSP: 487.8, INFSP: 1210.8, SUBSC: 1377.8, TMIN: 354.3, TMAJ: 425.4,
+      PECM1: 364.4, PECM2: 515.4, PECM3: 390.5, LAT1: 389.1, LAT2: 389.1, LAT3: 281.7, CORB: 242.5, TRIlong: 798.5,
+      TRIlat: 624.3, TRImed: 624.3, ANC: 350.0, SUP: 476.0, BIClong: 624.3, BICshort: 435.6, BRA: 987.3, BRD: 261.3,
+      ECRL: 304.9, ECRB: 100.5, ECU: 93.2, FCR: 74.0, FCU: 128.9, PL: 26.7, PT: 566.2, PQ: 75.5,
+      FDS5: 16.5, FDS4: 57.9, FDS3: 91.0, FDS2: 61.2, FDP5: 79.7, FDP4: 64.1, FDP3: 81.7, FDP2: 68.3,
+      EDC5: 13.1, EDC4: 34.0, EDC3: 35.3, EDC2: 18.3, EDM: 25.3, EIP: 21.7, EPL: 39.5, EPB: 14.2,
+      FPL: 77.2, APL: 59.5, RI2: 29.5, LU_RB2: 29.5, RI3: 19.9, LU_RB3: 32.1, RI4: 14.9, LU_RB4: 11.8,
+      RI5: 13.7, LU_RB5: 10.9, UI_UB2: 27.5, UI_UB3: 34.8, UI_UB4: 33.4, UI_UB5: 32.6, OP: 37.4,
+    } as Record<string, number>, 'N', 'Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026'),
+    /** 'MoBL' = muscleForce above; 'MyoArm' = the vendored MyoArm forces (kept for comparison) */
+    muscleForceSource: q('MoBL' as 'MoBL' | 'MyoArm', '-', 'Stage B: MyoArm forces kept only to reproduce earlier results'),
+    /** wrapping cylinder around the radius for the biceps (Stage B) */
+    radiusWraps: q({
+      BIC: { pos: [0.0016, -0.0299, 0.0022], axis: [-0.017161, 0.992666, -0.119668], radius: 0.0072, halfLength: 0.012 },
+      /** side of the neck the tendons wind around: unit direction ⟂ the axis (radius frame), anteromedial = toward the ulna */
+      bicSide: [0.707, -0.073, -0.703],
+      bicVia: { BIClong: [0.01400, -0.04140, 0.02220], BICshort: [0.01400, -0.04140, 0.02220] },
+    } as { BIC: { pos: number[]; axis: number[]; radius: number; halfLength: number }; bicSide: number[]; bicVia: Record<string, number[]> }, 'm (radius-body frame; via points in the ulna frame)', 'DERIVED FROM BONE GEOMETRY (the cylinder itself is not tuned to moment-arm data; the wrap SIDE was chosen against Haugstvedt 2001, see below): MyoArm lets the biceps tendons pass straight to the radius (MoBL modelled the insertion region with a moving path point, which the port froze), so at ≥ 70° pronation the biceps loses (and reverses) its supination moment arm, unlike cadaver measurements (Haugstvedt et al. 2001). The biceps tendons now wrap around the radius: a cylinder on the radius bone (meshes/radius.stl) with the cross-section centroid and mean radius at the insertion level (radial neck, 30 mm below the radial head, coaxial with the pronation axis within 1.7 mm). The biceps tendons enter via a point fixed to the ulna in the cubital fossa, 12 mm anterior to the radial-neck centre (bone radius 7.2 mm + ≈ half the tendon thickness; anatomical choice, not tuned), so the wrap engages as the radius rotates under them (a via point on the original path, 15 mm medial to the neck, made the tendon pass through the bone in strong supination and the path length jump by 52 mm at −48°). The wrap side (bicSide, anteromedial: toward the ulna, where the bicipitoradial bursa lies) is the one discrete choice; it agrees with anatomy and was CONFIRMED against Haugstvedt 2001 by scanning 8 sides (side 45° best, rms 2.4 mm), so Haugstvedt is partly calibration for this choice. Pronator teres: no wrap; its reversal was a conversion artefact, removed by restoring its MoBL path (pathRestoration).'),
     // ---- finger coupling structures
     optimalAtExcursion: q(0.6, 'fraction of MTU excursion', 'Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)'),
-    extensorHood: q({ pip0: 0.6, pip1: 0.3, dip0: 0.25, dip1: 0.35, pipRef: 0.6, dipRef: 0.3, lateralBandShare: 0.5, terminalMomentArm: 0.0022 } as Record<string, number>, 'fraction of extensor tension', 'SIMPLIFIED extensor hood: fraction of EDC/EIP/EDM tension reaching the PIP (central slip) = pip0 + pip1·sin(MCP flexion) and the DIP (terminal tendon) = dip0 + dip1·sin(MCP flexion); the rest is taken by the sagittal bands / proximal phalanx at the MCP. The hood glides distally and transmits more to the IP joints as the MCP flexes (Garcia-Elias et al. 1991; Valero-Cuevas et al. 1998 "Winslow\'s rhombus"); values are estimates. pipRef/dipRef (rad): IP angles at which the hood excursion matches the full tendon path (keeps the tendon slack length consistent). lateralBandShare: ESTIMATE of the fraction of lumbrical/interosseous tension that the lateral bands carry to the terminal tendon (the intrinsics insert into the hood; Valero-Cuevas et al. 1998); terminalMomentArm: DIP extension moment arm of the terminal tendon, An et al. 1983 (≈ 2.2 mm, index; scaled by digit)'),
-    juncturaeStiffness: q(3000, 'N/m', 'ESTIMATE: juncturae tendinum (von Schroeder & Botte 1995) are elastic bands between the extensor digitorum tendons EDC4↔EDC3 and EDC4↔EDC5. Modelled as springs between the tendon excursions (energy ½k·(Δe − slack)²): when finger 4 is lifted while 3 and 5 are flexed, the band takes over part of the EDC4 pull (Kilbreath & Gandevia 1994: finger-4 independence is the lowest)'),
+    extensorHood: q({ pip0: 0.6, pip1: 0.3, dip0: 0.25, dip1: 0.35, pipRef: 0.6, dipRef: 0.3, lateralBandShare: 0.5 } as Record<string, number>, '{pip0,pip1,dip0,dip1,lateralBandShare: dimensionless; pipRef,dipRef: rad}', 'SIMPLIFIED, ESTIMATED transmission inspired by Garcia-Elias et al. 1991 and Valero-Cuevas et al. 1998: cp and cd scale long-extensor IP excursion about reference angles; forces derive from L_native(T(q)), including MCP cross terms. Intrinsics use a native spatial-tendon terminal branch that reuses the corrected EDC DIP path, weighted by lateralBandShare via a pulley divisor. Rebuild the model after changing that share. Coefficients and branching topology are assumptions, not independently validated anatomy. The former constant terminalMomentArm torque addition has been removed.') ,
+    juncturaeStiffness: q(3000, 'N/m', 'ESTIMATE: independent passive springs between finger-only EDC3/EDC4 and EDC5/EDC4 effective excursions, relative to the relaxed reference. E = 0.5*k*max(abs(delta)-slack,0)^2; forces are its negative joint-angle gradient without clipping to active muscle force. Inspired by juncturae anatomy (von Schroeder & Botte); stiffness/topology require measurement and sensitivity checks.') ,
     juncturaeSlack: q(0.003, 'm', 'ESTIMATE: the bands are slack in the relaxed hand and for small differences in finger flexion around it'),
     holdForceGain: q(4, '1/(F0)', 'ESTIMATE: hold tool force feedback for elastic-tendon muscles: excitation += k·(F_target − F)/F0, compensating the activation and tendon-stretch lag'),
     fdpCommonBelly: q(0.4, 'excitation fraction', 'ESTIMATE: FDP slips to fingers 3–5 share a muscle belly (Leijnse 1997): exciting one slip also excites the neighbouring slips by this fraction'),
@@ -146,7 +173,7 @@ export const SIM = {
     holdIntegralRate: q(2, '1/s', 'ESTIMATE: integral rate of the hold tool (removes steady-state posture error within ≈ 0.5–1 s, like slow postural adaptation)'),
     holdControlPeriod: q(0.005, 's', 'Hold tool update period (100 Hz; muscle activation itself takes 10–40 ms)'),
     holdDampingRatio: q(0.7, '-', 'ESTIMATE: damping of the posture-holding impedance relative to critical'),
-    passiveForceScale: q(0.3, '× MyoArm fpmax', 'CALIBRATED: MyoArm\'s passive force–length curves hold a relaxed arm ≈ 20° forward with the elbow 42° flexed (deltoid 315 N passive). Scaled so a fully relaxed seated arm hangs with ≈ 15° elbow flexion and < 5° shoulder elevation, as observed in relaxed subjects; relative passive properties between muscles are kept'),
+    passiveForceScale: q(0.15, '× MyoArm fpmax', 'CALIBRATED: MyoArm\'s passive force–length curves hold a relaxed arm ≈ 20° forward with the elbow 42° flexed. Scaled so a fully relaxed seated arm hangs with ≈ 15° elbow flexion and < 5° shoulder elevation, as observed in relaxed subjects; relative passive properties between muscles are kept. RE-CALIBRATED in Stage B (27 Oct 2026) after the peak forces changed to Holzbaur/Jacobson: 0.3 → 0.15 (limp arm 15.1° → 5.5° elevation, elbow 14°; 0.2 gave 9.0°). Calibration, not validation'),
   },
 
   // ======================================================================= PHASE 2: PIANIST
@@ -219,3 +246,4 @@ export const SIM = {
 };
 
 export type SimConfig = typeof SIM;
+

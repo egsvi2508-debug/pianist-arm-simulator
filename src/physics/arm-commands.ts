@@ -142,6 +142,17 @@ export class ArmCommands extends WorkerCommands {
         } else for (let c = 0; c < 3; c++) pts[o + c] = wx[3 * (adr + k) + c];
         o += 3;
       }
+      // restored MoBL path (PT): draw the moving point where MoBL puts it and slide the conditional
+      // point onto the straight line as it drops out (the native wrap points keep their count)
+      const r = ms.restoration(i);
+      if (r?.tail && num[i] >= 3) {
+        const { moving, weight } = r.display(d.qpos);
+        const xp = d.xpos, xm = d.xmat, b = r.parentBody, e = o - 9, cnd = o - 6, aft = o - 3;
+        for (let c = 0; c < 3; c++) pts[e + c] = xp[3 * b + c] + xm[9 * b + 3 * c] * moving[0] + xm[9 * b + 3 * c + 1] * moving[1] + xm[9 * b + 3 * c + 2] * moving[2];
+        const u = [0, 1, 2].map((c) => pts[aft + c] - pts[e + c]), v = [0, 1, 2].map((c) => pts[cnd + c] - pts[e + c]);
+        const t = Math.min(1, Math.max(0, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / Math.max(1e-12, u[0] * u[0] + u[1] * u[1] + u[2] * u[2])));
+        for (let c = 0; c < 3; c++) pts[cnd + c] = weight * pts[cnd + c] + (1 - weight) * (pts[e + c] + t * u[c]);
+      }
     });
     return { num, pts };
   }

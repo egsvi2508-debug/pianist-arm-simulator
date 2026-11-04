@@ -1,5 +1,95 @@
 # STATUS
 
+## Stage B — mechanics (integrated: PR #3 + PR #4)
+
+Branch `stage-b/integrated` merges both Stage B attempts: ChatGPT's audit (PR #4:
+conservative extensor-hood, intrinsic-branch and juncturae transmissions; provenance
+inventory; sensitivity protocol; readiness gate) and Claude's (PR #3: documented muscle
+forces, radial biceps wrap, expected-failure harness, model checks). It then resolves
+PR #4's two blockers. Full account: `docs/STAGE_B.md`; evidence: the three
+`docs/stageB-*.json` reports.
+
+**What changed in the model**
+- Peak forces: Holzbaur 2005 Table 1 for the 50 MoBL muscles, Jacobson 1992 for the
+  13 intrinsics (MyoArm's forearm/hand forces were 2–10× too strong).
+- Fibre lengths and pennation of all 25 elastic-tendon muscles from recorded sources:
+  19 from Lieber's author compilation, the 5 wrist muscles from the original Lieber,
+  Fazeli & Botte 1990 Table I (read directly), PT from Holzbaur Table 1. Hill
+  L0 = measured × 2.7/2.2 (Holzbaur's sarcomere convention; reproduces his Table 1
+  within 3 %).
+- Biceps: a bone-derived wrapping cylinder on the radial neck. Both heads now supinate
+  over the whole rotation range (PR #4 found them pronating at 72–80°).
+- Pronator teres: its original MoBL path is restored (a moving point and a conditional
+  point that the MuJoCo port froze). PT now pronates over the whole range, including the
+  playing posture (it reversed beyond ≈ 64°). The correction is one scalar length, so
+  forces stay conservative; PT runs as an elastic-tendon Hill muscle for this.
+- Native passive-force scale re-calibrated 0.3 → 0.15 (limp arm) after the force change.
+
+**Verification:** 237/242 checks pass, 5 expected failures, 0 unexpected failures
+(piano 57/57, skeleton 28/28, muscles 60/60, playing 15/18 + 3 XFAIL, support 18/18,
+audit maths 45/45, model checks 14/16 + 2 XFAIL). All 34 sensitivity experiments
+complete; model regeneration byte-identical; typecheck and production build pass.
+Outputs: `shots/stageB/test-output.txt`.
+
+**Readiness gate:** `npm run audit:readiness` → **ready-for-review** (evidence current;
+B1 forearm directions; B2 provenance 25/25; B3 transmission consistency; B4 34/34
+sensitivity cases). This is an engineering screen for review, not biological validation.
+
+**Sensitivity findings (report only):** the middle-finger strike still sounds E4 in every
+case but is now dominated by the estimated juncturae (hammer 0.30–1.96 m/s across the
+stiffness/slack cases, baseline 1.29); the scripted index stroke no longer sounds its
+intended D4 in any case (C4 only), so that task needs re-deriving (Stage D).
+
+**Expected failures (visible, each with owner and reason; `tests/known-failures.ts`)**
+- Scripted presets (3): arm-weight drop now also sounds D#4; forearm rotation plays
+  C4 D4 C4 D4 D4 (PT now pronates strongly at the playing posture). Bursts were tuned on
+  the old mechanics; re-derived after Stage C.
+- PT lever vs Haugstvedt at 50–90° pronation: sign and shape right, 2.3–3.4 mm too large
+  at 50–70° (allowance 3 mm). Not fitted: those are validation data.
+- Fibre operating range: 11 elastic-tendon muscles reach 0.16–0.39 L0 at extreme combined
+  wrist+finger postures (geometry-derived tendon slack lengths). Piano postures are mid-range.
+
+**Remaining discrepancies and limits on claims**
+- PT pronation moments in the playing range are up to ≈ 2× too large (lever above).
+- Supinator moment arm is 2–3× the data.
+- Biceps outside the playing range: 8.9 vs 11.5 mm at neutral, 10–13 vs 0.7–4 mm in full
+  supination (the wrap side was chosen against the data, so the biceps comparison is
+  partly calibration).
+- Active intrinsic split UNRESOLVED: the radial RI/LU_RB allocation changes index PIP
+  extension 4.6× (table below); no Stage C/D claim may rest on intrinsic PIP-extension
+  magnitudes.
+- Other frozen MoBL points (FCU, FPL) are sized and small in the playing range; shoulder
+  ones are not audited (`docs/STAGE_B.md`).
+- Independent human validation is Stage D; muscle-only posture support is Stage C. The
+  presets still rely on joint servos.
+
+**Hand-intrinsic mapping (auditable):** forces are Jacobson et al. 1992 Table I PCSA × 2.2/2.7 × 45 N/cm².
+
+| Digit | Radial side | Radial total | RI : LU_RB (MyoArm proportion) | Ulnar side (UI_UB) |
+|---|---|---|---|---|
+| Index | DI1 1.50 cm² + Lum1 0.11 cm² | 59.0 N | 29.5 : 29.5 N (61:61) | PI2 0.75 cm² → 27.5 N |
+| Middle | DI2 1.34 + Lum2 0.08 | 52.0 N | 19.9 : 32.1 N (61:98) | DI3 0.95 → 34.8 N |
+| Ring | PI3 0.65 + Lum3 0.08 | 26.7 N | 14.9 : 11.8 N (97:77) | DI4 0.91 → 33.4 N |
+| Little | PI4 0.61 + Lum4 0.06 | 24.6 N | 13.7 : 10.9 N (60:48) | AbDM 0.89 → 32.6 N |
+
+OP (opponens pollicis): OpP 1.02 cm² → 37.4 N.
+
+**Active split sensitivity** (index intrinsics at full activation, playing posture; report only):
+
+| Split | MCP flexion | PIP extension |
+|---|---|---|
+| Documented split | 268 N·mm | −144 N·mm |
+| All radial force in RI2 | 298 N·mm | −51 N·mm |
+| All radial force in LU_RB2 | 239 N·mm | −237 N·mm |
+
+**V1 passive coupling sensitivity** (report only, nothing tuned): nominal II 0.901
+(Lang & Schieber 0.87, declared bound 0.80–0.95, evaluated at Stage D); juncturae
+stiffness ×0.5 → 0.878, ×2 → 0.907; all forces ±20 % → 0.896–0.905; radial split no effect.
+
+The Phase 3 descriptions below record the older implementation; this section
+supersedes their hood, intrinsic terminal-transmission, juncturae, muscle-force and
+compliant-architecture notes.
+
 | Phase | State | Critic scores per round (≥ 8 = pass) |
 |---|---|---|
 | 0 Spikes | done | n/a |
@@ -9,7 +99,7 @@
 | 4 Playing | done, review pending | |
 | 5 Visuals | **deferred** (at the user's request: purely visual; skipped to go straight to Phase 6) | |
 | 6 Polish | done (performance, README, clean reinstall; review not run) | |
-| **Execution plan** | docs/VISION.md (agreed by Claude and ChatGPT, PR #1). Stage A in progress | |
+| **Execution plan** | docs/VISION.md (agreed by Claude and ChatGPT, PR #1). Stage A done (PR #2); Stage B integrated (PR #3 + PR #4), in review | |
 
 ## Phase 5 — Visuals: DEFERRED
 Skipped at the user's request (purely visual), to go straight to Phase 6 after Phase 4. Not done: skinned arm/hand mesh with skin and nails, shirt torso, skin/anatomy toggle, the piano interior materials and the other Phase 1 visual carry-overs. Unfinished groundwork for a procedural skin (signed-distance surface from the simulated skeleton, marching cubes, linear-blend skinning) is kept in `deferred/phase5-skin.ts`; it is not built or type-checked.
@@ -60,8 +150,8 @@ Official MuJoCo WASM (`@mujoco/mujoco` 3.17.0) works in browser and Node; headle
 ## Phase 3 — Muscles
 **Works (`npm test`, `shots/phase3/test-output.txt`):**
 - 63 muscle–tendon units on the MyoArm (MoBL-ARMS + MyoHand) paths, with MuJoCo wrapping surfaces.
-  - **24 Hill models with an elastic tendon** (src/physics/hill.ts — Thelen 2003 curves, Millard 2013 damped equilibrium, fibre length integrated implicitly): ECRL ECRB ECU FCR FCU PL, FDS2–5, FDP2–5, EDC2–5, EDM, EIP, EPL, EPB, FPL, APL. Their force is applied along the same wrapped MuJoCo tendon path.
-  - **39 MuJoCo Hill muscles with a RIGID tendon** (MyoArm parameters): shoulder (deltoid ×3, rotator cuff, pectoralis ×3, latissimus ×3, teres major, coracobrachialis), elbow and forearm (biceps ×2, brachialis, brachioradialis, triceps ×3, anconeus, supinator, pronator teres and quadratus), hand intrinsics (lumbricals, radial/ulnar interossei ×4, opponens pollicis). Plainly: the brief asked for elastic tendons, and these 39 do not have them; their tendons are short relative to the fibres, except the biceps.
+  - **25 Hill models with an elastic tendon** (src/physics/hill.ts — Thelen 2003 curves, Millard 2013 damped equilibrium, fibre length integrated implicitly): ECRL ECRB ECU FCR FCU PL, FDS2–5, FDP2–5, EDC2–5, EDM, EIP, EPL, EPB, FPL, APL, and (since Stage B) PT on its restored MoBL path. Their force is applied along the same wrapped MuJoCo tendon path.
+  - **38 MuJoCo Hill muscles with a RIGID tendon** (MyoArm parameters; peak forces from Holzbaur/Jacobson since Stage B): shoulder (deltoid ×3, rotator cuff, pectoralis ×3, latissimus ×3, teres major, coracobrachialis), elbow and forearm (biceps ×2, brachialis, brachioradialis, triceps ×3, anconeus, supinator, pronator quadratus), hand intrinsics (lumbricals, radial/ulnar interossei ×4, opponens pollicis). Plainly: the brief asked for elastic tendons, and these 39 do not have them; their tendons are short relative to the fibres, except the biceps.
   - **Missing (simplified away)**: scapular stabilisers (trapezius, serratus anterior, rhomboids, levator scapulae — the girdle follows the humerus kinematically, so a raised shoulder is held by the posture tool, not by muscle); thenar APB, FPB, adductor pollicis; hypothenar ADM, FDM, ODM; palmar interossei as separate units (MyoHand's radial/ulnar interossei combine dorsal and palmar actions); EDC to the little finger is EDC5 plus EDM.
 - **Extensor hood (SIMPLIFIED)**: the long extensors act on the MCP and wrist through their full path. Only a fraction of their tension reaches the PIP (central slip) and the DIP (lateral bands → terminal tendon), and that fraction grows with MCP flexion. Lumbrical and interosseous tension also reaches the DIP through the lateral bands (half of it, over the 2.2 mm terminal-tendon lever, An 1983). The coefficients are estimates (config `extensorHood`). There is no separate Winslow-rhombus network, and the lumbrical origin is on bone, not on the FDP tendon.
 - **Juncturae tendinum** are springs between the finger-joint excursions of EDC3–EDC4 and EDC5–EDC4, slack in the relaxed hand. Lifting finger 4 alone drags fingers 3 and 5 (test).
@@ -206,4 +296,5 @@ All of this was revised after ChatGPT's Stage A review (via the Codex CLI).
 - later-stage criteria;
 - the list of calibration data;
 - gaps and measurement routes.
+
 

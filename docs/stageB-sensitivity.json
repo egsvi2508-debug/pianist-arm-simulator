@@ -1,0 +1,739 @@
+{
+  "status": "complete",
+  "protocol": "Existing middle-finger fingerStrike and index-finger singleStrokePreset tasks; within each task the activation schedule, timing, controller and piano settings are fixed. Initial posture and planner rerun per parameter case. Motor assistance is recorded. Outputs are NOT matched in loudness and this is NOT muscle-only play.",
+  "ranges": "Engineering uncertainty scenarios, not confidence intervals. Author mean +/- SD changes all 19 fibre lengths coherently, not a population sample. The five wrist fibre lengths +/- their measured between-specimen SD (SEM*sqrt(n), Lieber et al. 1990) in L0 terms (x 2.7/2.2); PT fibre length not varied. Force scale +/-20% (all muscles, PT included), fingertip stiffness +/-25%. Intrinsic branch near-zero uses divisor 1e12 and holds native normalization fixed.",
+  "materiality": "Priority flags fixed before running: note change, target-note hammer speed change >5%, or peak fingertip-force change >10%. These are engineering choices, not biological tolerances.",
+  "sha256": {
+    "public/model/arm_scene.xml": "a2303c5fcc278fc196d912b3e4b5a352b674385d42511607015f224951d97944",
+    "public/model/hill_muscles.json": "9f43f3e146f3d0f716eec5afb6bc62b448ff3e98ea5c47ce87106f36e79746a4",
+    "tools/stage-b-sensitivity.ts": "7cb0d37ab4c1f9ab64ac07047bb3ba2e82bd0155a6a05ac964518a2f1eb2bb6e",
+    "tools/stage-b-sensitivity-cases.ts": "271c3677865eb794adb9a9aaecfd19a6a6394c5ac178cef80dbf6b7b16e7e80b",
+    "config/sim.config.ts": "af4c2ae5855d594bfa37848ec84cb96ac13c4527e22cc07d2c85d38d98f80e3d",
+    "src/shared/muscle-architecture.ts": "0fad4d5c3b96e15e83ad2ad00ec0d6fee0e03ad48eb7a20af610627307d3b6ab",
+    "src/physics/muscles.ts": "768a9d42610e5f799b994c8c9bc1f102f6858307aa79365b4e1a22cfcda90b54",
+    "src/physics/hood-transmission.ts": "0fd8c08fcb1145f5f0f0e7360045cce5f0d4dffae41be1782d9b513f69a11bd6",
+    "src/physics/mobl-path.ts": "6a65bce1fbc32fea93d9c4757c6afee94568fe2ed0a4eea78665a7127e33f779",
+    "src/physics/technique.ts": "e29f29fd2f4b2e4acd32830cc20035f306bdca8ac891e76c30e20573e9fa6a35",
+    "src/physics/arm-commands.ts": "13b2ac982426fc582efd5e806670898adbfe9e6658c810c8b6cb60d0849f65fb"
+  },
+  "materially_changed": [
+    "fingerStrike/bands-half",
+    "fingerStrike/bands-double",
+    "fingerStrike/slack-zero",
+    "fingerStrike/slack-double",
+    "fingerStrike/pad-soft",
+    "fingerStrike/strength-low",
+    "fingerStrike/strength-high",
+    "indexStroke/strength-low"
+  ],
+  "results": [
+    {
+      "task": "fingerStrike",
+      "name": "baseline",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.285559119005831,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.285559119005831
+      ],
+      "peak_fingertip_N": 5.201783311348365,
+      "activation_integral_s": 0.3290264517045236,
+      "wrist_excursion_deg": 0.2362503817468844,
+      "elbow_motor_rms_Nm": 2.844712319279976,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "bands-half",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.6730989483386391,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.6730989483386391
+      ],
+      "peak_fingertip_N": 7.136890613822008,
+      "activation_integral_s": 0.3290264517045236,
+      "wrist_excursion_deg": 0.3758338534956036,
+      "elbow_motor_rms_Nm": 2.7647183399209214,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "bands-double",
+      "targetMidi": 64,
+      "target_hammer_m_s": 0.3026317204349107,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        0.3026317204349107
+      ],
+      "peak_fingertip_N": 3.3661959037806577,
+      "activation_integral_s": 0.3290264517045236,
+      "wrist_excursion_deg": 0.202172069341084,
+      "elbow_motor_rms_Nm": 2.9038308913709607,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "slack-zero",
+      "targetMidi": 64,
+      "target_hammer_m_s": 0.5385121431488575,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        0.5385121431488575
+      ],
+      "peak_fingertip_N": 3.680374889435608,
+      "activation_integral_s": 0.3290505943943606,
+      "wrist_excursion_deg": 0.20288347035546517,
+      "elbow_motor_rms_Nm": 2.8990937658681055,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "slack-double",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.9571277011556638,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.9571277011556638
+      ],
+      "peak_fingertip_N": 7.9941427625749215,
+      "activation_integral_s": 0.3290264517045236,
+      "wrist_excursion_deg": 0.40132787637586187,
+      "elbow_motor_rms_Nm": 2.717353485350112,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "fdp-zero",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.2692365796782008,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.2692365796782008
+      ],
+      "peak_fingertip_N": 5.18231099897605,
+      "activation_integral_s": 0.3171697392570203,
+      "wrist_excursion_deg": 0.2568649567941006,
+      "elbow_motor_rms_Nm": 2.845427127014408,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "fdp-double",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.286424102053767,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.286424102053767
+      ],
+      "peak_fingertip_N": 5.223797793195887,
+      "activation_integral_s": 0.3446670416354279,
+      "wrist_excursion_deg": 0.2110846240437061,
+      "elbow_motor_rms_Nm": 2.8437780714278516,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "pad-soft",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.3550178028205615,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.3550178028205615
+      ],
+      "peak_fingertip_N": 4.696664777691469,
+      "activation_integral_s": 0.32900859131314586,
+      "wrist_excursion_deg": 0.23898327033373157,
+      "elbow_motor_rms_Nm": 2.844952871320766,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "pad-stiff",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.2606214587860578,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.2606214587860578
+      ],
+      "peak_fingertip_N": 5.6149291046137,
+      "activation_integral_s": 0.3290533742078468,
+      "wrist_excursion_deg": 0.23329946355212794,
+      "elbow_motor_rms_Nm": 2.8446195368179983,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "intrinsic-share-zero",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.2684937836669414,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.2684937836669414
+      ],
+      "peak_fingertip_N": 5.162161869134454,
+      "activation_integral_s": 0.3291919720159338,
+      "wrist_excursion_deg": 0.23125948239997163,
+      "elbow_motor_rms_Nm": 2.847838926279909,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "intrinsic-share-one",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.287674857609274,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.287674857609274
+      ],
+      "peak_fingertip_N": 5.197209383190402,
+      "activation_integral_s": 0.3290067848375166,
+      "wrist_excursion_deg": 0.23795408010854047,
+      "elbow_motor_rms_Nm": 2.8440656393927117,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "wrist-fibres-low",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.2759228701611613,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.2759228701611613
+      ],
+      "peak_fingertip_N": 5.200656479743063,
+      "activation_integral_s": 0.329022426869127,
+      "wrist_excursion_deg": 0.23626032036719202,
+      "elbow_motor_rms_Nm": 2.8453299350062364,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "wrist-fibres-high",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.2856113800146107,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.2856113800146107
+      ],
+      "peak_fingertip_N": 5.20601074359416,
+      "activation_integral_s": 0.3290254100073934,
+      "wrist_excursion_deg": 0.2360301978138164,
+      "elbow_motor_rms_Nm": 2.843965649891893,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "author-fibres-minus-sd",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.241299164001102,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.241299164001102
+      ],
+      "peak_fingertip_N": 5.091282028561279,
+      "activation_integral_s": 0.3290235341771307,
+      "wrist_excursion_deg": 0.23803331185715182,
+      "elbow_motor_rms_Nm": 2.8438677450532155,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "author-fibres-plus-sd",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.3092149122468493,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.3092149122468493
+      ],
+      "peak_fingertip_N": 5.301017856734019,
+      "activation_integral_s": 0.32902485813566373,
+      "wrist_excursion_deg": 0.23440887770418284,
+      "elbow_motor_rms_Nm": 2.845069556380831,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "strength-low",
+      "targetMidi": 64,
+      "target_hammer_m_s": 0.8618903521274314,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        0.8618903521274314
+      ],
+      "peak_fingertip_N": 4.305409932649791,
+      "activation_integral_s": 0.32910210569102183,
+      "wrist_excursion_deg": 0.19374194935050504,
+      "elbow_motor_rms_Nm": 2.8179097312871795,
+      "assisted_joints": 29
+    },
+    {
+      "task": "fingerStrike",
+      "name": "strength-high",
+      "targetMidi": 64,
+      "target_hammer_m_s": 1.5950916685360597,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1901,
+      "notes": [
+        64
+      ],
+      "hammer_m_s": [
+        1.5950916685360597
+      ],
+      "peak_fingertip_N": 6.351854167341137,
+      "activation_integral_s": 0.3289899413958957,
+      "wrist_excursion_deg": 0.3400630021461475,
+      "elbow_motor_rms_Nm": 2.8578817192876933,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "baseline",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6778366523462719
+      ],
+      "peak_fingertip_N": 5.63216127870775,
+      "activation_integral_s": 0.21196508217831606,
+      "wrist_excursion_deg": 0.12737172569646704,
+      "elbow_motor_rms_Nm": 2.573734241513928,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "bands-half",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6778366523462719
+      ],
+      "peak_fingertip_N": 5.63216127870775,
+      "activation_integral_s": 0.21196508217831606,
+      "wrist_excursion_deg": 0.12737172569646704,
+      "elbow_motor_rms_Nm": 2.573734241513928,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "bands-double",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6778366523462719
+      ],
+      "peak_fingertip_N": 5.63216127870775,
+      "activation_integral_s": 0.21196508217831606,
+      "wrist_excursion_deg": 0.12737172569646704,
+      "elbow_motor_rms_Nm": 2.573734241513928,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "slack-zero",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6769288960790153
+      ],
+      "peak_fingertip_N": 5.632491659415487,
+      "activation_integral_s": 0.21198925285539283,
+      "wrist_excursion_deg": 0.12720884838457724,
+      "elbow_motor_rms_Nm": 2.574303607219955,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "slack-double",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6778366523462719
+      ],
+      "peak_fingertip_N": 5.63216127870775,
+      "activation_integral_s": 0.21196508217831606,
+      "wrist_excursion_deg": 0.12737172569646704,
+      "elbow_motor_rms_Nm": 2.573734241513928,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "fdp-zero",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6778366523462719
+      ],
+      "peak_fingertip_N": 5.63216127870775,
+      "activation_integral_s": 0.21196508217831606,
+      "wrist_excursion_deg": 0.12737172569646704,
+      "elbow_motor_rms_Nm": 2.573734241513928,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "fdp-double",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6778366523462719
+      ],
+      "peak_fingertip_N": 5.63216127870775,
+      "activation_integral_s": 0.21196508217831606,
+      "wrist_excursion_deg": 0.12737172569646704,
+      "elbow_motor_rms_Nm": 2.573734241513928,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "pad-soft",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6885166181414842
+      ],
+      "peak_fingertip_N": 5.567693361558917,
+      "activation_integral_s": 0.21194721914741887,
+      "wrist_excursion_deg": 0.12343821432213575,
+      "elbow_motor_rms_Nm": 2.572401357516057,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "pad-stiff",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6182850426804483
+      ],
+      "peak_fingertip_N": 5.741890675340217,
+      "activation_integral_s": 0.21199201694300276,
+      "wrist_excursion_deg": 0.1261279360581411,
+      "elbow_motor_rms_Nm": 2.5638833540998816,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "intrinsic-share-zero",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.7016921991979004
+      ],
+      "peak_fingertip_N": 5.620900098444948,
+      "activation_integral_s": 0.21213089658548406,
+      "wrist_excursion_deg": 0.1270896244796491,
+      "elbow_motor_rms_Nm": 2.574075179603495,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "intrinsic-share-one",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6465475906787609
+      ],
+      "peak_fingertip_N": 5.680601670368682,
+      "activation_integral_s": 0.21194541771596187,
+      "wrist_excursion_deg": 0.12833451992552858,
+      "elbow_motor_rms_Nm": 2.563060929592813,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "wrist-fibres-low",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6778079080527676
+      ],
+      "peak_fingertip_N": 5.631755541242376,
+      "activation_integral_s": 0.2119610523016149,
+      "wrist_excursion_deg": 0.12733241317762012,
+      "elbow_motor_rms_Nm": 2.573870621165832,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "wrist-fibres-high",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6777059047353962
+      ],
+      "peak_fingertip_N": 5.631878356974947,
+      "activation_integral_s": 0.21196403763559507,
+      "wrist_excursion_deg": 0.12737792714474994,
+      "elbow_motor_rms_Nm": 2.5737108573112253,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "author-fibres-minus-sd",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.6156110185929843
+      ],
+      "peak_fingertip_N": 5.666153778068258,
+      "activation_integral_s": 0.21196216814909766,
+      "wrist_excursion_deg": 0.1255233993839533,
+      "elbow_motor_rms_Nm": 2.562864728692596,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "author-fibres-plus-sd",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        0.7291486420377176
+      ],
+      "peak_fingertip_N": 5.631734393822061,
+      "activation_integral_s": 0.21196348301874957,
+      "wrist_excursion_deg": 0.1285229461468127,
+      "elbow_motor_rms_Nm": 2.5734850568574683,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "strength-low",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [],
+      "completed": true,
+      "steps": 1501,
+      "notes": [],
+      "hammer_m_s": [],
+      "peak_fingertip_N": 5.810289412717269,
+      "activation_integral_s": 0.21204074398364336,
+      "wrist_excursion_deg": 0.10754809392106068,
+      "elbow_motor_rms_Nm": 2.570276720607236,
+      "assisted_joints": 29
+    },
+    {
+      "task": "indexStroke",
+      "name": "strength-high",
+      "targetMidi": 62,
+      "target_hammer_m_s": null,
+      "unexpected_notes": [
+        60
+      ],
+      "completed": true,
+      "steps": 1501,
+      "notes": [
+        60
+      ],
+      "hammer_m_s": [
+        1.1188817550841303
+      ],
+      "peak_fingertip_N": 6.015140288873347,
+      "activation_integral_s": 0.2119285704133747,
+      "wrist_excursion_deg": 0.14701964985243565,
+      "elbow_motor_rms_Nm": 2.5806730470685957,
+      "assisted_joints": 29
+    }
+  ]
+}

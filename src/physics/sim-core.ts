@@ -30,6 +30,9 @@ export class SimCore {
   preStep: ((core: SimCore) => void)[] = [];
   postStep: ((core: SimCore) => void)[] = [];
 
+  /** Owned scratch resources, released before the model itself. */
+  onDispose: (() => void)[] = [];
+
   static async create(opts: SimCoreOptions): Promise<SimCore> {
     const core = new SimCore();
     const mj = await getMujoco(opts.wasmUrl);
@@ -73,6 +76,7 @@ export class SimCore {
 
   /** Frees the WASM model and data (tests create many simulations in one process). */
   dispose() {
+    for (const release of this.onDispose.splice(0)) release();
     this.preStep.length = 0;
     this.data.delete();
     this.model.delete();
@@ -104,3 +108,4 @@ export class SimCore {
     return false;
   }
 }
+

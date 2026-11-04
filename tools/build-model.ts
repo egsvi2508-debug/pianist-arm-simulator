@@ -10,6 +10,7 @@ import { SIM } from '../config/sim.config';
 import { pianoMjcf } from '../src/shared/piano-mjcf';
 import { buildArmScene, CompiledInertia, CompiledMuscle } from './arm-mjcf';
 import { getMujoco } from '../src/physics/mujoco-loader';
+import { pathRestorations } from '../src/physics/mobl-path';
 import { SIM as SIMCFG } from '../config/sim.config';
 
 const OUT = path.resolve('public/model');
@@ -79,6 +80,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (n.startsWith('servo_') || model.actuator_trntype[a] !== mj.mjtTrn.mjTRN_TENDON.value) continue;
       names.push(n); tid.push(model.actuator_trnid[2 * a]);
     }
+    // restored MoBL paths: the effective length (native + hinge-only correction) sets the range
+    const restored = pathRestorations(mj, model, (n) => { const k = names.indexOf(n); return k < 0 ? undefined : mj.mj_id2name(model, mj.mjtObj.mjOBJ_TENDON.value, tid[k]); });
+    const correction = names.map((n) => restored.get(n));
     const lo = names.map(() => Infinity), hi = names.map(() => -Infinity);
     const armJ: number[] = [];
     const first = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, 'humerus_r');
@@ -87,7 +91,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (let s = 0; s < 4000; s++) {
       for (const j of armJ) { const a = model.jnt_range[2 * j], b2 = model.jnt_range[2 * j + 1]; d.qpos[model.jnt_qposadr[j]] = a + (b2 - a) * (s < 8 ? (s % 2) : rnd()); }
       mj.mj_kinematics(model, d); mj.mj_comPos(model, d); mj.mj_tendon(model, d);
-      tid.forEach((t, k) => { const L = d.ten_length[t]; lo[k] = Math.min(lo[k], L); hi[k] = Math.max(hi[k], L); });
+      tid.forEach((t, k) => { const L = d.ten_length[t] + (correction[k] ? correction[k]!.delta(d.qpos)[0] : 0); lo[k] = Math.min(lo[k], L); hi[k] = Math.max(hi[k], L); });
     }
     names.forEach((n, k) => mtuRange.set(n, [lo[k], hi[k]]));
     d.delete();

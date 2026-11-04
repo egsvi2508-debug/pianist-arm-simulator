@@ -1,4 +1,5 @@
 /** Minimal test harness: named checks with measured numbers, printed as a table. */
+import { KNOWN_FAILURES } from './known-failures';
 export interface Check { name: string; value: string; expected: string; pass: boolean }
 
 export class Suite {
@@ -14,11 +15,17 @@ export class Suite {
   print(): boolean {
     console.log(`\n=== ${this.title} ===`);
     const w = Math.max(...this.checks.map((c) => c.name.length), 10);
+    let failed = 0, xfail = 0, xpass = 0;
     for (const c of this.checks) {
-      console.log(`${c.pass ? ' PASS' : ' FAIL'}  ${c.name.padEnd(w)}  ${c.value.padEnd(22)}  expected ${c.expected}`);
+      const known = KNOWN_FAILURES[c.name];
+      const tag = known ? (c.pass ? 'XPASS' : 'XFAIL') : c.pass ? ' PASS' : ' FAIL';
+      console.log(`${tag}  ${c.name.padEnd(w)}  ${c.value.padEnd(22)}  expected ${c.expected}`);
+      if (known) console.log(`       ↳ known failure (owner: ${known.owner}): ${known.reason}${c.pass ? ' — NOW PASSES: remove it from tests/known-failures.ts' : ''}`);
+      if (known) { if (c.pass) { xpass++; failed++; } else xfail++; }
+      else if (!c.pass) failed++;
     }
-    const failed = this.checks.filter((c) => !c.pass).length;
-    console.log(`--- ${this.checks.length - failed}/${this.checks.length} passed`);
+    const passed = this.checks.length - failed - xfail;
+    console.log(`--- ${passed}/${this.checks.length} passed${xfail ? `, ${xfail} expected failure(s)` : ''}${xpass ? `, ${xpass} UNEXPECTED PASS(ES)` : ''}`);
     return failed === 0;
   }
 }

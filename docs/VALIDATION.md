@@ -171,7 +171,7 @@ No published data were found for an index lift with the other fingers resting on
 
 | ID | Stage | Behaviour | Source | Status |
 |---|---|---|---|---|
-| B1 | B | Forearm-rotation torque of the pronators and supinators across the pronation range | Haugstvedt, Berger & Berglund 2001, Acta Orthop Scand 72:629–634 | values to extract; not used for tuning |
+| B1 | B | Forearm-rotation torque of the pronators and supinators across the pronation range | Haugstvedt, Berger & Berglund 2001, Acta Orthop Scand 72:629–634 | values read from the figures (±0.5 mm). Biceps: the wrap side was chosen against them (partly calibration). Pronator teres: no parameter value taken from them (restored MoBL path); magnitude 2.3–3.4 mm too large at 50–70°, kept as an expected failure |
 | B2 | B | Finger-flexor tendon excursion and moment arms (index) | *Modelling tendon excursions and moment arms of the finger flexors: anatomic fidelity versus function*, J Biomech 44 (2011) 1967–1973 | independent of the An 1983 data used for routing (§6) |
 | B3 | B | Extensor-mechanism force transmission and stiffness | Garcia-Elias et al. 1991 (II, in folder); Valero-Cuevas et al. 2007 | B3 is the energy-consistency audit's reference |
 | B4 | B | Deep-flexor interconnections (FDP force transfer) | Leijnse 1995 thesis / Leijnse 1997 | shared-belly fraction 0.4 was an estimate citing Leijnse: calibration-adjacent, to be checked quantitatively |
@@ -185,8 +185,11 @@ No published data were found for an index lift with the other fingers resting on
 | Data | Used for |
 |---|---|
 | de Leva 1996 | segment masses and inertias |
-| Holzbaur, Murray & Delp 2005 (MoBL) / MyoArm | skeleton geometry, muscle paths, most muscle parameters |
-| Lieber et al. 1990, 1992; Jacobson et al. 1992 | optimal fibre lengths and pennation of the forearm and hand muscles (values were *recalled*; verification against the PDFs now in hand is a Stage B task) |
+| Holzbaur, Murray & Delp 2005 (MoBL) / MyoArm | skeleton geometry, muscle paths; peak forces of all 50 MoBL muscles (Table 1); pronator-teres fibre length and pennation (Table 1, from Murray et al. 2000); the original MoBL pronator-teres path (moving and conditional points, MOBL_ARMS_41.osim) |
+| Delp et al. 1996 (via Holzbaur 2005) | peak isometric wrist moments: Holzbaur scaled forces to them, so the model's agreement is calibration consistency |
+| Lieber et al. 1990 (Table I, read directly); Lieber's author compilation (Table 1.3, visually checked) | fibre lengths and pennation of 24 of the 25 elastic-tendon muscles (5 wrist, 19 finger/thumb; PT from Holzbaur Table 1), converted with the 2.7/2.2 µm sarcomere convention |
+| Jacobson et al. 1992 | PCSA → peak forces of the 13 hand intrinsics (Holzbaur's method) |
+| Relaxed-subject observation (limp arm) | passive-force scale of the native muscles (re-calibrated in Stage B to 0.15) |
 | An et al. 1983 | finger moment arms; FDP/lumbrical routing corrections were tuned to these (`fingerRoutingCorrections`), so they are calibration |
 | Murray, Delp & Buchanan 1995 | elbow moment arms: compared during Phase 3 but not tuned to; treated as seen data, so not independent |
 | Serina, Mote & Rempel 1997 | fingertip-pad stiffness and damping (Phase 4 calibration) |

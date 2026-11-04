@@ -1,0 +1,3888 @@
+{
+  "scope": "Kinematic self-consistency only; mesh-free scratch model; no dynamics or empirical validation.",
+  "reference": "public/model/arm_scene.xml and hill_muscles.json; regenerate with build:model after geometry/config changes",
+  "sha256": {
+    "public/model/arm_scene.xml": "a2303c5fcc278fc196d912b3e4b5a352b674385d42511607015f224951d97944",
+    "public/model/hill_muscles.json": "9f43f3e146f3d0f716eec5afb6bc62b448ff3e98ea5c47ce87106f36e79746a4",
+    "config/sim.config.ts": "af4c2ae5855d594bfa37848ec84cb96ac13c4527e22cc07d2c85d38d98f80e3d",
+    "src/physics/muscles.ts": "768a9d42610e5f799b994c8c9bc1f102f6858307aa79365b4e1a22cfcda90b54",
+    "src/physics/hood-transmission.ts": "0fd8c08fcb1145f5f0f0e7360045cce5f0d4dffae41be1782d9b513f69a11bd6",
+    "src/physics/mobl-path.ts": "6a65bce1fbc32fea93d9c4757c6afee94568fe2ed0a4eea78665a7127e33f779",
+    "tools/arm-mjcf.ts": "aaea8e03fe078b8f6a238b6ffd54d4c3a4210f93e16eabde49469570f80af1fa",
+    "src/shared/muscle-architecture.ts": "0fad4d5c3b96e15e83ad2ad00ec0d6fee0e03ad48eb7a20af610627307d3b6ab"
+  },
+  "derivative_step_rad": 0.00001,
+  "fine_step_rad": 0.000005,
+  "coordinates": "Independent hinge coordinates with other qpos fixed. Equality constraints are not imposed during differentiation.",
+  "units": "row, derivative, mismatch and convergence: m/rad; curl: m/rad^2; loop work: J/N.",
+  "interpretation": "Nonzero mismatch or curl flags inconsistent force/length transmission. No biological pass thresholds are inferred.",
+  "compliant_parameter_inventory": [
+    {
+      "muscle": "ECRL",
+      "F0_N": 304.9,
+      "L0_m": 0.0936409090909091,
+      "pennation_rad": 0.04363323129985824,
+      "tendon_slack_m": 0.23157778801189693,
+      "configured_L0_m": 0.0936409090909091,
+      "configured_pennation_rad": 0.04363323129985824,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "ECRL",
+        "n": 5,
+        "fiberMm": 76.3,
+        "fiberSemMm": 5.9,
+        "angleDeg": 2.5,
+        "angleSemDeg": 0.7,
+        "csaMm2": 146
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "ECRB",
+      "F0_N": 100.5,
+      "L0_m": 0.058540909090909095,
+      "pennation_rad": 0.15533430342749532,
+      "tendon_slack_m": 0.23028970311239402,
+      "configured_L0_m": 0.058540909090909095,
+      "configured_pennation_rad": 0.15533430342749532,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "ECRB",
+        "n": 5,
+        "fiberMm": 47.7,
+        "fiberSemMm": 3.7,
+        "angleDeg": 8.9,
+        "angleSemDeg": 2,
+        "csaMm2": 273
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "ECU",
+      "F0_N": 93.2,
+      "L0_m": 0.06222272727272728,
+      "pennation_rad": 0.061086523819801536,
+      "tendon_slack_m": 0.23779950553790555,
+      "configured_L0_m": 0.06222272727272728,
+      "configured_pennation_rad": 0.061086523819801536,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "ECU",
+        "n": 5,
+        "fiberMm": 50.7,
+        "fiberSemMm": 2.5,
+        "angleDeg": 3.5,
+        "angleSemDeg": 0.3,
+        "csaMm2": 260
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FCR",
+      "F0_N": 74,
+      "L0_m": 0.06283636363636365,
+      "pennation_rad": 0.054105206811824215,
+      "tendon_slack_m": 0.24808731357120867,
+      "configured_L0_m": 0.06283636363636365,
+      "configured_pennation_rad": 0.054105206811824215,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "FCR",
+        "n": 5,
+        "fiberMm": 51.2,
+        "fiberSemMm": 1.9,
+        "angleDeg": 3.1,
+        "angleSemDeg": 1.2,
+        "csaMm2": 199
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FCU",
+      "F0_N": 128.9,
+      "L0_m": 0.05093181818181818,
+      "pennation_rad": 0.2111848394913139,
+      "tendon_slack_m": 0.2600245682225786,
+      "configured_L0_m": 0.05093181818181818,
+      "configured_pennation_rad": 0.2111848394913139,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Original journal table read directly: Lieber, Fazeli & Botte 1990, J Hand Surg 15A:244, Table I (mean ± SEM, n = 5; normalised to 2.2 µm)",
+      "author_measurement": {
+        "row": "FCU",
+        "n": 5,
+        "fiberMm": 41.5,
+        "fiberSemMm": 2.3,
+        "angleDeg": 12.1,
+        "angleSemDeg": 0.6,
+        "csaMm2": 342
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "PL",
+      "F0_N": 26.7,
+      "L0_m": 0.06418636363636364,
+      "pennation_rad": 0.061086523819801536,
+      "tendon_slack_m": 0.2711544199195765,
+      "configured_L0_m": 0.06418636363636364,
+      "configured_pennation_rad": 0.061086523819801536,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "PL",
+        "n": 6,
+        "fiberMm": 52.3,
+        "fiberSdMm": 3.1,
+        "angleDeg": 3.5,
+        "angleSdDeg": 1.2
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "PT",
+      "F0_N": 566.2,
+      "L0_m": 0.049,
+      "pennation_rad": 0.17453292519943295,
+      "tendon_slack_m": 0.10186120641303568,
+      "configured_L0_m": 0.049,
+      "configured_pennation_rad": 0.17453292519943295,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Secondary table read directly: Holzbaur, Murray & Delp 2005, Ann Biomed Eng 33:829, Table 1 (footnote d: Murray et al. 2000); Murray et al. 2000 itself NOT checked",
+      "author_measurement": {
+        "row": "Pronator teres (footnote d: Murray et al. 2000)",
+        "fiberMmAt27um": 49,
+        "angleDeg": 10,
+        "pcsaCm2": 4,
+        "tendonSlackMm": 98
+      },
+      "L0_convention": "Hill L0 = Holzbaur Table 1 fibre length, already normalised to 2.7 µm (no renormalisation); Holzbaur tendon slack 98 mm vs this model 101.9 mm",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FDS5",
+      "F0_N": 16.5,
+      "L0_m": 0.05203636363636364,
+      "pennation_rad": 0.08552113334772216,
+      "tendon_slack_m": 0.3390084161035587,
+      "configured_L0_m": 0.05203636363636364,
+      "configured_pennation_rad": 0.08552113334772216,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "FDS S",
+        "n": 9,
+        "fiberMm": 42.4,
+        "fiberSdMm": 2.2,
+        "angleDeg": 4.9,
+        "angleSdDeg": 0.7
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FDS4",
+      "F0_N": 57.9,
+      "L0_m": 0.07375909090909091,
+      "pennation_rad": 0.07504915783575616,
+      "tendon_slack_m": 0.32128125443795613,
+      "configured_L0_m": 0.07375909090909091,
+      "configured_pennation_rad": 0.07504915783575616,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "FDS R",
+        "n": 9,
+        "fiberMm": 60.1,
+        "fiberSdMm": 2.7,
+        "angleDeg": 4.3,
+        "angleSdDeg": 0.6
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FDS3",
+      "F0_N": 91,
+      "L0_m": 0.0746181818181818,
+      "pennation_rad": 0.12042771838760874,
+      "tendon_slack_m": 0.2857625322272614,
+      "configured_L0_m": 0.0746181818181818,
+      "configured_pennation_rad": 0.12042771838760874,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "FDS M",
+        "n": 9,
+        "fiberMm": 60.8,
+        "fiberSdMm": 3.9,
+        "angleDeg": 6.9,
+        "angleSdDeg": 0.7
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FDS2",
+      "F0_N": 61.2,
+      "L0_m": 0.08296363636363635,
+      "pennation_rad": 0.0994837673636768,
+      "tendon_slack_m": 0.280552567116369,
+      "configured_L0_m": 0.08296363636363635,
+      "configured_pennation_rad": 0.0994837673636768,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "FDS I (C): combined bellies, not either individual belly",
+        "n": 6,
+        "fiberMm": 67.6,
+        "fiberSdMm": 2.8,
+        "angleDeg": 5.7,
+        "angleSdDeg": 0.2
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FDP5",
+      "F0_N": 79.7,
+      "L0_m": 0.07449545454545455,
+      "pennation_rad": 0.1361356816555577,
+      "tendon_slack_m": 0.2954594979675351,
+      "configured_L0_m": 0.07449545454545455,
+      "configured_pennation_rad": 0.1361356816555577,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "FDP S",
+        "n": 9,
+        "fiberMm": 60.7,
+        "fiberSdMm": 3.9,
+        "angleDeg": 7.8,
+        "angleSdDeg": 0.9
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FDP4",
+      "F0_N": 64.1,
+      "L0_m": 0.07928181818181818,
+      "pennation_rad": 0.11868238913561441,
+      "tendon_slack_m": 0.30773583498843127,
+      "configured_L0_m": 0.07928181818181818,
+      "configured_pennation_rad": 0.11868238913561441,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "FDP R",
+        "n": 9,
+        "fiberMm": 64.6,
+        "fiberSdMm": 2.6,
+        "angleDeg": 6.8,
+        "angleSdDeg": 0.5
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FDP3",
+      "F0_N": 81.7,
+      "L0_m": 0.08394545454545456,
+      "pennation_rad": 0.0994837673636768,
+      "tendon_slack_m": 0.29022838529806466,
+      "configured_L0_m": 0.08394545454545456,
+      "configured_pennation_rad": 0.0994837673636768,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "FDP M",
+        "n": 9,
+        "fiberMm": 68.4,
+        "fiberSdMm": 2.7,
+        "angleDeg": 5.7,
+        "angleSdDeg": 0.3
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FDP2",
+      "F0_N": 68.3,
+      "L0_m": 0.07535454545454547,
+      "pennation_rad": 0.12566370614359174,
+      "tendon_slack_m": 0.3002260733134817,
+      "configured_L0_m": 0.07535454545454547,
+      "configured_pennation_rad": 0.12566370614359174,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "FDP I",
+        "n": 9,
+        "fiberMm": 61.4,
+        "fiberSdMm": 2.4,
+        "angleDeg": 7.2,
+        "angleSdDeg": 0.7
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "EDC5",
+      "F0_N": 13.1,
+      "L0_m": 0.06492272727272727,
+      "pennation_rad": 0.041887902047863905,
+      "tendon_slack_m": 0.3470635192061854,
+      "configured_L0_m": 0.06492272727272727,
+      "configured_pennation_rad": 0.041887902047863905,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "EDC S",
+        "n": 6,
+        "fiberMm": 52.9,
+        "fiberSdMm": 5.2,
+        "angleDeg": 2.4,
+        "angleSdDeg": 0.7
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "EDC4",
+      "F0_N": 34,
+      "L0_m": 0.06283636363636365,
+      "pennation_rad": 0.05585053606381855,
+      "tendon_slack_m": 0.3710092144677968,
+      "configured_L0_m": 0.06283636363636365,
+      "configured_pennation_rad": 0.05585053606381855,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "EDC R",
+        "n": 7,
+        "fiberMm": 51.2,
+        "fiberSdMm": 1.8,
+        "angleDeg": 3.2,
+        "angleSdDeg": 0.54
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "EDC3",
+      "F0_N": 35.3,
+      "L0_m": 0.07216363636363636,
+      "pennation_rad": 0.05585053606381855,
+      "tendon_slack_m": 0.36544795179402956,
+      "configured_L0_m": 0.07216363636363636,
+      "configured_pennation_rad": 0.05585053606381855,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "EDC M",
+        "n": 5,
+        "fiberMm": 58.8,
+        "fiberSdMm": 3.5,
+        "angleDeg": 3.2,
+        "angleSdDeg": 1
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "EDC2",
+      "F0_N": 18.3,
+      "L0_m": 0.06983181818181818,
+      "pennation_rad": 0.054105206811824215,
+      "tendon_slack_m": 0.365191215606593,
+      "configured_L0_m": 0.06983181818181818,
+      "configured_pennation_rad": 0.054105206811824215,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "EDC I",
+        "n": 8,
+        "fiberMm": 56.9,
+        "fiberSdMm": 3.6,
+        "angleDeg": 3.1,
+        "angleSdDeg": 0.5
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "EDM",
+      "F0_N": 25.3,
+      "L0_m": 0.06786818181818181,
+      "pennation_rad": 0.04537856055185257,
+      "tendon_slack_m": 0.34174138925951886,
+      "configured_L0_m": 0.06786818181818181,
+      "configured_pennation_rad": 0.04537856055185257,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "EDQ",
+        "n": 7,
+        "fiberMm": 55.3,
+        "fiberSdMm": 3.7,
+        "angleDeg": 2.6,
+        "angleSdDeg": 0.6
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "EIP",
+      "F0_N": 21.7,
+      "L0_m": 0.0594,
+      "pennation_rad": 0.10995574287564275,
+      "tendon_slack_m": 0.21728589145140528,
+      "configured_L0_m": 0.0594,
+      "configured_pennation_rad": 0.10995574287564275,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "EIP",
+        "n": 6,
+        "fiberMm": 48.4,
+        "fiberSdMm": 2.3,
+        "angleDeg": 6.3,
+        "angleSdDeg": 0.8
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "EPL",
+      "F0_N": 39.5,
+      "L0_m": 0.053509090909090916,
+      "pennation_rad": 0.09773843811168245,
+      "tendon_slack_m": 0.2638703096424299,
+      "configured_L0_m": 0.053509090909090916,
+      "configured_pennation_rad": 0.09773843811168245,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "EPL",
+        "n": 7,
+        "fiberMm": 43.6,
+        "fiberSdMm": 2.6,
+        "angleDeg": 5.6,
+        "angleSdDeg": 1.3
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "EPB",
+      "F0_N": 14.2,
+      "L0_m": 0.0675,
+      "pennation_rad": 0.12566370614359174,
+      "tendon_slack_m": 0.13195765862728254,
+      "configured_L0_m": 0.0675,
+      "configured_pennation_rad": 0.12566370614359174,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "EPB",
+        "n": 9,
+        "fiberMm": 55,
+        "fiberSdMm": 7.5,
+        "angleDeg": 7.2,
+        "angleSdDeg": 4.4
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "FPL",
+      "F0_N": 77.2,
+      "L0_m": 0.05535,
+      "pennation_rad": 0.12042771838760874,
+      "tendon_slack_m": 0.23314930865409686,
+      "configured_L0_m": 0.05535,
+      "configured_pennation_rad": 0.12042771838760874,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "FPL",
+        "n": 9,
+        "fiberMm": 45.1,
+        "fiberSdMm": 2.1,
+        "angleDeg": 6.9,
+        "angleSdDeg": 0.2
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    },
+    {
+      "muscle": "APL",
+      "F0_N": 59.5,
+      "L0_m": 0.07130454545454547,
+      "pennation_rad": 0.1308996938995747,
+      "tendon_slack_m": 0.1451229997837867,
+      "configured_L0_m": 0.07130454545454547,
+      "configured_pennation_rad": 0.1308996938995747,
+      "provenance": "All 25 elastic-tendon muscles from traceable measurements (src/shared/muscle-architecture.ts): 19 from Lieber’s author compilation (Table 1.3; final 1992 journal table not inspected), the 5 wrist muscles (FCR, FCU, ECRL, ECRB, ECU) from the original Lieber, Fazeli & Botte 1990 Table I (read directly), and the pronator teres from Holzbaur et al. 2005 Table 1 (Murray et al. 2000 data, already at 2.7 µm; PT is elastic-tendon so that its restored MoBL path length can drive it, see pathRestoration). Lieber’s fibre lengths are normalised to 2.2 µm sarcomere length; Hill L0 = measured × 2.7/2.2 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005 convention), which reproduces Holzbaur’s Table 1. Tendon slack length is derived from the model geometry (fibres at optimal length at a set fraction of the MTU excursion)",
+      "original_table_verification": "Author compilation visually checked; final journal table NOT checked",
+      "author_measurement": {
+        "row": "AbPL",
+        "n": 9,
+        "fiberMm": 58.1,
+        "fiberSdMm": 7.4,
+        "angleDeg": 7.5,
+        "angleSdDeg": 2
+      },
+      "L0_convention": "Hill L0 = measured fibre length (normalised to 2.2 µm sarcomere length) × 1.2273 (optimal sarcomere length 2.7 µm, Holzbaur et al. 2005)",
+      "F0_provenance": "Shoulder, elbow, forearm, wrist and extrinsic finger/thumb muscles: Holzbaur, Murray & Delp 2005, Table 1 (PCSA × specific tension, 45 N/cm² for forearm and hand, 140 N/cm² for elbow and shoulder; the model reproduced measured peak wrist flexion/extension moments, 10.7/7.3 vs 11/6.5 N·m). Hand intrinsics: Jacobson et al. 1992, Table I PCSA, renormalised to 2.7 µm sarcomere length (× 2.2/2.7) × 45 N/cm² (Holzbaur’s method). MyoHand lumps muscles by insertion: RI = radial interosseous (proximal phalanx), LU_RB = lumbrical + radial lateral-band fibres, UI_UB = ulnar interosseous (ADM for the little finger). The radial-side total (radial interosseous + lumbrical; index DI1+L1, middle DI2+L2, ring PI3+L3, little PI4+L4) is split between RI and LU_RB in MyoArm’s original proportion (ASSUMPTION). OP: opponens pollicis. Replaces MyoArm’s forces (forearm 2–10×, lumbrical bands up to 6.5× larger; model wrist strength was 2.5–3.6× the measured), Stage B, 27 Oct 2026",
+      "tendon_slack_provenance": "Tendon slack lengths of the elastic-tendon muscles: fibres are at optimal length at this fraction of the muscle–tendon length range sampled on the model (shortest → longest). Calibrated with the relaxed-hand cascade (see tests/phase3)"
+    }
+  ],
+  "intrinsic_transmission": "Native spatial tendon plus shared EDC terminal branch; native actuator length, velocity and moment arms all include it. Share is an estimate, not human validation.",
+  "native_intrinsic_normalization": [
+    {
+      "muscle": "RI2",
+      "lengthrange_m": [
+        0.0314087,
+        0.0654545
+      ],
+      "F0_N": 29.5,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "LU_RB2",
+      "lengthrange_m": [
+        0.0898587,
+        0.1307561
+      ],
+      "F0_N": 29.5,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "UI_UB2",
+      "lengthrange_m": [
+        0.0913261,
+        0.1146651
+      ],
+      "F0_N": 27.5,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "RI3",
+      "lengthrange_m": [
+        0.0358365,
+        0.05793935
+      ],
+      "F0_N": 19.9,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "LU_RB3",
+      "lengthrange_m": [
+        0.0827603,
+        0.1161783
+      ],
+      "F0_N": 32.1,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "UI_UB3",
+      "lengthrange_m": [
+        0.0853434,
+        0.1052176
+      ],
+      "F0_N": 34.8,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "RI4",
+      "lengthrange_m": [
+        0.0435566,
+        0.06699242
+      ],
+      "F0_N": 14.9,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "LU_RB4",
+      "lengthrange_m": [
+        0.07328613,
+        0.09559112
+      ],
+      "F0_N": 11.8,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "UI_UB4",
+      "lengthrange_m": [
+        0.080899,
+        0.0969029
+      ],
+      "F0_N": 33.4,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "RI5",
+      "lengthrange_m": [
+        0.03147403,
+        0.05031887
+      ],
+      "F0_N": 13.7,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "LU_RB5",
+      "lengthrange_m": [
+        0.0970142,
+        0.1163921
+      ],
+      "F0_N": 10.9,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    },
+    {
+      "muscle": "UI_UB5",
+      "lengthrange_m": [
+        0.0910226,
+        0.1131236
+      ],
+      "F0_N": 32.6,
+      "provenance": "Normalization envelope sampled on rebuilt model, union with vendor range; not measured physiological fibre lengths"
+    }
+  ],
+  "coupling_definition": "Energy = 0.5*k*max(abs(delta)-slack,0)^2, delta = relative finger-only effective tendon excursions from relaxed reference. Applied torques = negative gradient; no active-force clipping.",
+  "restored_path": {
+    "definition": "MOBL_ARMS_41.osim (Holzbaur, Murray & Delp 2005 MoBL-ARMS, OpenSim 4.1 distribution): PT-P3 is a MovingPathPoint on the ulna, linear in pro_sup between the two tabulated ends; PT-P4 is a ConditionalPathPoint on the radius, active for pro_sup in conditionalRange. MyoArm froze P3 at its pro_sup = 0 value and kept P4 always active, which reverses the PT pronation moment arm beyond ≈64° pronation. The conditional switch is placed where the P4 detour is shortest (found at load, ≈19°; MoBL switches at 29.2° where the detour is 0.065 mm) and blended C¹ over ±blendHalfWidth so the length stays continuous and forces conservative (blend width: ESTIMATE). Length deviates from MoBL by ≤ 0.07 mm.",
+    "geometry": [
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          -60
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307095,
+            "derivative": -0.014472270271070896,
+            "mismatch": 1.276380043324643e-11,
+            "convergence": -1.3877787807814457e-11
+          },
+          {
+            "row": -0.008725264656412053,
+            "derivative": -0.008725264649678266,
+            "mismatch": -6.733787139001635e-12,
+            "convergence": 5.551115123125783e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -1.3010426069826051e-12
+          }
+        ],
+        "loop_work_J_per_N": 3.920068479892902e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          0
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307093,
+            "derivative": -0.01447227026551978,
+            "mismatch": 7.212687044844124e-12,
+            "convergence": -6.938893903907228e-12
+          },
+          {
+            "row": -0.009515015839039305,
+            "derivative": -0.009515015833572171,
+            "mismatch": -5.4671336902067935e-12,
+            "convergence": 5.551115123125783e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -1.3010426069826053e-12
+          }
+        ],
+        "loop_work_J_per_N": 2.6546012566949773e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          60,
+          17
+        ],
+        "axes": [
+          {
+            "row": -0.011655257586832814,
+            "derivative": -0.01165525758684005,
+            "mismatch": 7.235531618299262e-15,
+            "convergence": 0
+          },
+          {
+            "row": -0.008794654512029184,
+            "derivative": -0.008794654510202449,
+            "mismatch": -1.826734943866093e-12,
+            "convergence": -1.3877787807814457e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -1.0408340855860843e-12
+          }
+        ],
+        "loop_work_J_per_N": 3.2305836608279015e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          19
+        ],
+        "axes": [
+          {
+            "row": -0.01447227025830709,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.661575391165293e-12,
+            "convergence": -5.551115123125783e-12
+          },
+          {
+            "row": -0.008714911824223398,
+            "derivative": -0.008714911825524752,
+            "mismatch": 1.3013531224848052e-12,
+            "convergence": 0
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -4.423544863740858e-12
+          }
+        ],
+        "loop_work_J_per_N": 5.89534931288993e-19
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          21
+        ],
+        "axes": [
+          {
+            "row": -0.0144722702583071,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.6615649828244372e-12,
+            "convergence": -5.551115123125783e-12
+          },
+          {
+            "row": -0.008585313806338885,
+            "derivative": -0.008585313809872375,
+            "mismatch": 3.533489473239726e-12,
+            "convergence": -6.938893903907228e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": 2.6020852139652106e-13
+          }
+        ],
+        "loop_work_J_per_N": 1.4535085374883794e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          29
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307093,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.6615719217183411e-12,
+            "convergence": -2.7755575615628914e-12
+          },
+          {
+            "row": -0.008313860710440324,
+            "derivative": -0.008313860708208942,
+            "mismatch": -2.231381746042871e-12,
+            "convergence": 4.163336342344337e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -1.9081958235744874e-12
+          }
+        ],
+        "loop_work_J_per_N": -1.0164395367051604e-20
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          120,
+          50
+        ],
+        "axes": [
+          {
+            "row": -0.014197812211237245,
+            "derivative": -0.014197812200911207,
+            "mismatch": -1.0326038635266599e-11,
+            "convergence": 1.2490009027033011e-11
+          },
+          {
+            "row": -0.0069622209655954125,
+            "derivative": -0.006962220969186638,
+            "mismatch": 3.591225407328924e-12,
+            "convergence": 0
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": 1.0842021724855044e-12
+          }
+        ],
+        "loop_work_J_per_N": 1.844837759119866e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          72
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307105,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.6615597786540093e-12,
+            "convergence": 1.3877787807814457e-12
+          },
+          {
+            "row": -0.004180947868405777,
+            "derivative": -0.004180947865695117,
+            "mismatch": -2.710659821603123e-12,
+            "convergence": 4.163336342344337e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -3.382710778154774e-12
+          }
+        ],
+        "loop_work_J_per_N": -1.3374650237145402e-18
+      },
+      {
+        "muscle": "PT",
+        "joints": [
+          "elbow_flexion_r",
+          "pro_sup_r"
+        ],
+        "q_deg": [
+          90,
+          80
+        ],
+        "axes": [
+          {
+            "row": -0.014472270258307097,
+            "derivative": -0.014472270259968665,
+            "mismatch": 1.6615684522713892e-12,
+            "convergence": -1.3877787807814457e-12
+          },
+          {
+            "row": -0.002792144061304851,
+            "derivative": -0.0027921440659550707,
+            "mismatch": 4.6502198793041405e-12,
+            "convergence": -4.163336342344337e-12
+          }
+        ],
+        "curl": [
+          {
+            "i": 0,
+            "j": 1,
+            "value": -3.816391647148975e-12
+          }
+        ],
+        "loop_work_J_per_N": -1.0185571190732962e-18
+      }
+    ]
+  },
+  "forearm_test_elbow_deg": 90,
+  "spring_energy_checks": [
+    {
+      "direction": -1,
+      "energy_J": 0.00701659574999511,
+      "max_gradient_error_Nm": 7.664485018876732e-11,
+      "loop_work_J": 5.358801713462556e-14
+    },
+    {
+      "direction": 1,
+      "energy_J": 0.002143037234588961,
+      "max_gradient_error_Nm": 4.308665924046551e-11,
+      "loop_work_J": -7.207794846815063e-14
+    }
+  ],
+  "forearm": [
+    {
+      "pronation_deg": -90,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -10.008010670555015,
+        "BICshort": -8.554483967019745,
+        "PT": 7.5255900803755225,
+        "PQ": -0.5801432392321739,
+        "SUP": -6.767352846595753
+      }
+    },
+    {
+      "pronation_deg": -80,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -11.973487488329758,
+        "BICshort": -10.533166514749565,
+        "PT": 7.944932766860802,
+        "PQ": 0.48888884668134985,
+        "SUP": -6.8430887959531495
+      }
+    },
+    {
+      "pronation_deg": -70,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -12.691466979583543,
+        "BICshort": -11.509267372435863,
+        "PT": 8.347436806784632,
+        "PQ": 1.5503784405345948,
+        "SUP": -6.943796066919398
+      }
+    },
+    {
+      "pronation_deg": -60,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -12.791529198512865,
+        "BICshort": -11.849174381718415,
+        "PT": 8.725264656412053,
+        "PQ": 2.587713500584208,
+        "SUP": -7.084946521458283
+      }
+    },
+    {
+      "pronation_deg": -50,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -12.542106577390335,
+        "BICshort": -11.777702014394647,
+        "PT": 9.066968972933282,
+        "PQ": 3.5839050251642233,
+        "SUP": -7.2689045629770535
+      }
+    },
+    {
+      "pronation_deg": -40,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -12.064069005210452,
+        "BICshort": -11.42347522289736,
+        "PT": 9.356954123356974,
+        "PQ": 4.521295933781075,
+        "SUP": -7.47963193256374
+      }
+    },
+    {
+      "pronation_deg": -30,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -11.418179534585374,
+        "BICshort": -10.86167047897104,
+        "PT": 9.5749514447659,
+        "PQ": 5.223160714390425,
+        "SUP": -7.683120967169078
+      }
+    },
+    {
+      "pronation_deg": -20,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -10.63909612270872,
+        "BICshort": -10.13889969601506,
+        "PT": 9.695536017027251,
+        "PQ": 5.886729182329896,
+        "SUP": -7.837183940261397
+      }
+    },
+    {
+      "pronation_deg": -10,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -9.749369179545637,
+        "BICshort": -9.286383632957556,
+        "PT": 9.687755285102751,
+        "PQ": 6.482905256592704,
+        "SUP": -7.907407059510959
+      }
+    },
+    {
+      "pronation_deg": 0,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -8.908919971767649,
+        "BICshort": -8.695205476778503,
+        "PT": 9.515015839039306,
+        "PQ": 6.965832078559587,
+        "SUP": -7.879029107993195
+      }
+    },
+    {
+      "pronation_deg": 10,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -8.894878970823651,
+        "BICshort": -8.70397704418763,
+        "PT": 9.13549654773634,
+        "PQ": 7.297019020385949,
+        "SUP": -7.757508089681257
+      }
+    },
+    {
+      "pronation_deg": 20,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -8.831061805064119,
+        "BICshort": -8.660450886554715,
+        "PT": 8.669456117666643,
+        "PQ": 7.442623265300737,
+        "SUP": -7.560916861625859
+      }
+    },
+    {
+      "pronation_deg": 30,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -8.72326883571606,
+        "BICshort": -8.57064435711038,
+        "PT": 8.274299807680773,
+        "PQ": 7.370095500461088,
+        "SUP": -7.311772079222379
+      }
+    },
+    {
+      "pronation_deg": 40,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -8.577281568733266,
+        "BICshort": -8.440569605697512,
+        "PT": 7.748577687806261,
+        "PQ": 7.047873044161684,
+        "SUP": -7.032191818014558
+      }
+    },
+    {
+      "pronation_deg": 50,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -8.398717428590174,
+        "BICshort": -8.276071235446617,
+        "PT": 6.962220965595426,
+        "PQ": 6.448257310866354,
+        "SUP": -6.7420614099648235
+      }
+    },
+    {
+      "pronation_deg": 60,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -8.193002559734374,
+        "BICshort": -8.082788366500107,
+        "PT": 5.885106354437294,
+        "PQ": 5.553619005068523,
+        "SUP": -6.458693079618067
+      }
+    },
+    {
+      "pronation_deg": 70,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -7.965404825175019,
+        "BICshort": -7.866181925468424,
+        "PT": 4.496750146256684,
+        "PQ": 4.365757225365427,
+        "SUP": -6.1969170877289805
+      }
+    },
+    {
+      "pronation_deg": 72,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -7.91771507977526,
+        "BICshort": -7.820532990765674,
+        "PT": 4.180947868405777,
+        "PQ": 4.095162888724672,
+        "SUP": -6.148287913745794
+      }
+    },
+    {
+      "pronation_deg": 80,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -7.721090867033502,
+        "BICshort": -7.631589479540748,
+        "PT": 2.792144061304851,
+        "PQ": 2.916435429316508,
+        "SUP": -5.9691382443067935
+      }
+    },
+    {
+      "pronation_deg": 90,
+      "torque_arm_mm_positive_pronation": {
+        "BIClong": -7.465187400110587,
+        "BICshort": -7.384286484817869,
+        "PT": 0.787640850996689,
+        "PQ": 1.2742049810208629,
+        "SUP": -5.785227957547287
+      }
+    }
+  ],
+  "muscle_geometry": [
+    {
+      "muscle": "FDP2",
+      "kind": "compliant",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.009293747350656438,
+          "derivative": -0.009293747338379177,
+          "mismatch": -1.227726080521574e-11,
+          "convergence": 1.3877787807814457e-11
+        },
+        {
+          "row": -0.008404869118924973,
+          "derivative": -0.008404869128453285,
+          "mismatch": 9.528312167050856e-12,
+          "convergence": -1.1102230246251565e-11
+        },
+        {
+          "row": -0.005460740056795669,
+          "derivative": -0.0054607400545858545,
+          "mismatch": -2.2098147964277892e-12,
+          "convergence": 8.326672684688674e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -3.209238430557093e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.1275702593849246e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -3.859759734048396e-12
+        }
+      ]
+    },
+    {
+      "muscle": "FDP2",
+      "kind": "compliant",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.01229303840280075,
+          "derivative": -0.012293038398336618,
+          "mismatch": -4.4641321889082874e-12,
+          "convergence": -2.7755575615628914e-12
+        },
+        {
+          "row": -0.008404869118924942,
+          "derivative": -0.008404869128453285,
+          "mismatch": 9.528343392073424e-12,
+          "convergence": -1.3877787807814457e-11
+        },
+        {
+          "row": -0.00546074005679565,
+          "derivative": -0.00546074006013697,
+          "mismatch": 3.3413194086562292e-12,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -9.540979117872437e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.6479873021779665e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.5612511283791262e-12
+        }
+      ]
+    },
+    {
+      "muscle": "FDP2",
+      "kind": "compliant",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.014286664074476613,
+          "derivative": -0.014286664079543597,
+          "mismatch": 5.0669832912797474e-12,
+          "convergence": 0
+        },
+        {
+          "row": -0.008404869118925027,
+          "derivative": -0.008404869117351055,
+          "mismatch": -1.5739718556284643e-12,
+          "convergence": 0
+        },
+        {
+          "row": -0.005460740056795615,
+          "derivative": -0.00546074006013697,
+          "mismatch": 3.3413549704874868e-12,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 6.938893903907226e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 4.77048955893622e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -9.107298248878235e-13
+        }
+      ]
+    },
+    {
+      "muscle": "EDC2",
+      "kind": "compliant",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.008900847566533237,
+          "derivative": 0.008900847570103565,
+          "mismatch": -3.5703280609755694e-12,
+          "convergence": 8.326672684688674e-12
+        },
+        {
+          "row": 0.002704531434288349,
+          "derivative": 0.0027045314432427854,
+          "mismatch": -8.954436584579506e-12,
+          "convergence": 1.1102230246251565e-11
+        },
+        {
+          "row": 0.0012154436251055913,
+          "derivative": 0.0012154436290767734,
+          "mismatch": -3.9711821071125586e-12,
+          "convergence": 2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -1.2793585635328952e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.5045070184415152e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -5.095750210681871e-13
+        }
+      ]
+    },
+    {
+      "muscle": "EDC2",
+      "kind": "compliant",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.007422291955665969,
+          "derivative": 0.0074222919754785,
+          "mismatch": -1.9812530956120344e-11,
+          "convergence": 1.3877787807814457e-11
+        },
+        {
+          "row": 0.003179823627318147,
+          "derivative": 0.0031798236210800464,
+          "mismatch": 6.238100747762987e-12,
+          "convergence": -8.326672684688674e-12
+        },
+        {
+          "row": 0.001766634840105583,
+          "derivative": 0.0017666348384182127,
+          "mismatch": 1.6873702955721992e-12,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -4.119968255444917e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.962405932198763e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.691355389077387e-12
+        }
+      ],
+      "loop_work_J_per_N": 5.985338093206227e-16
+    },
+    {
+      "muscle": "EDC2",
+      "kind": "compliant",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.007315868118841654,
+          "derivative": 0.007315868111312795,
+          "mismatch": 7.528859480299133e-12,
+          "convergence": -1.1102230246251565e-11
+        },
+        {
+          "row": 0.0034445897052811803,
+          "derivative": 0.003444589707912726,
+          "mismatch": -2.6315455890768558e-12,
+          "convergence": 2.7755575615628914e-12
+        },
+        {
+          "row": 0.002082236640297029,
+          "derivative": 0.002082236633116352,
+          "mismatch": 7.180676626222793e-12,
+          "convergence": -8.326672684688674e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -7.37257477290143e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 3.0357660829594124e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -4.466912950640278e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EIP",
+      "kind": "compliant",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.009206575400475824,
+          "derivative": 0.009206575402043171,
+          "mismatch": -1.5673469466737089e-12,
+          "convergence": 5.551115123125783e-12
+        },
+        {
+          "row": 0.003756889383627743,
+          "derivative": 0.0037568893940242982,
+          "mismatch": -1.0396555144565056e-11,
+          "convergence": 8.326672684688674e-12
+        },
+        {
+          "row": 0.0010995705738000734,
+          "derivative": 0.0010995705790328714,
+          "mismatch": -5.232797918933163e-12,
+          "convergence": 5.551115123125783e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.951563910473908e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.3552527156068805e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.3010426069826053e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EIP",
+      "kind": "compliant",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.007206888584194191,
+          "derivative": 0.007206888597011129,
+          "mismatch": -1.2816937615400814e-11,
+          "convergence": 1.6653345369377348e-11
+        },
+        {
+          "row": 0.004436225853879163,
+          "derivative": 0.004436225858883702,
+          "mismatch": -5.004539317676748e-12,
+          "convergence": 2.7755575615628914e-12
+        },
+        {
+          "row": 0.0016061221213348994,
+          "derivative": 0.0016061221241869814,
+          "mismatch": -2.8520820687799597e-12,
+          "convergence": 5.551115123125783e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.0408340855860843e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -8.673617379884035e-14
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.7672495411513722e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EIP",
+      "kind": "compliant",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.00642619600907632,
+          "derivative": 0.006426196008657569,
+          "mismatch": 4.187509713982074e-13,
+          "convergence": 5.551115123125783e-12
+        },
+        {
+          "row": 0.004817848403597681,
+          "derivative": 0.004817848403559921,
+          "mismatch": 3.775972590158716e-14,
+          "convergence": 0
+        },
+        {
+          "row": 0.0018983709187337737,
+          "derivative": 0.0018983709160202975,
+          "mismatch": 2.7134761451663714e-12,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 3.859759734048396e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.0491421059976034e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.3118846287074604e-12
+        }
+      ]
+    },
+    {
+      "muscle": "RI2",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.005691647573752661,
+          "derivative": 0.005691647566447021,
+          "mismatch": 7.305639600219127e-12,
+          "convergence": -1.0061396160665481e-11
+        },
+        {
+          "row": 8.239936510889834e-18,
+          "derivative": 2.775557561562891e-12,
+          "mismatch": -2.77554932162638e-12,
+          "convergence": 0
+        },
+        {
+          "row": 0.0017459632052816913,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.125905768234908e-13,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -4.472333961502706e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.5070410197548512e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.4203048459560108e-12
+        }
+      ]
+    },
+    {
+      "muscle": "RI2",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0066891798980265255,
+          "derivative": -0.006689179900959407,
+          "mismatch": 2.932881368322704e-12,
+          "convergence": -3.469446951953614e-12
+        },
+        {
+          "row": 1.235990476633475e-17,
+          "derivative": -5.551115123125782e-12,
+          "mismatch": 5.551127483030548e-12,
+          "convergence": -6.591949208711866e-12
+        },
+        {
+          "row": 0.0017459632052816752,
+          "derivative": 0.0017459632059568795,
+          "mismatch": -6.752042501501077e-13,
+          "convergence": 2.42861286636753e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -1.6371452804531115e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 6.830473686658677e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 4.445228907190567e-13
+        }
+      ]
+    },
+    {
+      "muscle": "RI2",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.007779716428333807,
+          "derivative": -0.007779716425931892,
+          "mismatch": -2.401914604710509e-12,
+          "convergence": 3.1225022567582528e-12
+        },
+        {
+          "row": -1.0191500421363742e-17,
+          "derivative": 1.3877787807814455e-12,
+          "mismatch": -1.3877889722818668e-12,
+          "convergence": 1.7347234759768069e-12
+        },
+        {
+          "row": 0.0017459632052817154,
+          "derivative": 0.00174596320526299,
+          "mismatch": 1.8725255720997147e-14,
+          "convergence": -3.469446951953614e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -2.9273458657108615e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.9515639104739075e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.4203048459560106e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB2",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.007447449700152429,
+          "derivative": -0.0074474496972176665,
+          "mismatch": -2.934762675932401e-12,
+          "convergence": 9.71445146547012e-12
+        },
+        {
+          "row": 0.0033825486270621942,
+          "derivative": 0.003382548623143133,
+          "mismatch": 3.919061256074663e-12,
+          "convergence": -2.7755575615628914e-12
+        },
+        {
+          "row": 0.0017459632052816913,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.125905768234908e-13,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -6.440160904563896e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.677979366039196e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -4.206704429243757e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB2",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.007987459685973837,
+          "derivative": -0.007987459679781317,
+          "mismatch": -6.192520454750827e-12,
+          "convergence": 6.938893903907228e-13
+        },
+        {
+          "row": 0.0033825486270622597,
+          "derivative": 0.0033825486259186906,
+          "mismatch": 1.1435691803229897e-12,
+          "convergence": 3.469446951953614e-12
+        },
+        {
+          "row": 0.0017459632052816752,
+          "derivative": 0.0017459632073446583,
+          "mismatch": -2.0629830309315533e-12,
+          "convergence": 3.469446951953614e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -4.618701254788249e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -7.047314121155778e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 6.830473686658677e-13
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB2",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0039957793880593265,
+          "derivative": -0.003995779390697507,
+          "mismatch": 2.638180472691598e-12,
+          "convergence": -8.326672684688674e-12
+        },
+        {
+          "row": 0.003382548627062181,
+          "derivative": 0.003382548621755354,
+          "mismatch": 5.30682659274917e-12,
+          "convergence": -4.85722573273506e-12
+        },
+        {
+          "row": 0.0017459632052817154,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.1261464611172e-13,
+          "convergence": -6.938893903907228e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -1.951563910473908e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.059984127722458e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -2.168404344971009e-14
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB2",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.003747218936421209,
+          "derivative": -0.003747218942085073,
+          "mismatch": 5.663863909127764e-12,
+          "convergence": -4.85722573273506e-12
+        },
+        {
+          "row": 0.0019334636255108886,
+          "derivative": 0.0019334636225387667,
+          "mismatch": 2.972121897551472e-12,
+          "convergence": -1.3877787807814457e-12
+        },
+        {
+          "row": 0.0017459632052816913,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.125905768234908e-13,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -1.22514845490862e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.0925101928970236e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -2.677979366039196e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB2",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0031620963413094613,
+          "derivative": -0.0031620963417133825,
+          "mismatch": 4.0392125408295065e-13,
+          "convergence": -8.326672684688674e-12
+        },
+        {
+          "row": 0.0019334636255109333,
+          "derivative": 0.001933463633640997,
+          "mismatch": -8.130063679570587e-12,
+          "convergence": 1.5265566588595902e-11
+        },
+        {
+          "row": 0.0017459632052816752,
+          "derivative": 0.0017459632073446583,
+          "mismatch": -2.0629830309315533e-12,
+          "convergence": 3.469446951953614e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -2.482822974991805e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 4.0440741033709315e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.8214596497756474e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB2",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp2_flexion_r",
+        "pm2_flexion_r",
+        "md2_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0013612074335119355,
+          "derivative": -0.0013612074328817057,
+          "mismatch": -6.30229809311933e-13,
+          "convergence": 5.551115123125783e-12
+        },
+        {
+          "row": 0.0019334636255108738,
+          "derivative": 0.001933463633640997,
+          "mismatch": -8.13012309384964e-12,
+          "convergence": 5.551115123125783e-12
+        },
+        {
+          "row": 0.0017459632052817154,
+          "derivative": 0.0017459632045691007,
+          "mismatch": 7.1261464611172e-13,
+          "convergence": -6.938893903907228e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.485356976305141e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.3527187142935446e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.4203048459560106e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EDC3",
+      "kind": "compliant",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": 0.00971990132882714,
+          "derivative": 0.0097199013282534,
+          "mismatch": 5.737407077210932e-13,
+          "convergence": -1.1102230246251565e-11
+        },
+        {
+          "row": 0.0028609626052869203,
+          "derivative": 0.0028609626112618964,
+          "mismatch": -5.974976156203349e-12,
+          "convergence": 1.1102230246251565e-11
+        },
+        {
+          "row": 0.0011070617323197937,
+          "derivative": 0.0011070617311759179,
+          "mismatch": 1.1438757926973686e-12,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.0408340855860843e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.2685165418080402e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 8.348356728138383e-13
+        }
+      ]
+    },
+    {
+      "muscle": "EDC3",
+      "kind": "compliant",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": 0.00831180477963891,
+          "derivative": 0.008311804777783038,
+          "mismatch": 1.8558713593685994e-12,
+          "convergence": 8.326672684688674e-12
+        },
+        {
+          "row": 0.0033689582568387135,
+          "derivative": 0.0033689582568108274,
+          "mismatch": 2.7886113557196168e-14,
+          "convergence": -5.551115123125783e-12
+        },
+        {
+          "row": 0.0016122151458671076,
+          "derivative": 0.0016122151447195419,
+          "mismatch": 1.1475657663712058e-12,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 9.97465998686664e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.452830911130576e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -5.637851296924622e-13
+        }
+      ]
+    },
+    {
+      "muscle": "EDC3",
+      "kind": "compliant",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": 0.006122287262241421,
+          "derivative": 0.006122287277143811,
+          "mismatch": -1.4902390085835826e-11,
+          "convergence": 2.4980018054066022e-11
+        },
+        {
+          "row": 0.003652890917431429,
+          "derivative": 0.0036528909175270736,
+          "mismatch": -9.564484620971925e-14,
+          "convergence": -2.7755575615628914e-12
+        },
+        {
+          "row": 0.0019023171641385952,
+          "derivative": 0.0019023171704546369,
+          "mismatch": -6.31604165669819e-12,
+          "convergence": 5.551115123125783e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 2.2768245622195593e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -2.2659825404947043e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 5.421010862427522e-13
+        }
+      ]
+    },
+    {
+      "muscle": "RI3",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.005596817215332553,
+          "derivative": -0.00559681721107319,
+          "mismatch": -4.259362827718771e-12,
+          "convergence": 6.2450045135165055e-12
+        },
+        {
+          "row": 8.673617379884035e-19,
+          "derivative": 6.938893903907227e-13,
+          "mismatch": -6.938885230289847e-13,
+          "convergence": 5.551115123125783e-12
+        },
+        {
+          "row": 0.0016028276601058474,
+          "derivative": 0.0016028276574042708,
+          "mismatch": 2.701576592642474e-12,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.395910297075087e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -8.673617379884035e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -4.4994390158148424e-13
+        }
+      ]
+    },
+    {
+      "muscle": "RI3",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.009279516011680818,
+          "derivative": -0.009279516017396405,
+          "mismatch": 5.715587725330096e-12,
+          "convergence": -7.632783294297951e-12
+        },
+        {
+          "row": 8.890457814381136e-18,
+          "derivative": -4.85722573273506e-12,
+          "mismatch": 4.857234623192874e-12,
+          "convergence": -2.081668171172169e-12
+        },
+        {
+          "row": 0.0016028276601058426,
+          "derivative": 0.0016028276567103814,
+          "mismatch": 3.395461212543638e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 2.6020852139652086e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 5.204170427930419e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 9.64939933512099e-13
+        }
+      ]
+    },
+    {
+      "muscle": "RI3",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.011882322316011107,
+          "derivative": -0.01188232231982833,
+          "mismatch": 3.8172225796939685e-12,
+          "convergence": -3.1225022567582528e-12
+        },
+        {
+          "row": -4.336808689942018e-19,
+          "derivative": 0,
+          "mismatch": -4.336808689942018e-19,
+          "convergence": 1.0408340855860843e-12
+        },
+        {
+          "row": 0.001602827660105857,
+          "derivative": 0.0016028276587920496,
+          "mismatch": 1.3138073528401462e-12,
+          "convergence": -1.3877787807814457e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -2.0816681711721685e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.8431436932253573e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.4636729328554308e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB3",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.0066827358252265654,
+          "derivative": -0.006682735820273677,
+          "mismatch": -4.952888793541277e-12,
+          "convergence": 1.0408340855860843e-11
+        },
+        {
+          "row": 0.001493251288672874,
+          "derivative": 0.001493251280959562,
+          "mismatch": 7.713311976978443e-12,
+          "convergence": 0
+        },
+        {
+          "row": 0.0016028276601058474,
+          "derivative": 0.0016028276580981602,
+          "mismatch": 2.007687202251751e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.3552527156068803e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -2.0383000842727483e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.6588293239028218e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB3",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.008080027411092471,
+          "derivative": -0.008080027411039303,
+          "mismatch": -5.316753981521316e-14,
+          "convergence": 6.2450045135165055e-12
+        },
+        {
+          "row": 0.0014932512886729158,
+          "derivative": 0.0014932512906740134,
+          "mismatch": -2.0010976382878187e-12,
+          "convergence": 3.469446951953614e-12
+        },
+        {
+          "row": 0.0016028276601058426,
+          "derivative": 0.0016028276567103814,
+          "mismatch": 3.395461212543638e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -8.782037597132582e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.0408340855860843e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 9.215718466126788e-13
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB3",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.00751528023050654,
+          "derivative": -0.00751528023007486,
+          "mismatch": -4.3167986546466253e-13,
+          "convergence": 8.326672684688674e-12
+        },
+        {
+          "row": 0.00149325128867289,
+          "derivative": 0.0014932512878984559,
+          "mismatch": 7.744341192633675e-13,
+          "convergence": 0
+        },
+        {
+          "row": 0.001602827660105857,
+          "derivative": 0.0016028276580981602,
+          "mismatch": 2.007696743230869e-12,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -5.464378949326942e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.22514845490862e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.29020058525775e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB3",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.004578411662163899,
+          "derivative": -0.004578411663680448,
+          "mismatch": 1.51654903912668e-12,
+          "convergence": 6.938893903907228e-13
+        },
+        {
+          "row": 0.00043489765544892263,
+          "derivative": 0.00043489765538806674,
+          "mismatch": 6.0855888470851e-14,
+          "convergence": 5.551115123125783e-12
+        },
+        {
+          "row": 0.0016028276601058474,
+          "derivative": 0.0016028276580981602,
+          "mismatch": 2.007687202251751e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -2.6373217845709895e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 7.806255641895632e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.2305694657710475e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB3",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.003385838605022953,
+          "derivative": -0.0033858386164209438,
+          "mismatch": 1.1397990624245624e-11,
+          "convergence": -8.326672684688674e-12
+        },
+        {
+          "row": 0.0004348976554490165,
+          "derivative": 0.0004348976512247304,
+          "mismatch": 4.224286122723325e-12,
+          "convergence": -1.3877787807814457e-12
+        },
+        {
+          "row": 0.0016028276601058426,
+          "derivative": 0.0016028276567103814,
+          "mismatch": 3.395461212543638e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -4.119968255444909e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 5.204170427930419e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.6154612370034016e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB3",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp3_flexion_r",
+        "pm3_flexion_r",
+        "md3_flexion"
+      ],
+      "axes": [
+        {
+          "row": -0.0007986149211649696,
+          "derivative": -0.0007986149283545351,
+          "mismatch": 7.189565457733915e-12,
+          "convergence": -2.0816681711721685e-12
+        },
+        {
+          "row": 0.00043489765544898063,
+          "derivative": 0.00043489765400028796,
+          "mismatch": 1.4486926740685246e-12,
+          "convergence": -3.469446951953614e-12
+        },
+        {
+          "row": 0.001602827660105857,
+          "derivative": 0.0016028276580981602,
+          "mismatch": 2.007696743230869e-12,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -9.589768215634287e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 3.1225022567582524e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.382357769919018e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EDC4",
+      "kind": "compliant",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.007904753598750152,
+          "derivative": 0.007904753596132963,
+          "mismatch": 2.6171894512705407e-12,
+          "convergence": -2.7755575615628914e-12
+        },
+        {
+          "row": 0.0022975357706655733,
+          "derivative": 0.0022975357727439416,
+          "mismatch": -2.0783682934399916e-12,
+          "convergence": -2.7755575615628914e-12
+        },
+        {
+          "row": 0.001421394083157215,
+          "derivative": 0.0014213940857654703,
+          "mismatch": -2.6082554085288256e-12,
+          "convergence": 5.551115123125783e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 2.45029690981724e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -3.2526065174565133e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.7997756063259372e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EDC4",
+      "kind": "compliant",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.006608131760850189,
+          "derivative": 0.006608131769558766,
+          "mismatch": -8.708577262095396e-12,
+          "convergence": 1.1102230246251565e-11
+        },
+        {
+          "row": 0.002707516300780658,
+          "derivative": 0.0027075163056000657,
+          "mismatch": -4.8194078935970275e-12,
+          "convergence": 2.7755575615628914e-12
+        },
+        {
+          "row": 0.0020687659429037063,
+          "derivative": 0.0020687659474383224,
+          "mismatch": -4.53461617214157e-12,
+          "convergence": 5.551115123125783e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 5.637851296924623e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -9.54097911787244e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.1926223897340547e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EDC4",
+      "kind": "compliant",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.007730680010903288,
+          "derivative": 0.007730680029460756,
+          "mismatch": -1.8557468062230242e-11,
+          "convergence": 1.1102230246251565e-11
+        },
+        {
+          "row": 0.0029367663219067547,
+          "derivative": 0.0029367663134660655,
+          "mismatch": 8.440689119870726e-12,
+          "convergence": -8.326672684688674e-12
+        },
+        {
+          "row": 0.002440211816885184,
+          "derivative": 0.002440211815946114,
+          "mismatch": 9.390700023148568e-13,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 6.288372600415926e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -2.190088388420719e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 3.4043948216044835e-12
+        }
+      ]
+    },
+    {
+      "muscle": "RI4",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.005248776185360308,
+          "derivative": -0.005248776180355463,
+          "mismatch": -5.00484462900852e-12,
+          "convergence": 1.734723475976807e-12
+        },
+        {
+          "row": 6.5052130349130266e-18,
+          "derivative": 4.85722573273506e-12,
+          "mismatch": -4.857219227522025e-12,
+          "convergence": 7.632783294297951e-12
+        },
+        {
+          "row": 0.0020530755918154275,
+          "derivative": 0.0020530755893977126,
+          "mismatch": 2.4177148998105746e-12,
+          "convergence": -2.42861286636753e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.2902005852577503e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -4.336808689942013e-14
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 2.276824562219559e-12
+        }
+      ]
+    },
+    {
+      "muscle": "RI4",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.008196258242022041,
+          "derivative": -0.008196258241555121,
+          "mismatch": -4.669199055173934e-13,
+          "convergence": -3.816391647148976e-12
+        },
+        {
+          "row": -3.686287386450715e-18,
+          "derivative": -2.0816681711721685e-12,
+          "mismatch": 2.081664484884782e-12,
+          "convergence": -1.734723475976807e-12
+        },
+        {
+          "row": 0.002053075591815427,
+          "derivative": 0.0020530755907854914,
+          "mismatch": 1.02993568534826e-12,
+          "convergence": -3.469446951953614e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 8.023096076392733e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 6.071532165918825e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.7347234759768068e-13
+        }
+      ]
+    },
+    {
+      "muscle": "RI4",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.009869175216550128,
+          "derivative": -0.009869175215254655,
+          "mismatch": -1.2954724099012438e-12,
+          "convergence": 1.0408340855860843e-12
+        },
+        {
+          "row": -3.0357660829594124e-18,
+          "derivative": -3.4694469519536138e-12,
+          "mismatch": 3.469443916187531e-12,
+          "convergence": -3.816391647148975e-12
+        },
+        {
+          "row": 0.0020530755918154358,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.36054968574917e-13,
+          "convergence": -3.469446951953614e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.620882247865829e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.908195823574488e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 2.9815559743351367e-13
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB4",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.006629445353840232,
+          "derivative": -0.006629445360728513,
+          "mismatch": 6.888281611772129e-12,
+          "convergence": -7.632783294297951e-12
+        },
+        {
+          "row": 0.0006538335841363633,
+          "derivative": 0.0006538335886596691,
+          "mismatch": -4.523305775078201e-12,
+          "convergence": 6.938893903907228e-12
+        },
+        {
+          "row": 0.0020530755918154275,
+          "derivative": 0.002053075590091602,
+          "mismatch": 1.7238255094198518e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -1.322726650432315e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.1684043449710089e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 2.753873518113181e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB4",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.006448629412366678,
+          "derivative": -0.006448629404076644,
+          "mismatch": -8.290034457514306e-12,
+          "convergence": 4.85722573273506e-12
+        },
+        {
+          "row": 0.0006538335841363334,
+          "derivative": 0.0006538335900474479,
+          "mismatch": -5.9111144798396076e-12,
+          "convergence": 4.85722573273506e-12
+        },
+        {
+          "row": 0.002053075591815427,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.3604629495753713e-13,
+          "convergence": 6.938893903907228e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 3.469446951953614e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.3010426069826048e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 2.645453300864631e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB4",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0036867363447128485,
+          "derivative": -0.00368673633011074,
+          "mismatch": -1.4602108584782503e-11,
+          "convergence": 9.020562075079397e-12
+        },
+        {
+          "row": 0.000653833584136353,
+          "derivative": 0.0006538335886596691,
+          "mismatch": -4.52331607499884e-12,
+          "convergence": 6.938893903907228e-12
+        },
+        {
+          "row": 0.0020530755918154358,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.36054968574917e-13,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -4.553649124439119e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.6263032587282564e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.788933584601082e-13
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB4",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0022597338997280697,
+          "derivative": -0.0022597339041641185,
+          "mismatch": 4.436048750555699e-12,
+          "convergence": -6.2450045135165055e-12
+        },
+        {
+          "row": 0.002318912460403421,
+          "derivative": 0.0023189124620515145,
+          "mismatch": -1.6480935539908703e-12,
+          "convergence": 2.0816681711721685e-12
+        },
+        {
+          "row": 0.0020530755918154275,
+          "derivative": 0.002053075590091602,
+          "mismatch": 1.7238255094198518e-12,
+          "convergence": -2.0816681711721685e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 6.288372600415925e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -3.2526065174565123e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 3.469446951953614e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB4",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0012891234953902014,
+          "derivative": -0.0012891234926759587,
+          "mismatch": -2.7142426761023186e-12,
+          "convergence": 1.3877787807814457e-12
+        },
+        {
+          "row": 0.0023189124604034213,
+          "derivative": 0.0023189124565003993,
+          "mismatch": 3.903022002815781e-12,
+          "convergence": -4.85722573273506e-12
+        },
+        {
+          "row": 0.002053075591815427,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.3604629495753713e-13,
+          "convergence": 6.938893903907228e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.3552527156068803e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 4.119968255444917e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.5829351718288365e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB4",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp4_flexion_r",
+        "pm4_flexion",
+        "md4_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.00013282361079872444,
+          "derivative": 0.00013282362154587446,
+          "mismatch": -1.0747150023214525e-11,
+          "convergence": 3.469446951953614e-12
+        },
+        {
+          "row": 0.0023189124604034396,
+          "derivative": 0.0023189124606637357,
+          "mismatch": -2.602961249320579e-13,
+          "convergence": 2.7755575615628914e-12
+        },
+        {
+          "row": 0.0020530755918154358,
+          "derivative": 0.002053075591479381,
+          "mismatch": 3.36054968574917e-13,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -2.9815559743351367e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 4.0115480381963664e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 2.818925648462311e-13
+        }
+      ]
+    },
+    {
+      "muscle": "EDC5",
+      "kind": "compliant",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.0056675936057263825,
+          "derivative": 0.005667593605540588,
+          "mismatch": 1.8579495580928196e-13,
+          "convergence": -2.7755575615628914e-12
+        },
+        {
+          "row": 0.0021338126297958575,
+          "derivative": 0.002133812637694632,
+          "mismatch": -7.898774516401641e-12,
+          "convergence": 5.551115123125783e-12
+        },
+        {
+          "row": 0.000983581589573102,
+          "derivative": 0.0009835815828473926,
+          "mismatch": 6.725709399135749e-12,
+          "convergence": -1.1102230246251565e-11
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 5.421010862427522e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.1709383462843448e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 4.3368086899420076e-14
+        }
+      ]
+    },
+    {
+      "muscle": "EDC5",
+      "kind": "compliant",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.005487045422738305,
+          "derivative": 0.005487045429131142,
+          "mismatch": -6.392837648139249e-12,
+          "convergence": 8.326672684688674e-12
+        },
+        {
+          "row": 0.002469684418673052,
+          "derivative": 0.002469684418082707,
+          "mismatch": 5.903450471522742e-13,
+          "convergence": 0
+        },
+        {
+          "row": 0.0014272985590284676,
+          "derivative": 0.0014272985571217587,
+          "mismatch": 1.906708948715141e-12,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -2.2551405187698492e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -2.710505431213761e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.3118846287074604e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EDC5",
+      "kind": "compliant",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.006663217684341583,
+          "derivative": 0.006663217694269362,
+          "mismatch": -9.927779084928368e-12,
+          "convergence": 1.1102230246251565e-11
+        },
+        {
+          "row": 0.0026500816835433247,
+          "derivative": 0.00265008168742753,
+          "mismatch": -3.884205457271861e-12,
+          "convergence": 2.7755575615628914e-12
+        },
+        {
+          "row": 0.0016806749644401214,
+          "derivative": 0.0016806749603137658,
+          "mismatch": 4.1263555072834635e-12,
+          "convergence": -2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 4.79217360238593e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -4.119968255444917e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -8.239936510889834e-13
+        }
+      ]
+    },
+    {
+      "muscle": "EDM",
+      "kind": "compliant",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.0050473624509723,
+          "derivative": 0.005047362461318983,
+          "mismatch": -1.0346682711992461e-11,
+          "convergence": 1.1102230246251565e-11
+        },
+        {
+          "row": 0.0016232654544450491,
+          "derivative": 0.0016232654553860468,
+          "mismatch": -9.40997713777536e-13,
+          "convergence": -8.326672684688674e-12
+        },
+        {
+          "row": 0.0007457859960235329,
+          "derivative": 0.0007457859996229387,
+          "mismatch": -3.5994058211405444e-12,
+          "convergence": 2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -1.4094628242311558e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 6.288372600415926e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.1600963245594895e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EDM",
+      "kind": "compliant",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.004988254637853521,
+          "derivative": 0.0049882546426793795,
+          "mismatch": -4.825858462842447e-12,
+          "convergence": 1.1102230246251565e-11
+        },
+        {
+          "row": 0.0019457770061742316,
+          "derivative": 0.0019457770117359272,
+          "mismatch": -5.561695635286634e-12,
+          "convergence": -2.7755575615628914e-12
+        },
+        {
+          "row": 0.001088093264453871,
+          "derivative": 0.00108809324883552,
+          "mismatch": 1.5618351013532705e-11,
+          "convergence": -1.942890293094024e-11
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 2.2876665839444144e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.0842021724855044e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.4745149545802858e-12
+        }
+      ]
+    },
+    {
+      "muscle": "EDM",
+      "kind": "compliant",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": 0.005718837484481768,
+          "derivative": 0.005718837503554396,
+          "mismatch": -1.9072628025529337e-11,
+          "convergence": 2.220446049250313e-11
+        },
+        {
+          "row": 0.0021324440387764,
+          "derivative": 0.002132444043567716,
+          "mismatch": -4.791316215307928e-12,
+          "convergence": 0
+        },
+        {
+          "row": 0.0012854235375326646,
+          "derivative": 0.0012854235398318536,
+          "mismatch": -2.2991890509527213e-12,
+          "convergence": 2.7755575615628914e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -1.3010426069826053e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.940721888749053e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -8.565197162635485e-13
+        }
+      ]
+    },
+    {
+      "muscle": "RI5",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.007225621984407739,
+          "derivative": -0.007225621985462726,
+          "mismatch": 1.054986827064841e-12,
+          "convergence": 3.469446951953614e-13
+        },
+        {
+          "row": 1.3010426069826053e-18,
+          "derivative": 4.85722573273506e-12,
+          "mismatch": -4.857224431692453e-12,
+          "convergence": 6.2450045135165055e-12
+        },
+        {
+          "row": 0.001402964319738405,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.407315019727462e-12,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -3.2526065174565127e-14
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.0599841277224574e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.8431436932253575e-12
+        }
+      ]
+    },
+    {
+      "muscle": "RI5",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.009456627013913619,
+          "derivative": -0.009456627016873886,
+          "mismatch": 2.96026744783795e-12,
+          "convergence": -3.816391647148976e-12
+        },
+        {
+          "row": 9.107298248878237e-18,
+          "derivative": -2.775557561562891e-12,
+          "mismatch": 2.77556666886114e-12,
+          "convergence": -3.816391647148976e-12
+        },
+        {
+          "row": 0.0014029643197383994,
+          "derivative": 0.0014029643190249794,
+          "mismatch": 7.134199914854422e-13,
+          "convergence": -3.469446951953614e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 5.09575021068187e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.059984127722458e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.1817803680091996e-12
+        }
+      ]
+    },
+    {
+      "muscle": "RI5",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.01057605419279025,
+          "derivative": -0.0105760541949107,
+          "mismatch": 2.120449649201106e-12,
+          "convergence": -6.938893903907228e-13
+        },
+        {
+          "row": -8.673617379884035e-18,
+          "derivative": 0,
+          "mismatch": -8.673617379884035e-18,
+          "convergence": 6.938893903907227e-13
+        },
+        {
+          "row": 0.0014029643197383877,
+          "derivative": 0.0014029643197188688,
+          "mismatch": 1.9518891711256536e-14,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 7.860465750519907e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 2.2768245622195593e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -3.903127820947816e-13
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB5",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.00328698840015851,
+          "derivative": -0.003286988403683466,
+          "mismatch": 3.524955934780527e-12,
+          "convergence": -4.85722573273506e-12
+        },
+        {
+          "row": 0.0037341138379386185,
+          "derivative": 0.003734113841746822,
+          "mismatch": -3.808203318661496e-12,
+          "convergence": 6.2450045135165055e-12
+        },
+        {
+          "row": 0.001402964319738405,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.407315019727462e-12,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.7347234759768066e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 8.998878031629686e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.778091562876227e-12
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB5",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.003514936755805246,
+          "derivative": -0.003514936754156483,
+          "mismatch": -1.6487627235717284e-12,
+          "convergence": 3.469446951953614e-12
+        },
+        {
+          "row": 0.003734113837938646,
+          "derivative": 0.0037341138320323704,
+          "mismatch": 5.90627546870337e-12,
+          "convergence": -3.469446951953614e-12
+        },
+        {
+          "row": 0.0014029643197383994,
+          "derivative": 0.0014029643197188688,
+          "mismatch": 1.953060109471938e-14,
+          "convergence": 6.938893903907228e-13
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 1.0408340855860843e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.0842021724855042e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 9.107298248878237e-13
+        }
+      ]
+    },
+    {
+      "muscle": "LU_RB5",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0026923409406157096,
+          "derivative": -0.002692340930754433,
+          "mismatch": -9.86127672575332e-12,
+          "convergence": 9.71445146547012e-12
+        },
+        {
+          "row": 0.0037341138379386515,
+          "derivative": 0.0037341138320323704,
+          "mismatch": 5.906281106554667e-12,
+          "convergence": -6.2450045135165055e-12
+        },
+        {
+          "row": 0.0014029643197383877,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.4072976724927022e-12,
+          "convergence": -1.3877787807814457e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 3.556183125752454e-12
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": -1.5720931501039814e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -1.7455654977016621e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB5",
+      "kind": "native",
+      "mcp_deg": 15,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0034604105813064376,
+          "derivative": -0.0034604105761393274,
+          "mismatch": -5.167110229270522e-12,
+          "convergence": 1.3877787807814457e-12
+        },
+        {
+          "row": 0.0022296333263938217,
+          "derivative": 0.002229633336292558,
+          "mismatch": -9.898736344493564e-12,
+          "convergence": 9.71445146547012e-12
+        },
+        {
+          "row": 0.001402964319738405,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.407315019727462e-12,
+          "convergence": 0
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -2.168404344971009e-14
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 6.396792817664475e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 1.821459649775647e-12
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB5",
+      "kind": "native",
+      "mcp_deg": 45,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0032763286613183102,
+          "derivative": -0.003276328656987015,
+          "mismatch": -4.3312953050544944e-12,
+          "convergence": 2.7755575615628914e-12
+        },
+        {
+          "row": 0.0022296333263938455,
+          "derivative": 0.0022296333265781065,
+          "mismatch": -1.8426102657564947e-13,
+          "convergence": 0
+        },
+        {
+          "row": 0.0014029643197383994,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.407309381876165e-12,
+          "convergence": -1.3877787807814457e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": -6.505213034913024e-14
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 1.9949319973733278e-12
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": 3.903127820947814e-13
+        }
+      ]
+    },
+    {
+      "muscle": "UI_UB5",
+      "kind": "native",
+      "mcp_deg": 75,
+      "joints": [
+        "mcp5_flexion_r",
+        "pm5_flexion_r",
+        "md5_flexion_r"
+      ],
+      "axes": [
+        {
+          "row": -0.0020300072077785157,
+          "derivative": -0.0020300071984502566,
+          "mismatch": -9.328259085311652e-12,
+          "convergence": 1.0408340855860843e-11
+        },
+        {
+          "row": 0.0022296333263938563,
+          "derivative": 0.0022296333321292217,
+          "mismatch": -5.735365307679707e-12,
+          "convergence": 4.85722573273506e-12
+        },
+        {
+          "row": 0.0014029643197383877,
+          "derivative": 0.00140296431833109,
+          "mismatch": 1.4072976724927022e-12,
+          "convergence": -1.3877787807814457e-12
+        }
+      ],
+      "curl": [
+        {
+          "i": 0,
+          "j": 1,
+          "value": 3.252606517456513e-13
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "value": 9.432558900623889e-13
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "value": -3.1441863002079624e-13
+        }
+      ]
+    }
+  ]
+}

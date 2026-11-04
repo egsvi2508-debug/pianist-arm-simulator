@@ -12,7 +12,10 @@
     "shots": "tsx scripts/shots.ts",
     "typecheck": "tsc --noEmit",
     "moment-arms": "tsx tools/moment-arms.ts",
-    "perf": "tsx scripts/perf.ts"
+    "audit:mechanics": "tsx tools/audit-mechanics.ts",
+    "perf": "tsx scripts/perf.ts",
+    "audit:sensitivity": "node --import tsx tools/stage-b-sensitivity.ts",
+    "audit:readiness": "node --import tsx tools/stage-b-readiness.ts"
   },
   "dependencies": {
     "@mujoco/mujoco": "3.17.0",
