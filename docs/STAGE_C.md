@@ -71,7 +71,10 @@ Things tried and rejected (recorded so they are not retried blindly): more solve
 solver had converged); finger weights ×10–100 or effort penalty ×0.01–0.1 without the anchor
 (oscillation, abduction errors up to 13°); re-solving every 1 ms (no change); pre-loading the
 integral to its static steady state during priming (winds up in unreachable directions, errors up
-to 20°); integral rate ≥ 5/s; finger feedback stiffness ×3 (breaks the unperturbed hold).
+to 20°); integral rate ≥ 5/s; finger feedback stiffness ×3 (breaks the unperturbed hold); a uniform
+background tone of 5 or 10 % in every hand muscle, applied as voluntary excitation that the hold
+tool compensates (the unperturbed hold fails: fingertips 18–37 mm off, because a uniform tone is
+not torque-neutral and cannot be cancelled within the muscles' bounds).
 
 **4. Side effects, recorded.** The FDP3 fix removed a bowstring whose extra passive PIP flexion had
 masked how strongly the simplified extensor-hood transmission extends the PIP when EDC alone extends
@@ -94,7 +97,8 @@ finger-strike sensitivity numbers shifted slightly (docs/STAGE_B.md).
   the push in most directions; in T2 vertical pushes also make a key dip 1.7–3.9 mm. Doubling the
   finger feedback stiffness helps but is not enough. A different stabilisation is needed — for
   example antagonist co-contraction for intrinsic (short-range) muscle stiffness, which the
-  effort-minimising optimiser never chooses — and its assumptions must be stated (VISION: feedback,
+  effort-minimising optimiser never chooses, applied in the torque null space so it adds stiffness
+  but no net torque — and its assumptions must be stated (VISION: feedback,
   co-contraction and feedforward are control hypotheses, not replicas of the nervous system).
 - **CMC4/CMC5** are held only by their ligaments; under the holding loads CMC5 settles ≈ 2.8° from
   the IK target, which takes most of the little finger's E2 budget (2.7 of 3 mm).
