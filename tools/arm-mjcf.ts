@@ -332,6 +332,17 @@ export function buildArmScene(compiled?: Map<string, CompiledInertia>, muscles?:
     }
   }
 
+  // ---------------------------------------------------------------- omitted vendor via points (Stage C)
+  // MyoArm defines these path sites next to the finger joints (as for the neighbouring digits) but
+  // leaves them out of their own tendon paths; the tendons then bowstring across the joint.
+  for (const { tendon, site, after } of PI.omittedViaPoints.v) {
+    const ten = byName('spatial', tendon), anchor = ten && (Array.from(ten.childNodes) as XElement[]).find((c) => c.tagName === 'site' && c.getAttribute('site') === after);
+    if (!ten || !anchor || !byName('site', site)) throw new Error(`omitted via point ${site}: ${tendon} or ${after} not found`);
+    if ((Array.from(ten.childNodes) as XElement[]).some((c) => c.tagName === 'site' && c.getAttribute('site') === site)) throw new Error(`${site} is already in ${tendon}`);
+    const e = doc.createElement('site'); e.setAttribute('site', site);
+    ten.insertBefore(e, anchor.nextSibling);
+  }
+
   // ---------------------------------------------------------------- flexor / lumbrical routing
   // Via-points next to a finger joint moved toward (factor < 1) or away from (> 1) the bone axis, to
   // bring MyoHand's moment arms to An et al. 1983: FDP at the PIP (too large) and the lumbricals at

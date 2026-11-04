@@ -1,5 +1,26 @@
 # STATUS
 
+## Stage C — muscle-only posture (in progress)
+
+Full account: `docs/STAGE_C.md`; evidence: `docs/stageC-posture.json`; tests: `tests/stageC-posture.test.ts`.
+
+- **Gate status: not yet met.** With every arm motor off, the hover hold (T1) and the supported
+  hold (T2, 0.33–0.42 N per finger, no key beyond 0.35 mm dip) meet E1–E6. Push recovery (E7) is
+  open: the fingers need ≈ 1.3 s, not 0.5 s, to settle after a 5 N push (two expected failures).
+- **Found and fixed:** the task posture put the middle and ring fingertips inside the black keys
+  (now defined in front of them, by measured pad–key distance); FDP3/FDP4 skipped a via point of the
+  vendored model and bowstrung across the PIP (restored; their routing factors re-derived by the
+  existing An 1983 rule).
+- **Controller (engineering choices, not human evidence):** activation-lag compensation (10 ms),
+  effort penalty anchored at the static holding solution, integral rate 3/s, critical damping,
+  fingertip resting-force feedback for T2 (sensing assumption stated).
+- **Verification:** 252/260 checks pass, 8 expected failures, 0 unexpected (piano 57/57,
+  skeleton 28/28, muscles 59/60 + 1 XFAIL, playing 15/18 + 3 XFAIL, support 18/18, Stage B audit
+  45/45, Stage B model 14/16 + 2 XFAIL, Stage C 16/18 + 2 XFAIL). The new Phase 3 XFAIL ("EDC claw":
+  PIP extends 3.0°, allowance 2°) follows from the restored FDP3 routing, which no longer masks the
+  hood transmission's IP extension. Stage B readiness stays ready-for-review on regenerated evidence.
+  Outputs: `shots/stageC/test-output.txt`.
+
 ## Stage B — mechanics (integrated: PR #3 + PR #4)
 
 Branch `stage-b/integrated` merges both Stage B attempts: ChatGPT's audit (PR #4:
@@ -36,8 +57,8 @@ B1 forearm directions; B2 provenance 25/25; B3 transmission consistency; B4 34/3
 sensitivity cases). This is an engineering screen for review, not biological validation.
 
 **Sensitivity findings (report only):** the middle-finger strike still sounds E4 in every
-case but is now dominated by the estimated juncturae (hammer 0.30–1.96 m/s across the
-stiffness/slack cases, baseline 1.29); the scripted index stroke no longer sounds its
+case but is now dominated by the estimated juncturae (hammer 0.48–1.95 m/s across the
+stiffness/slack cases, baseline 1.27, after Stage C's routing restoration); the scripted index stroke no longer sounds its
 intended D4 in any case (C4 only), so that task needs re-deriving (Stage D).
 
 **Expected failures (visible, each with owner and reason; `tests/known-failures.ts`)**
@@ -99,7 +120,7 @@ compliant-architecture notes.
 | 4 Playing | done, review pending | |
 | 5 Visuals | **deferred** (at the user's request: purely visual; skipped to go straight to Phase 6) | |
 | 6 Polish | done (performance, README, clean reinstall; review not run) | |
-| **Execution plan** | docs/VISION.md (agreed by Claude and ChatGPT, PR #1). Stage A done (PR #2); Stage B integrated (PR #3 + PR #4), in review | |
+| **Execution plan** | docs/VISION.md (agreed by Claude and ChatGPT, PR #1). Stage A done (PR #2); Stage B done (PR #5, accepted by ChatGPT); Stage C in progress | |
 
 ## Phase 5 — Visuals: DEFERRED
 Skipped at the user's request (purely visual), to go straight to Phase 6 after Phase 4. Not done: skinned arm/hand mesh with skin and nails, shirt torso, skin/anatomy toggle, the piano interior materials and the other Phase 1 visual carry-overs. Unfinished groundwork for a procedural skin (signed-distance surface from the simulated skeleton, marching cubes, linear-blend skinning) is kept in `deferred/phase5-skin.ts`; it is not built or type-checked.

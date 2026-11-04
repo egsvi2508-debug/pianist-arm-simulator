@@ -1551,7 +1551,7 @@
                                                         <site name="FDS3-P6_r" pos="0.000642 -0.015622 -0.009416"/>
                                                         <site name="FDS3-P7_r" pos="0.004815 -0.040232 -0.002247"/>
                                                         <site name="FDP3-P6_r" pos="0.000749 -0.016906 -0.008667"/>
-                                                        <site name="FDP3-P7_r" pos="0.002568 -0.038948 -0.000535"/>
+                                                        <site name="FDP3-P7_r" pos="0.002201946 -0.03869507 0.001356835"/>
                                                         <site name="EDC3-P5_r" pos="-0.001284 -0.013054 0.011449"/>
                                                         <site name="EDC3-P6_r" pos="0.001819 -0.044298 0.012091"/>
                                                         <site name="RI3-P3_r" pos="0.008132 -0.012519 0.000535"/>
@@ -1569,7 +1569,7 @@
                                                           <geom name="3midph_r" quat="1 0 0 0" type="mesh" mesh="3midph_r"/>
                                                           <geom name="Thirdmd_wrap" class="myoarm_wrap" size="0.003 0.005" pos="0.001498 -0.030923 0.001284" quat="0.708186 -0.0221627 -0.701515 0.0765368" type="cylinder"/>
                                                           <site name="FDS3-P8_r" pos="0.000214 -0.011449 -0.005778"/>
-                                                          <site name="FDP3-P8_r" pos="0.0008747433 -0.01168981 -0.0008695652"/>
+                                                          <site name="FDP3-P8_r" pos="0.001299812 -0.01200214 -0.003198571"/>
                                                           <site name="FDP3-P9_r" pos="0.002247 -0.022898 -0.002247"/>
                                                           <site name="EDC3-P7_r" pos="0.000428 -0.004494 0.006634"/>
                                                           <site name="EDC3-P8_r" pos="0.001177 -0.03103 0.005457"/>
@@ -1616,7 +1616,7 @@
                                                         <site name="FDS4-P6_r" pos="0.000107 -0.013589 -0.008025"/>
                                                         <site name="FDS4-P7_r" pos="0.000642 -0.038627 -0.00107"/>
                                                         <site name="FDP4-P6_r" pos="-0.001284 -0.01284 -0.009416"/>
-                                                        <site name="FDP4-P7_r" pos="-0.003638 -0.035524 -0.002033"/>
+                                                        <site name="FDP4-P7_r" pos="-0.003611501 -0.03552095 -0.001872106"/>
                                                         <site name="EDC4-P5_r" pos="-0.00214 -0.008988 0.009416"/>
                                                         <site name="EDC4-P6_r" pos="-0.004066 -0.04066 0.005136"/>
                                                         <site name="RI4-P3_r" pos="0.003317 -0.026001 0.000107"/>
@@ -1633,7 +1633,7 @@
                                                           <geom name="4midph_r" quat="1 0 0 0" type="mesh" mesh="4midph_r"/>
                                                           <geom name="Fourthmd_wrap" class="myoarm_wrap" size="0.0021 0.005" pos="-0.002312961 -0.02641802 0.0001049248" quat="0.524748 -0.0852157 -0.846667 0.0230782" type="cylinder"/>
                                                           <site name="FDS4-P8_r" pos="0 -0.012733 -0.001926"/>
-                                                          <site name="FDP4-P8_r" pos="0.001073366 -0.00737529 -0.003424184"/>
+                                                          <site name="FDP4-P8_r" pos="0.002306818 -0.007572366 -0.006087132"/>
                                                           <site name="FDP4-P9_r" pos="-0.000749 -0.021079 -0.001391"/>
                                                           <site name="EDC4-P7_r" pos="-0.002033 -0.006206 0.009416"/>
                                                           <site name="EDC4-P8_r" pos="-0.003784106 -0.02790574 0.004685499"/>
@@ -2672,7 +2672,7 @@
       <site site="FDP4-P4_r"/>
       <geom geom="4thmcp_ellipsoid_wrap" sidesite="4thmcp_ellipsoid_site_FDP4_side_r"/>
       <site site="FDP4-P5_r"/>
-      <site site="FDP4-P6_r"/>
+      <site site="FDP4-P6_r"/><site site="FDP4-P7_r"/>
       <site site="FDP4-P8_r"/>
       <site site="FDP4-P9_r"/>
       <site site="FDP4-P10_r"/>
@@ -2684,7 +2684,7 @@
       <site site="FDP3-P3_r"/>
       <site site="FDP3-P4_r"/>
       <site site="FDP3-P5_r"/>
-      <site site="FDP3-P6_r"/>
+      <site site="FDP3-P6_r"/><site site="FDP3-P7_r"/>
       <site site="FDP3-P8_r"/>
       <site site="FDP3-P9_r"/>
       <site site="FDP3-P10_r"/>

@@ -65,9 +65,10 @@ Runs the acceptance suites, each in its own process:
 - Phase 3 muscles (60);
 - Phase 4 playing (18);
 - Stage A support accounting (18);
-- Stage B audit mathematics (45) and mechanics on the built model (16).
+- Stage B audit mathematics (45) and mechanics on the built model (16);
+- Stage C muscle-only posture holds, motors off (18; `docs/STAGE_C.md`).
 
-Checks listed in `tests/known-failures.ts` are known, documented failures: they print XFAIL with their reason and owner and do not fail the run; one that starts passing prints XPASS and fails the run. It takes 20–30 minutes, mostly long stress runs. Saved outputs are in `shots/phase*/test-output.txt` and `shots/stageB/test-output.txt`.
+Checks listed in `tests/known-failures.ts` are known, documented failures: they print XFAIL with their reason and owner and do not fail the run; one that starts passing prints XPASS and fails the run. It takes 30–45 minutes, mostly long stress runs. Saved outputs are in `shots/phase*/test-output.txt` and `shots/stageB/test-output.txt`.
 
 | Command | What it does |
 |---|---|
@@ -75,6 +76,7 @@ Checks listed in `tests/known-failures.ts` are known, documented failures: they 
 | `npm run perf` | Measures frame rate and physics speed per quality level in headless Chrome on this machine's GPU. |
 | `npm run moment-arms` | Compares model moment arms with published data (writes `docs/moment-arms.*`). |
 | `npm run audit:mechanics` / `audit:sensitivity` / `audit:readiness` | Stage B evidence: transmission consistency, the 34-case sensitivity experiments (≈ 45 min), and the readiness gate (`docs/STAGE_B.md`). |
+| `node --import tsx tools/stage-c-posture.ts` | Stage C evidence: the hover and resting holds with motors off, with and without pushes, against E1–E7 (writes `docs/stageC-posture.json`). |
 | `npm run typecheck` | TypeScript check. |
 
 In the browser, `window.sim` exposes a test API, for example:

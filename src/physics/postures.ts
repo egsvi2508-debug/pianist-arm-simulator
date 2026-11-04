@@ -53,3 +53,33 @@ export function fiveFingerPosture(arm: Arm, keys = ['C4', 'D4', 'E4', 'F4', 'G4'
     .map(([a, b]) => ({ a, b, c, w: 0.05 }));
   return arm.solveIK(targets, PIANO_SEED, reg, 400, soft);
 }
+
+/**
+ * Stage C task posture (docs/VALIDATION.md §2, T1–T4): the C–G five-finger position with every
+ * fingertip pad in front of the black keys (25–40 mm in from the white-key front; black keys start
+ * at 55 mm) and each pad `gap` above its own white key, measured as the distance between the
+ * fingertip pad geoms and that key (T1 hover: 10 mm; T2 resting: 0.2 mm, i.e. just touching).
+ * Per-finger height offsets are found by iterating the IK on the measured pad–key distance.
+ * The default fiveFingerPosture tips (60–70 mm in) put the middle and ring fingertips inside the
+ * black keys at hover heights below the black-key top (12.5 mm).
+ */
+export const STAGE_C_TIP_DEPTH = [0.025, 0.035, 0.04, 0.037, 0.03];
+export const STAGE_C_KEYS = ['C4', 'D4', 'E4', 'F4', 'G4'];
+const PAD_GEOMS = [['distal_thumb_coll_r', 'distal_thumb_coll_2_r'], ['distph2_coll_r', 'distph2_coll_2_r'], ['distph3_coll_r', 'distph3_coll_2_r'], ['distph4_coll_r', 'distph4_coll_2_r'], ['5distph_coll_r', '5distph_coll_2_r']];
+export function stageCPosture(arm: Arm, gap: number, iters = 6) {
+  const core = arm.core, { model: m, mj } = core;
+  const d = new mj.MjData(m), fromto = new mj.DoubleBuffer(6);
+  try {
+    const pads = PAD_GEOMS.map((g) => g.map((n) => core.id('geom', n)));
+    const keyGeoms = STAGE_C_KEYS.map((k) => { const b = core.id('body', `key_${midiFromName(k)}`); const out: number[] = []; for (let g = 0; g < m.ngeom; g++) if (m.geom_bodyid[g] === b) out.push(g); return out; });
+    const padGap = (dg: number) => { let best = Infinity; for (const p of pads[dg]) for (const k of keyGeoms[dg]) best = Math.min(best, mj.mj_geomDistance(m, d, p, k, 0.05, fromto)); return best; };
+    let off = [0, 0, 0, 0, 0], r = fiveFingerPosture(arm, STAGE_C_KEYS, gap, 0.004, undefined, STAGE_C_TIP_DEPTH, -0.02);
+    const gaps = () => { for (const j of arm.joints) d.qpos[j.qadr] = r.q[j.name]; arm.applyCouplings(d.qpos); mj.mj_kinematics(m, d); return [0, 1, 2, 3, 4].map(padGap); };
+    for (let it = 0; it < iters; it++) {
+      const g = gaps();
+      off = off.map((z, i) => z - (g[i] - gap));
+      r = fiveFingerPosture(arm, STAGE_C_KEYS, gap, 0.004, off.map((z) => [0, 0, z]), STAGE_C_TIP_DEPTH, -0.02);
+    }
+    return { ...r, padGap: gaps(), heightOffsets: off };
+  } finally { fromto.delete(); d.delete(); }
+}

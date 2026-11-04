@@ -9,6 +9,7 @@ const loaders: Record<string, () => Promise<{ run: () => Promise<boolean> }>> = 
   stageA: () => import('./stageA-support.test'),
   stageB: () => import('./stageB-mechanics.test'),
   stageBmodel: () => import('./stageB-integrity.test'),
+  stageC: () => import('./stageC-posture.test'),
 };
 const name = process.argv[2];
 const load = loaders[name];
