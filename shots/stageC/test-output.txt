@@ -1,0 +1,344 @@
+Stage C verification (branch stage-c/muscle-posture) — 2026-11-04
+Base: master d69f594 (Stage B merged, PR #5). Reference configuration, full mesh assets. No timestep changed.
+
+node --import tsx tools/build-model.ts: PASS (FDP3/FDP4 via points restored, FDP PIP factors 3/4 re-derived; rebuild byte-identical)
+npx tsc --noEmit: PASS
+node --import tsx tools/audit-mechanics.ts: regenerated docs/stageB-mechanics.json
+node --import tsx tools/stage-b-sensitivity.ts: 34/34 experiments completed
+node --import tsx tools/stage-b-readiness.ts: EXIT 0, ready-for-review, no stale evidence
+node --import tsx tools/stage-c-posture.ts: docs/stageC-posture.json (14 runs + ablations)
+npx tsx tools/moment-arms.ts: 55/70 within the literature ranges (FDP3 PIP now within; EDM MCP now just outside,
+  from the Stage B hood transmission: the CSV had last been generated in Phase 4)
+
+Single full `npm test` run (8 suites): 252/260 PASS, 8 expected failures (XFAIL), 0 unexpected failures.
+
+================================================================ npm test
+
+> piano-arm-sim@0.1.0 test
+> tsx tests/run-all.ts
+
+wrote public/model/piano_only.xml
+muscle length ranges widened: OP 20.4→32.7 mm, RI2 11.0→34.0 mm, LU_RB2 9.9→40.9 mm, UI_UB2 13.8→23.3 mm, RI3 15.1→22.1 mm, LU_RB3 16.1→33.4 mm, UI_UB3 14.4→19.9 mm, RI4 14.9→23.4 mm, LU_RB4 11.2→22.3 mm, UI_UB4 14.9→16.0 mm, RI5 3.8→18.8 mm, LU_RB5 3.4→19.4 mm, UI_UB5 6.7→22.1 mm
+wrote public/model/arm_scene.xml (+54 meshes)
+  press force (N) → hammer velocity (m/s), key velocity (m/s):
+  0.8N→0/0  1N→0.07458/-0.007342  1.5N→0.4191/0.1337  2N→0.67/0.1712  3N→1.071/0.2323  4N→1.391/0.3031  6N→1.935/0.3881  8N→2.399/0.4809  12N→3.152/0.6317  16N→3.771/0.7552  24N→4.895/0.9339  32N→5.634/1.124  40N→6.656/1.238
+  force | let-off gap (mm) | hammer/key speed at let-off | hammer/key speed at strike | contact (ms) | rebound | peak F (N)
+    1.5 |            1.866 |                       3.928 |                      3.134 |        3.534 |  0.8882 | 5.593
+      3 |            2.006 |                       4.976 |                      4.611 |        2.426 |  0.7553 | 20.36
+      6 |            2.025 |                       4.986 |                      4.986 |        1.966 |  0.6278 | 46.15
+     12 |            2.039 |                        4.99 |                       4.99 |        1.702 |  0.5027 | 92.47
+     24 |            2.077 |                       4.999 |                      5.242 |        1.544 |  0.3852 | 177.1
+     40 |            2.231 |                       5.021 |                      5.375 |         1.48 |  0.3073 | 282.9
+  (At soft blows the hammer/key ratio at the STRIKE is lower than at LET-OFF because the free hammer decelerates under gravity over the last ~2 mm; at let-off the ratio is the action ratio.)
+  A0: key 153.1 g, lead 30.57 g, hammer 11.5+3.5 g, effective mass at key front 372.5 g
+  C4: key 136.9 g, lead 14.36 g, hammer 9.034+3.5 g, effective mass at key front 301.7 g
+  C8: key 127.9 g, lead 5.297 g, hammer 6+3.5 g, effective mass at key front 221.3 g
+  C4 action ratio (crown/key travel) 4.992; Stanwood estimate key-front mass + SW·R² = 302.1 g
+  repetition (12 N strokes, 30 % duty, 1 s): 6 Hz: 6/6, 8 Hz: 8/8, 10 Hz: 10/10, 12 Hz: 12/12, 14 Hz: 2/14, 16 Hz: 2/16
+  touch curve (2 mm/s, force on key, g): down@2mm 48.93, @6mm 56.36, before notch @8.3mm 56.8, let-off peak 66.24, after let-off @9.5mm 57.51; up@6mm 33.94, @2mm 26.51 → docs/touch-curve-C4.csv
+  soft blows: 0.9N→0  1N→0  1.1N→0.1826  1.2N→0.2539  1.3N→0.2933  1.4N→0.3523  1.5N→0.4191  1.6N→0.4756  1.7N→0.5306  1.8N→0.5749  1.9N→0.6179  2N→0.67
+  key-bottom felt compression beyond the 10 mm dip (static): 5 N→0.01813 mm, 10 N→0.03484 mm, 20 N→0.05499 mm, 40 N→0.07352 mm
+
+=== Phase 1 — Piano ===
+ PASS  every config value has a source                           160 values              expected all sourced
+ PASS  key count (white/black)                                   88 (52/36)              expected 88 (52/36)
+ PASS  octave span C4→C5                                         164.5 mm                expected [164.3, 164.7] mm
+ PASS  white key top width (C4 head)                             22.5 mm                 expected [22.3, 22.7] mm
+ PASS  white key visible length                                  150 mm                  expected [149.8, 150.2] mm
+ PASS  black key base width (C#4)                                13.7 mm                 expected [13.5, 13.9] mm
+ PASS  black key top above white top                             12.5 mm                 expected [12.3, 12.7] mm
+ PASS  white key surface height above floor                      725 mm                  expected [724, 726] mm
+ PASS  C4 down-weight DW                                         49.89 g                 expected [48, 52] g
+ PASS  C4 up-weight UW                                           22.98 g                 expected [20, 27] g
+ PASS  C4 balance weight / friction                              36.44 g / 13.45 g       expected BW 37±1.5, F 13±1.5
+ PASS  C#4 down-weight DW                                        49.79 g                 expected [48, 52] g
+ PASS  C#4 up-weight UW                                          22.81 g                 expected [20, 27] g
+ PASS  A0 down-weight DW                                         49.82 g                 expected [48, 52] g
+ PASS  A0 up-weight UW                                           22.37 g                 expected [20, 27] g
+ PASS  C8 down-weight DW                                         49.99 g                 expected [48, 52] g
+ PASS  C8 up-weight UW                                           23.92 g                 expected [20, 27] g
+ PASS  down-weight in the damper zone (dampers on)               56.99 g                 expected [55, 67] g
+ PASS  hammer blow distance at rest                              44.65 mm                expected [44.5, 45.6] mm
+ PASS  let-off: hammer distance from string                      2.013 mm                expected [1.5, 2.5] mm
+ PASS  let-off: key dip                                          9 mm                    expected [8.7, 9.3] mm
+ PASS  key dip at the bottom (5 N hold)                          10.02 mm                expected [9.5, 10.5] mm
+ PASS  aftertouch (bottom − let-off dip)                         1.018 mm                expected [0.7, 1.4] mm
+ PASS  very slow press (10 mm/s): no sound                       0                       expected 0 strikes
+ PASS  faster/harder press → faster hammer (monotonic)           true                    expected increasing once sounding
+ PASS  softest sounding hammer velocity                          0.07458 m/s             expected [0.05, 0.6] m/s
+ PASS  hammer velocity at 40 N                                   6.656 m/s               expected [5, 8] m/s
+ PASS  one strike per press (none for the faintest)              0,1,1,1,1,1,1,1,1,1,1,1,1  expected ≤1 each, 1 for ≥1.5 N
+ PASS  let-off gap, 3–40 N presses (min)                         2.006 mm                expected [0, 2.5] mm
+ PASS  C4 felt compression at mf (2 m/s)                         1.126 mm                expected [0.5, 2.5] mm
+ PASS  C4 peak hammer–string force at mf (2 m/s)                 48.34 N                 expected [15, 120] N
+ PASS  C4 peak force at ff (5 m/s)                               182.9 N                 expected [80, 400] N
+ PASS  restitution falls with impact velocity (felt hysteresis)  0.8693 > 0.6197 > 0.3796  expected decreasing, < 0.9 at pp
+ PASS  C4 effective (inertial) mass at the key front             301.7 g                 expected [240, 360] g
+ PASS  re-strike from half key rise (double escapement)          2                       expected 2 strikes
+ PASS  max repetition rate with one strike per cycle             12 Hz                   expected [10, 30] Hz
+ PASS  hammer checked distance from string (key held)            15.72 mm                expected [10, 20] mm
+ PASS  fast release after ff: no double strike                   1                       expected 1 strike
+ PASS  touch curve: moving down-weight @2 mm (≈ DW − 3 g)        48.93 g                 expected [45, 54] g
+ PASS  touch curve: damper pickup (6 mm − 2 mm)                  7.436 g                 expected [4, 14] g
+ PASS  touch curve: let-off notch (peak − 8.3 mm)                9.444 g                 expected [5, 15] g
+ PASS  touch curve: force drop after let-off                     8.731 g                 expected [5, 25] g
+ PASS  touch curve: moving up-weight @2 mm (≈ UW + 3 g)          26.51 g                 expected [18, 31] g
+ PASS  touch curve: key returns to rest                          -0.001448 mm            expected < 0.5 mm
+ PASS  soft blows: velocity rises smoothly once sounding         0.1826,0.2539,0.2933,0.3523,0.4191,0.4756,0.5306,0.5749,0.6179,0.67  expected monotonic, steps < 0.15 m/s
+ PASS  DW pressed 30 mm further back / at the playing point      1.147 ×                 expected [1.08, 1.2] ×
+ PASS  key-bottom felt: firm, compresses more under more force   5 N→0.01813 mm, 10 N→0.03484 mm, 20 N→0.05499 mm, 40 N→0.07352 mm  expected monotonic, ≤ 1 mm at 40 N
+ PASS  key return time to < 0.2 mm                               103 ms                  expected [10, 250] ms
+ PASS  overshoot above rest on return                            0.07289 mm              expected [0, 0.3] mm
+ PASS  damper falls back → note off event                        true                    expected damp event
+ PASS  jack reset after return                                   true                    expected jack re-engaged
+ PASS  stress 10 s: no NaN                                       true                    expected finite
+ PASS  stress: max dip beyond the front rail                     1.143 mm                expected [-1, 1.25] mm
+ PASS  stress: max rise above rest                               0.09537 mm              expected [0, 0.6] mm
+ PASS  stress: notes sounded                                     188                     expected > 50
+ PASS  determinism: identical event logs                         21 events               expected identical
+ PASS  piano-only model cost (88 keys)                           0.629 ms/step           expected informational
+--- 57/57 passed
+(phase1: 413.7 s)
+  sliders held short of the nominal range by passive tissue/thorax (shoulder) or ligaments (CMC4/5): elv_angle_r.hi 14.2°, shoulder_elv_r.lo 3.491°, cmc4_flexion_r.hi 8.366°, cmc5_flexion_r.hi 14.33°
+
+=== Phase 2 — Skeleton ===
+ PASS  upper arm length (shoulder→elbow centre)                               290.7 mm                expected [282, 299.4] mm
+ PASS  forearm length (elbow→wrist centre)                                    258.1 mm                expected [250.3, 265.7] mm
+ PASS  hand length (wrist crease→middle fingertip)                            191.3 mm                expected [174.8, 205.2] mm
+ PASS  index proximal phalanx / hand length (Buchholz 0.245)                  0.2382                  expected [0.2082, 0.2818]
+ PASS  index middle phalanx / hand length (Buchholz 0.143)                    0.1406                  expected [0.1215, 0.1644]
+ PASS  middle proximal phalanx / hand length (Buchholz 0.266)                 0.2499                  expected [0.2261, 0.3059]
+ PASS  middle middle phalanx / hand length (Buchholz 0.17)                    0.163                   expected [0.1445, 0.1955]
+ PASS  thumb metacarpal / hand length (Buchholz 0.251)                        0.2437                  expected [0.2133, 0.2886]
+ PASS  thumb proximal phalanx / hand length (Buchholz 0.196)                  0.1904                  expected [0.1666, 0.2254]
+ PASS  little proximal phalanx / hand length (Buchholz 0.204)                 0.2018                  expected [0.1734, 0.2346]
+ PASS  upper arm mass                                                         2.033 kg                expected [1.972, 2.093] kg
+ PASS  forearm mass                                                           1.215 kg                expected [1.179, 1.251] kg
+ PASS  hand mass                                                              0.4575 kg               expected [0.4438, 0.4712] kg
+ PASS  total arm mass vs de Leva (4.94 % of body mass)                        1 ×                     expected [0.97, 1.03] ×
+ PASS  shoulder at the configured seat position                               0.17, -0.3595, 1.085    expected 0.17, -0.36, 1.085
+ PASS  five-finger posture: fingertips over D,E,F,G (max lateral error)       1.579 mm                expected [0, 6] mm
+ PASS  five-finger posture: forearm pronation (pianists ≈ 60–80°)             72.75 °                 expected [55, 85] °
+ PASS  shoulder girdle: shrug raises, protraction advances the shoulder       shrug Δz 25.4 mm, protraction Δy 26.64 mm  expected Δz > 15 mm, Δy > 15 mm
+ PASS  five-finger posture: elbow height above the keys                       102.9 mm                expected [30, 160] mm
+ PASS  every slider stops at its joint limit (±2°, no jitter, 27 joints × 2)  worst overshoot 0.002943°, worst jitter 0.1052°  expected all within 2°, jitter < 0.15°
+ PASS  limp arm falls and settles: no NaN                                     true                    expected finite
+ PASS  limp arm after 6 s: max wrist/fingertip speed                          0.5379 cm/s             expected [0, 3] cm/s
+ PASS  limp arm: max joint-limit violation                                    0.005214 °              expected [-1000, 2] °
+ PASS  limp arm comes down beside the body                                    wrist z 0.5498 m, shoulder elevation 5.506°, elbow 13.93°  expected elevation < 10°, elbow 5–25° (relaxed seated arm)
+ PASS  hand roll between full pronation and full supination                   172.4 °                 expected [140, 180] °
+ PASS  distal radius swings around the ulna (pronation vs supination)         28.86 mm apart          expected > 15 mm
+ PASS  thumb opposition: thumb tip to little fingertip                        2.976e-5 mm             expected [0, 15] mm
+ PASS  thumb CMC saddle: angle between its two axes                           80.85 °                 expected [45, 89] °
+--- 28/28 passed
+(phase2: 50.7 s)
+
+=== Phase 3 — Muscles ===
+ PASS  active force–length peak fL(1)                                                                                 1                       expected [0.999, 1.001]
+ PASS  fL at 0.6·L0 (ascending limb)                                                                                  0.7008                  expected [0.2, 0.8]
+ PASS  force–velocity at v_max (shortening)                                                                           0                       expected [-1.000e-9, 1.000e-9]
+ PASS  force–velocity, slow lengthening ṽ=0.5 (eccentric > isometric)                                                 1.645                   expected [1.4, 1.8]
+ PASS  tendon force at reference strain ε0 (Thelen 2003)                                                              1.002                   expected [0.97, 1.03]
+ PASS  activation rise time to 63 % (excitation step 0→1), τ_act = 10 ms                                              10 ms                   expected [7, 13] ms
+ PASS  deactivation time to 37 % (1→0), τ_deact = 40 ms                                                               28 ms                   expected [24, 34] ms
+ PASS  deactivation slower than activation                                                                            28 > 10 ms              expected true
+ PASS  elastic tendon: strain when the fibre carries ≈ F0                                                             3.973 %                 expected [2, 4.5] %
+ PASS  biceps (long) flexes the elbow                                                                                 43.9 mm                 expected > 0
+ PASS  biceps supinates the (40°) pronated forearm                                                                    -8.6 mm                 expected < −2 (supination)
+ PASS  brachialis flexes the elbow                                                                                    22.7 mm                 expected > 10
+ PASS  brachialis has no forearm-rotation action                                                                      0.00 mm                 expected |·| < 0.5
+ PASS  triceps (long) extends the elbow                                                                               -16.2 mm                expected < −10
+ PASS  pronator teres pronates and flexes                                                                             7.7 / 14.5 mm           expected > 0 / > 0
+ PASS  pronator quadratus pronates, no elbow action                                                                   7.0 / -0.00 mm          expected > 0 / ≈ 0
+ PASS  supinator supinates                                                                                            -7.0 mm                 expected < 0
+ PASS  brachioradialis rotates toward mid-position (supinates when pronated, pronates when supinated)                 -14.3 / 17.0 mm         expected < 0 / > 0
+ PASS  brachioradialis flexes the elbow                                                                               68.4 mm                 expected > 30
+ PASS  FCR/FCU flex the wrist, ECRB/ECU extend it                                                                     18.4 / 18.1 / -15.6 / -8.1  expected + / + / − / −
+ PASS  ECU and FCU deviate the wrist the same way (ulnar), ECRL/FCR the other (radial)                                -28.2 / -10.5 / 23.5 / 3.9  expected ECU·FCU same sign, ECRL·FCR opposite
+ PASS  FDP2 flexes MCP, PIP and DIP                                                                                   9.9 / 8.1 / 5.6         expected all > 0
+ PASS  FDS2 flexes MCP and PIP but not the DIP                                                                        11.5 / 6.9 / 0.0        expected > 0 / > 0 / 0
+ PASS  EDC2 extends the MCP (and, through the hood, PIP and DIP)                                                      -8.0 / -3.0 / -1.4      expected all < 0, MCP largest
+ PASS  lumbrical 2: MCP flexion + PIP extension (intrinsic plus)                                                      2.6 / -3.4              expected > 0 / < 0
+ PASS  FDP5 flexes MCP, PIP and DIP                                                                                   8.3 / 7.7 / 5.3         expected all > 0
+ PASS  FDS5 flexes MCP and PIP but not the DIP                                                                        8.9 / 10.4 / 0.0        expected > 0 / > 0 / 0
+ PASS  EDM extends the MCP (and, through the hood, PIP and DIP)                                                       -5.1 / -1.8 / -0.9      expected all < 0, MCP largest
+ PASS  lumbrical 5: MCP flexion + PIP extension (intrinsic plus)                                                      3.4 / -3.5              expected > 0 / < 0
+ PASS  radial vs ulnar interosseous of finger 3 abduct in opposite directions                                         7.8 / -4.2 mm           expected opposite signs
+ PASS  FPL flexes and EPL extends the thumb IP (IP + = extension in this model)                                       -9.6 / 6.1 mm           expected < 0 / > 0
+ PASS  opponens pollicis acts on the thumb CMC only                                                                   -15.1 mm (MP 0.0)       expected CMC ≠ 0, MP 0
+ PASS  muscles in the model                                                                                           63                      expected 63 (39 MyoArm/MoBL + MyoHand)
+ PASS  elastic-tendon (Hill, compliant) muscles                                                                       25                      expected 25 (wrist + extrinsic finger + thumb)
+ PASS  biceps 20 % for 0.1 s (elbow released): elbow flexes, not to its limit                                         Δflex 17.0°             expected Δflex > 2°
+ PASS  biceps 20 % for 0.06 s (forearm rotation released, from 40° pronation): forearm supinates, not to its limit    Δpro -37.6°             expected Δpro < −5°
+ PASS    … both released for 0.25 s (supination leads, the elbow follows)                                             Δflex 56.6°, Δpro -130.1°  expected info
+ PASS  brachialis 35 % (elbow released, forearm rotation held): elbow flexes, forearm rotation ≈ unchanged            Δflex 60.1°, Δpro 0.5°  expected Δflex > 5°, |Δpro| < 5°
+ PASS  claw (EDC2 60 % + FDP2 5 %, no intrinsics): MCP extends, PIP flexes                                            ΔMCP -32.8°, ΔPIP 12.0°  expected ΔMCP < −10°, ΔPIP > 5°
+ PASS  intrinsic plus (lumbrical + interosseous 2): MCP flexes, PIP extends                                           ΔMCP 54.4°, ΔPIP -38.6°  expected ΔMCP > 3°, ΔPIP < 0
+XFAIL  EDC3 alone (no intrinsics): MCP extends, PIP does not — the "EDC claw"                                         ΔMCP -27.2°, ΔPIP -3.0°  expected ΔMCP < −10°, ΔPIP > −2° (no IP extension)
+       ↳ known failure (owner: open (extensor-hood transmission estimates, docs/STAGE_B.md)): with EDC3 at 40 % the PIP extends 3.0° (allowance 2°) and the DIP 8°; not a controller effect (pre-Stage C hold settings: 3.4°); the hood coefficients are estimates (cp = 0.6 at extended MCP) and were not re-tuned to this qualitative check
+ PASS  shared FDP belly: FDP4 50 % also excites FDP3 and FDP5                                                         0.200 / 0.200           expected ≥ 0.20 each
+ PASS  juncturae: lifting finger 4 alone loads the bands to fingers 3/5                                               4.1 N                   expected > 2 N
+ PASS  juncturae enslave fingers 3 and 5 when finger 4 is lifted (mean MCP change of 3 and 5, with vs without bands)  -7.6° vs 8.6°           expected with bands ≥ 5° more extension
+ PASS  relaxed hand (muscles off, wrist and forearm neutral): finger cascade MCP / PIP / DIP                          38° / 41° / 23°         expected MCP 30–50, PIP 35–55, DIP 15–30 (resting posture, e.g. Kapandji)
+ PASS  tenodesis, wrist ±52°: extension curls the relaxed fingers, flexion opens them (MCP + PIP change)              +24° / −21° (from 79°)  expected each 15–80°
+ PASS  hold posture, 3 s: rms joint error over all 29 joints                                                          2.047 °                 expected [0, 8] °
+ PASS  hold posture: worst shoulder/elbow/forearm/wrist error                                                         0.02378 °               expected [0, 5] °
+ PASS  hold posture: worst joint error (any finger)                                                                   6.775 °                 expected [0, 25] °
+ PASS  hold posture: no NaN                                                                                           true                    expected true
+ PASS  physics + 63 muscles + hold optimiser cost (Node)                                                              1.934 ms/step           expected [0, 3.5] ms/step
+ PASS  moment arms within the An 1983 / Murray 1995 ranges (docs/moment-arms.svg)                                     78.57 %                 expected [70, 100] %
+ PASS  elbow flexion moment arms BIC, BRA, ECRL, PT, TRI within Murray 1995                                           true                    expected true
+ PASS  deterministic: two identical 1 s runs with random excitations give bit-identical states                        true                    expected true
+ PASS  60 s random activation, every muscle 0–20 % (physiological): no NaN                                            true                    expected true
+ PASS    … worst joint-limit penetration (all joints except CMC4/5; 1.8–3.1° over 6 seeds)                            0.7° (cmc_flexion)      expected ≤ 3.5°
+ PASS    … CMC4/5 (ligament-held, range starts at 0° extension) beyond range                                          0.2°                    expected ≤ 8°
+ PASS    … peak joint speed                                                                                           12 rad/s (cmc_abduction)  expected ≤ 60 rad/s (fast finger movements reach ≈ 30–50)
+ PASS    … wall time (Node)                                                                                           110 s for 60 s simulated  expected info
+ PASS  robustness: 60 s random activation, every muscle 0–60 %: no NaN / blow-up                                      max speed 31 rad/s (mcp5_flexion_r), worst limit +0.9° (mcp5_flexion_r), CMC4/5 +0.7°  expected no NaN, < 300 rad/s
+--- 59/60 passed, 1 expected failure(s)
+(phase3: 301.6 s)
+
+=== Phase 4 — Playing ===
+ PASS  pad compression vs contact force (measured)                                                    2.8 N:2.14 mm 3.4 N:2.28 mm 5.1 N:2.49 mm 6.9 N:2.64 mm 9.5 N:2.82 mm 13.6 N:3.56 mm 18.9 N:4.60 mm  expected info
+ PASS  fingertip pad compression at 1 N (Serina et al. 1997: ≈ 1–1.5 mm)                              1.76 mm                 expected [0.5, 2] mm
+ PASS  fingertip pad compression at 5 N (≈ 2–3 mm)                                                    2.476 mm                expected [1.3, 3.5] mm
+ PASS  pad stiffens with load (5→10 N compresses less than 0→5 N)                                     2.48 → 2.91 mm          expected c10 − c5 < c5
+ PASS  finger-only strike: E4 sounds (only E4)                                                        E4                      expected E4
+ PASS  finger-only strike: peak (key-bed) force of finger 3 on the key                                5.197 N                 expected [1, 40] N
+XFAIL  arm-weight drop: E4 sounds (only E4)                                                           E4 D#4                  expected E4
+       ↳ known failure (owner: presets (after Stage C)): scripted excitation bursts tuned on the old mechanics (MyoArm forces 2–10× too strong in the forearm and hand; PT supinating at the playing posture); Stage B corrected both, so the bursts no longer produce the scripted notes; the drop now also catches D#4
+ PASS  arm-weight drop: transient impact peak of finger 3 on the key bed                              46.52 N                 expected [15, 120] N
+ PASS  arm-weight drop: sustained force on the key afterwards (forearm + hand resting on the finger)  4.699 N                 expected [3, 40] N
+ PASS    … sustained force as a share of the whole arm’s weight                                       13 % of 36 N            expected info
+ PASS  arm weight gives a louder note than the finger alone (hammer speed)                            4.52 vs 1.27 m/s        expected arm drop > finger strike
+XFAIL  forearm rotation: two pronation strokes sound C4 twice (thumb), nothing else                   C4 D4 C4 D4 D4          expected C4 C4
+       ↳ known failure (owner: presets (after Stage C)): scripted excitation bursts tuned on the old mechanics (MyoArm forces 2–10× too strong in the forearm and hand; PT supinating at the playing posture); Stage B corrected both, so the bursts no longer produce the scripted notes; with PT now pronating (566 N) the strokes overshoot onto D4 (C4 D4 C4 D4 D4)
+XFAIL  forearm rotation: the stronger pronator burst gives the louder note                            3.36 → 1.49 → 3.84 → 2.07 → 0.32 m/s  expected second > first
+       ↳ known failure (owner: presets (after Stage C)): scripted excitation bursts tuned on the old mechanics (MyoArm forces 2–10× too strong in the forearm and hand; PT supinating at the playing posture); Stage B corrected both, so the bursts no longer produce the scripted notes
+ PASS  five fingers: C D E F G each sound once, in order                                              C4 D4 E4 F4 G4          expected C4 D4 E4 F4 G4
+ PASS  five fingers: strikes ≈ 1.3 s apart (the timeline’s pace)                                      1.24, 1.30, 1.29, 1.29  expected each 1.15–1.45 s
+ PASS  every strike within the piano’s speed range (0.3–7 m/s)                                        1.27, 4.52, 1.35, 3.36, 1.49, 3.84, 2.07, 0.32, 0.48, 0.77, 0.57, 0.76, 0.53  expected all within
+ PASS  CSV export: header + 2 ms samples                                                              56 columns, 3350 rows   expected ≥ 20 columns, ≥ 500 rows
+ PASS  deterministic: the same preset twice gives bit-identical recordings                            true                    expected true
+--- 15/18 passed, 3 expected failure(s)
+(phase4: 67.3 s)
+
+=== Stage A — Support accounting ===
+ PASS  residual (constraint-solver convergence) on every dof, sampled every 10 ms (finger-strike preset)                                 1.7e-12 N·m             expected < 1e-3
+ PASS  muscle + motor = MuJoCo actuator forces (+ attributed applied muscle forces)                                                      8.9e-16 N·m             expected < 1e-12
+ PASS  passive = MuJoCo passive forces                                                                                                   0.0e+0 N·m              expected < 1e-12
+ PASS  constraint categories = MuJoCo constraint forces                                                                                  8.9e-16 N·m             expected < 1e-12
+ PASS  gravity term = −(inverse dynamics at q̇ = 0), all pose joints                                                                     1.8e-15 N·m (worst shoulder_elv_r); elbow -2.484 N·m  expected < 1e-9
+ PASS  known load: external term at the elbow = Jᵀ·F of a 10 N downward force on the hand                                                -2.9319 vs -2.9319 N·m  expected within 1 %
+ PASS  known load: with the hand clear of the keys, the elbow motor takes it up (static, servo mode)                                     Δmotor 2.930 N·m for an external -2.932 N·m  expected Δmotor ≈ −external (±15 %), no key contact
+ PASS  observation only: recording support leaves trajectories and strikes bit-identical                                                 true                    expected true
+ PASS  fingerStrike: auditable support record (750 samples, 206 columns)                                                                 25/29 joints motor-assisted; elbow motor 2.85 vs muscles 0.30 N·m RMS; solver residual 1.9e-14 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  armDrop: auditable support record (950 samples, 206 columns)                                                                      28/29 joints motor-assisted; elbow motor 2.16 vs muscles 0.15 N·m RMS; solver residual 1.5e-13 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  rotation: auditable support record (900 samples, 206 columns)                                                                     28/29 joints motor-assisted; elbow motor 2.16 vs muscles 0.79 N·m RMS; solver residual 9.5e-7 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  fiveFinger: auditable support record (3350 samples, 206 columns)                                                                  29/29 joints motor-assisted; elbow motor 2.93 vs muscles 0.25 N·m RMS; solver residual 5.2e-5 N·m RMS  expected record + summary present, residual RMS < 1e-3 N·m
+ PASS  arm drop: elbow motor recorded as off with zero torque during its 0.45–0.53 s release                                             30 samples              expected all off
+ PASS  named attribution: shoulder-girdle, thumb-opposition and DIP–PIP equality forces land in their own categories                     girdle 0.0e+0, thumb 0.0e+0, DIP–PIP 1.2e-18 N·m (11/1/4 rows)  expected each < 1e-12, all three present
+ PASS  dense and sparse constraint Jacobians give the same categories (same state)                                                       4.4e-16 N·m             expected < 1e-9
+ PASS  provenance: changing servo gains after a step does not change that step's recorded motor flags (they change after the next step)  before 1, kept true, flipped after next step true  expected kept, then flipped
+ PASS  provenance: snapshot is withheld after a teleport and resumes after the next step, with its evaluation time                       stale true; eval t 2.3000 vs state t 2.3010  expected stale, then eval = state − dt
+ PASS  observation only: live snapshots + frame extras every step leave full state and strike records bit-identical                      true                    expected true
+--- 18/18 passed
+(stageA: 134.1 s)
+
+=== Stage B — mechanics audit mathematics (not human validation) ===
+ PASS  hypothetical complete evidence permits review                                                                                    ready-for-review        expected ready-for-review
+ PASS  gate rejects stale evidence                                                                                                      blocked                 expected blocked
+ PASS  gate rejects unverified measurement                                                                                              blocked                 expected blocked
+ PASS  gate rejects missing experiment                                                                                                  blocked                 expected blocked
+ PASS  gate rejects nonfinite derivative                                                                                                blocked                 expected blocked
+ PASS  gate rejects reversed forearm torque                                                                                             blocked                 expected blocked
+ PASS  gate rejects duplicate angle coverage                                                                                            blocked                 expected blocked
+ PASS  measured mm convert to metres at the 2.7/2.2 µm sarcomere convention                                                             0.07535 m               expected [0.07535, 0.07535] m
+ PASS  measured degrees convert to radians                                                                                              0.1257 rad              expected [0.1257, 0.1257] rad
+ PASS  combined index superficial-flexor row distinguished                                                                              true                    expected true
+ PASS  wrist values from the original Lieber, Fazeli & Botte 1990 Table I (not the author compilation)                                  true                    expected true
+ PASS  L0 = measured × 2.7/2.2 reproduces Holzbaur 2005 Table 1 for the 23 muscles taken from Lieber (corroboration of the convention)  worst FDS2 1.2 %        expected ≤ 3 % (Table 1 rounds to 1 mm)
+ PASS  consistent geometry: numerical derivative matches row                                                                            3.271e-12 m/rad         expected [0, 1.000e-10] m/rad
+ PASS  consistent geometry: mixed partials commute                                                                                      1.301e-13               expected [0, 1.000e-10]
+ PASS  consistent geometry: loop has zero work                                                                                          3.551e-12 J/N           expected [0, 1.000e-9] J/N
+ PASS  missing cross term is detected                                                                                                   0.007021                expected [0.007, 0.0071]
+ PASS  nonintegrable row: correct curl magnitude                                                                                        0.008776                expected [0.0087, 0.0089]
+ PASS  loop work has correct sign and magnitude                                                                                         8.850e-18 J/N           expected [0, 1.000e-12] J/N
+ PASS  unmodelled lateral-band excursion is detected                                                                                    0.0011                  expected [0.001099, 0.001101]
+ PASS  caller coordinates unchanged                                                                                                     0.5,0.8                 expected 0.5,0.8
+ PASS  reject invalid derivative step 0                                                                                                 true                    expected true
+ PASS  reject invalid derivative step -1                                                                                                true                    expected true
+ PASS  reject invalid derivative step NaN                                                                                               true                    expected true
+ PASS  live reference flexor sampled at three postures                                                                                  3                       expected 3
+ PASS  unmodified flexor geometry agrees on real model                                                                                  1.228e-11 m/rad         expected [0, 1.000e-7] m/rad
+ PASS  real model audit covers extensor and intrinsic paths                                                                             true                    expected true
+ PASS  all real model audit samples finite                                                                                              57                      expected finite derivatives and curls
+ PASS  finite differences converge at sampled postures                                                                                  2.498e-11 m/rad         expected [0, 1.000e-7] m/rad
+ PASS  all six extensor paths checked at three postures                                                                                 18                      expected 18
+ PASS  extensor force rows match length derivatives                                                                                     1.981e-11 m/rad         expected [0, 1.000e-8] m/rad
+ PASS  extensor mixed partials commute                                                                                                  5.638e-12 m/rad²        expected [0, 1.000e-8] m/rad²
+ PASS  extensor closed-loop work vanishes                                                                                               5.985e-16 J/N           expected [0, 1.000e-10] J/N
+ PASS  all intrinsic terminal paths sampled                                                                                             36                      expected 36
+ PASS  native intrinsic rows match actual tendon excursion                                                                              1.460e-11 m/rad         expected [0, 1.000e-8] m/rad
+ PASS  intrinsic native DIP transmission extends each finger                                                                            true                    expected positive dL/dDIP
+ PASS  bands slack at declared reference                                                                                                0 J                     expected [0, 1.000e-20] J
+ PASS  band torque is negative energy gradient, direction -1                                                                            2.988e-11 N·m           expected [0, 1.000e-7] N·m
+ PASS  positive spring energy, direction -1                                                                                             0.007017                expected >0
+ PASS  band torque is negative energy gradient, direction 1                                                                             6.154e-11 N·m           expected [0, 1.000e-7] N·m
+ PASS  positive spring energy, direction 1                                                                                              0.002143                expected >0
+ PASS  dense/sparse band gradients agree                                                                                                0                       expected [0, 1.000e-10]
+ PASS  passive closed-loop work vanishes                                                                                                7.207e-14 J             expected [0, 1.000e-8] J
+ PASS  applied tissue torque matches the energy gradient                                                                                0 N·m                   expected [0, 1.000e-10] N·m
+ PASS  passive bands remain loaded with muscles disabled                                                                                2.536                   expected >0
+ PASS  zero stiffness removes energy and forces                                                                                         0                       expected 0
+--- 45/45 passed
+(stageB: 16.1 s)
+
+=== Stage B — mechanics on the built model ===
+ PASS  every muscle uses its documented peak force (and compliant fibre length/pennation)                                                63 muscles              expected all equal to config (Holzbaur 2005 / Jacobson 1992)
+ PASS  peak isometric wrist FLEXION moment vs measured 11 N·m (Delp et al. 1996 via Holzbaur 2005; calibration consistency)              13.5 N·m at 40° flexion  expected 6.6–15.4 N·m (±40 %), peak at 0–40° flexion
+ PASS  peak isometric wrist EXTENSION moment vs measured 6.5 N·m (same source)                                                           7.7 N·m                 expected 3.9–9.1 N·m (±40 %)
+ PASS  biceps supination moment arm at 50–90° pronation vs Haugstvedt 2001 (wrap side partly calibrated on these data)                   max |error| 2.3 mm; full range rms 4.6 mm (0:8.9 30:8.7 50:8.4 60:8.2 70:8.0 80:7.7 90:7.5 -90:10.0 -60:12.8 -30:11.4)  expected max |error| ≤ 3 mm at 50–90° (engineering allowance)
+ PASS  both biceps paths smooth over −90…90° rotation at elbow 30/90/120° (no wrap-side jumps)                                           BIClong: max ΔL 0.056 mm/0.25°; BICshort: max ΔL 0.052 mm/0.25°  expected ≤ 0.2 mm per 0.25°
+ PASS  both biceps paths: moment arm = dL/dq (length–moment-arm consistency)                                                              |dL/dq − r| 0.003 mm;  |dL/dq − r| 0.002 mm  expected ≤ 0.05 mm
+ PASS  both biceps heads supinate throughout 0–90° pronation at elbow 30/90/120°                                                          min supination arm at 0–90° pronation 7.5 mm;  min supination arm at 0–90° pronation 7.4 mm  expected > 0 everywhere
+ PASS  biceps elbow-flexion moment arm at 90° (Murray et al. 1995 range; corroboration only, seen data)                                  43.9 mm                 expected 30–52 mm
+ PASS  biceps elbow-flexion moment arm over elbow 30–120° × rotation −60/0/60° (both heads; report, flexor everywhere)                   28.7–43.9 mm (neutral rotation: BIClong 30°:29 BIClong 60°:40 BIClong 90°:44 BIClong 120°:35 BICshort 30°:29 BICshort 60°:40 BICshort 90°:44 BICshort 120°:35)  expected > 0 everywhere, ≤ 55 mm
+ PASS  PT restored path reproduces the MoBL definition (moving P3, conditional P4) via MuJoCo kinematics, elbow 90°                      max |ΔL| 0.062 mm; max |Δ moment arm| outside the switch window 0.000 mm (switch 18.8° vs MoBL 29.2°)  expected |ΔL| ≤ 0.1 mm, |Δr| ≤ 0.05 mm
+ PASS  PT effective length smooth and consistent with its force row over −90…90° at elbow 30/90/120°                                     max ΔL 0.042 mm/0.25°, |dL/dq − r| 0.0008 mm  expected ≤ 0.2 mm per 0.25°, ≤ 0.05 mm
+ PASS  PT pronates throughout 0–90° pronation at elbow 30/90/120° (was supinating beyond ≈ 64° on the frozen MyoArm path)                min pronation arm 0.79 mm (neutral, elbow 90°: 9.5 mm)  expected > 0 everywhere
+XFAIL  pronator-teres pronation moment arm at 50–90° pronation vs Haugstvedt 2001 (restored MoBL path; nothing fitted)                   max |error| 3.4 mm; full range rms 2.5 mm (0:9.5 30:8.3 50:7.0 60:5.9 70:4.5 80:2.8 90:0.8 -90:7.5 -60:8.7 -30:9.6)  expected max |error| ≤ 3 mm at 50–90° (the biceps allowance)
+       ↳ known failure (owner: open (pronator-teres geometry beyond MoBL; needs an independent source)): the restored MoBL path overestimates the lever by 2.3–3.4 mm at 50–70° pronation (3.4 mm at 60°, allowance 3 mm); pronation moments of PT in the playing range are therefore too large by up to ≈ 2×, and claims resting on PT strength there are limited accordingly
+ PASS  ACTIVE split sensitivity, index intrinsics at full activation (playing posture; report only — UNRESOLVED, no tolerance declared)  documented split: MCP 268 N·mm, PIP -144 N·mm | all radial force in RI2: MCP 298 N·mm, PIP -51 N·mm | all radial force in LU_RB2: MCP 239 N·mm, PIP -237 N·mm  expected info
+XFAIL  elastic-tendon muscles: fibres stay within 0.4–1.7 L0 over the sampled joint ranges (rigid-tendon estimate)                       FCR 0.39–1.41, FCU 0.27–1.53, PL 0.20–1.54, FDS5 0.16–1.75, FDS4 0.26–1.50, FDS3 0.29–1.49, FDP2 0.30–1.48, EDC4 0.30–1.47, EDM 0.37–1.42, EPL 0.24–1.52, FPL 0.36–1.43  expected none outside
+       ↳ known failure (owner: open (Stage B finding: tendon slack lengths vs path excursions)): at the extreme combined wrist+finger postures of the sampled range, 11 muscles reach 0.16–0.39 L0 (rigid-tendon estimate), below the ≈ 0.4–0.5 L0 sarcomere limit; forces at such combined extremes are unreliable; the piano postures are mid-range
+ PASS  SENSITIVITY (report only, not tuned): V1 passive index coupling, large arc, under parameter variations                            nominal: II 0.903 (MCP-only 0.967; index MCP 78°, non-instructed mean 2.54°) | juncturae stiffness ×0.5: II 0.880 (MCP-only 0.960; index MCP 78°, non-instructed mean 3.13°) | juncturae stiffness ×2: II 0.908 (MCP-only 0.969; index MCP 78°, non-instructed mean 2.39°) | all muscle forces ×0.8: II 0.907 (MCP-only 0.969; index MCP 78°, non-instructed mean 2.43°) | all muscle forces ×1.2: II 0.899 (MCP-only 0.966; index MCP 78°, non-instructed mean 2.63°) | radial intrinsics: all in RI (none in LU_RB): II 0.902 (MCP-only 0.967; index MCP 78°, non-instructed mean 2.54°) | radial intrinsics: all in LU_RB (none in RI): II 0.903 (MCP-only 0.967; index MCP 78°, non-instructed mean 2.54°)  expected info; V1 bound 0.80–0.95 is evaluated at Stage D
+--- 14/16 passed, 2 expected failure(s)
+(stageBmodel: 150.4 s)
+
+=== Stage C — muscle-only posture (engineering criteria, not human validation) ===
+ PASS  T1 hover (pads 10 mm above their keys): target posture collision-free (no contact at t = 0)                                                   none                    expected none
+ PASS  T1 hover (pads 10 mm above their keys), E1: arm joint motors off (flag 0 and torque exactly 0) at every sample                                0 offending samples     expected 0
+ PASS  T1 hover (pads 10 mm above their keys), E2: fingertip RMS position error, every tip                                                           0.52 / 0.74 / 0.84 / 2.53 / 2.74 mm  expected ≤ 3 mm
+ PASS  T1 hover (pads 10 mm above their keys), E3: fingertip drift (linear trend), every tip                                                         0.61 / 0.43 / 0.33 / 0.13 / 0.14 mm/s  expected ≤ 1 mm/s
+ PASS  T1 hover (pads 10 mm above their keys), E4: max joint error, proximal / fingers                                                               deviation_r 0.20° / md3_flexion 3.11°  expected ≤ 2° / ≤ 5°
+ PASS  T1 hover (pads 10 mm above their keys), E5: no muscle at full excitation for > 5 % of the window                                              none saturated          expected ≤ 5 % each
+ PASS  T1 hover (pads 10 mm above their keys), E6: torque-balance residual RMS, worst joint                                                          shoulder_elv_r 4.2e-16 N·m  expected ≤ 1e-3 N·m
+XFAIL  T1, E7: criteria still met 0.5 s after a 5 N, 50 ms push on the hand (±x ±y ±z)                                                               failed: +x:E2, +x:E3, -x:E2, -x:E3, +y:E3, -y:E2, -y:E3, +z:E3, -z:E2, -z:E3  expected every criterion, every direction
+       ↳ known failure (owner: Stage C (open: finger push recovery)): finger recovery takes ≈ 1.3 s; doubling the finger feedback stiffness helps but does not meet E2/E3, tripling it breaks the unperturbed hold; needs a different stabilisation (e.g. co-contraction / intrinsic stiffness) rather than gain tuning
+ PASS  T2 resting (pads on their keys, target 0.4 N each): at t = 0 each of the five fingertip pads touches its own white key, nothing else touches  distal_thumb_coll_r/keyhead_60 0.20 mm, distph2_coll_2_r/keyhead_62 0.15 mm, distph3_coll_2_r/keyhead_64 0.24 mm, distph4_coll_2_r/keyhead_65 0.20 mm, 5distph_coll_2_r/keyhead_67 0.20 mm  expected all five digit/key pairs C4/D4/E4/F4/G4, no other contact
+ PASS  T2 resting (pads on their keys, target 0.4 N each), E1: arm joint motors off (flag 0 and torque exactly 0) at every sample                    0 offending samples     expected 0
+ PASS  T2 resting (pads on their keys, target 0.4 N each), E2: fingertip RMS position error, every tip                                               1.12 / 1.17 / 1.22 / 1.67 / 2.32 mm  expected ≤ 3 mm
+ PASS  T2 resting (pads on their keys, target 0.4 N each), E3: fingertip drift (linear trend), every tip                                             0.11 / 0.38 / 0.48 / 0.19 / 0.36 mm/s  expected ≤ 1 mm/s
+ PASS  T2 resting (pads on their keys, target 0.4 N each), E4: max joint error, proximal / fingers                                                   flexion_r 0.32° / ip_flexion_r 3.65°  expected ≤ 2° / ≤ 5°
+ PASS  T2 resting (pads on their keys, target 0.4 N each), E5: no muscle at full excitation for > 5 % of the window                                  none saturated          expected ≤ 5 % each
+ PASS  T2 resting (pads on their keys, target 0.4 N each), E6: torque-balance residual RMS, worst joint                                              shoulder_elv_r 7.7e-16 N·m  expected ≤ 1e-3 N·m
+ PASS  T2 resting (pads on their keys, target 0.4 N each): mean contact force per finger (min–max)                                                   0.40 (0.40–0.41) / 0.42 (0.41–0.46) / 0.41 (0.39–0.42) / 0.36 (0.35–0.37) / 0.33 (0.30–0.36) N  expected 0.3–1.0 N each
+ PASS  T2 resting (pads on their keys, target 0.4 N each): no key beyond 1 mm of dip                                                                 max 0.35 mm             expected ≤ 1 mm
+XFAIL  T2, E7: criteria still met 0.5 s after a 5 N, 50 ms push on the hand (±x ±y ±z)                                                               failed: +x:E2, +x:E3, +x:E4, -x:E3, -y:E3, +z:E3, +z:T2_dip, -z:E3, -z:T2_dip  expected every criterion, every direction
+       ↳ known failure (owner: Stage C (open: finger push recovery)): as T1; in addition, vertical pushes make a key dip 1.7–3.9 mm during the evaluation window
+--- 16/18 passed, 2 expected failure(s)
+(stageC: 130.3 s)
+
+ALL SUITES PASSED
+EXIT 0

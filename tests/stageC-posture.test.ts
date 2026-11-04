@@ -16,7 +16,12 @@ export async function run(): Promise<boolean> {
     const p = judge(base);
     const label = task === 'T1' ? 'T1 hover (pads 10 mm above their keys)' : `T2 resting (pads on their keys, target ${REST_FORCE_N} N each)`;
     if (task === 'T1') s.check(`${label}: target posture collision-free (no contact at t = 0)`, base.initialContacts.length ? base.initialContacts.join(', ') : 'none', 'none', base.initialContacts.length === 0);
-    else s.check(`${label}: at t = 0 only the five fingertip pads touch, each its own white key`, base.initialContacts.join(', '), 'pads on C4/D4/E4/F4/G4 only', base.initialContacts.every((c) => /^(distal_thumb|distph[2-4]|5distph)_coll(_2)?_r\/keyhead_(60|62|64|65|67) /.test(c)));
+    else {
+      // every contact is a fingertip pad on the key of its own digit, and every digit touches
+      const own = ['distal_thumb_coll(_2)?_r/keyhead_60', 'distph2_coll(_2)?_r/keyhead_62', 'distph3_coll(_2)?_r/keyhead_64', 'distph4_coll(_2)?_r/keyhead_65', '5distph_coll(_2)?_r/keyhead_67'].map((x) => new RegExp(`^${x} `));
+      const allOwn = base.initialContacts.every((c) => own.some((re) => re.test(c))), everyDigit = own.every((re) => base.initialContacts.some((c) => re.test(c)));
+      s.check(`${label}: at t = 0 each of the five fingertip pads touches its own white key, nothing else touches`, base.initialContacts.join(', '), 'all five digit/key pairs C4/D4/E4/F4/G4, no other contact', allOwn && everyDigit);
+    }
     s.check(`${label}, E1: arm joint motors off (flag 0 and torque exactly 0) at every sample`, `${base.E1_motor_samples_on_or_nonzero} offending samples`, '0', p.E1);
     s.check(`${label}, E2: fingertip RMS position error, every tip`, base.E2_tip_rms_mm.map((x) => f(x)).join(' / ') + ' mm', '≤ 3 mm', p.E2);
     s.check(`${label}, E3: fingertip drift (linear trend), every tip`, base.E3_tip_drift_mm_s.map((x) => f(x)).join(' / ') + ' mm/s', '≤ 1 mm/s', p.E3);

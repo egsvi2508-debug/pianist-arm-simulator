@@ -21,7 +21,7 @@
     "src/physics/posture.ts": "b05cfeaf9d0b2c40ec18ec353522d48876c7434b119d91e4fbed75d22d5ab372",
     "src/physics/muscles.ts": "768a9d42610e5f799b994c8c9bc1f102f6858307aa79365b4e1a22cfcda90b54",
     "src/physics/postures.ts": "027aabc741a0b619a3c70ca2f68983568427da655991a77aabbecdfbcece69f4",
-    "tools/stage-c-posture.ts": "ff78c2824ef5cc46d128fe7ae637d813e27fecbc7f82769d671976de0caf2f7c"
+    "tools/stage-c-posture.ts": "c0550beeacac9884c9b4aaca844e4d1e374dbd151dc39d7e1baea16f0e0075d8"
   },
   "runs": [
     {
@@ -1284,5 +1284,41 @@
         "finite": true
       }
     }
-  ]
+  ],
+  "ablations": {
+    "preStageC_posture_T1_contacts_at_t0": [
+      {
+        "pair": "distph3_coll_r/keyblack_63",
+        "dist_mm": -0.3647824092408835,
+        "normal_N": 1.7330181913009746
+      },
+      {
+        "pair": "distph3_coll_2_r/keyblack_63",
+        "dist_mm": -1.8607612615408873,
+        "normal_N": 37.578046087070646
+      },
+      {
+        "pair": "distph4_coll_r/keyblack_66",
+        "dist_mm": -3.2241670461687417,
+        "normal_N": 36.39971538173642
+      },
+      {
+        "pair": "distph4_coll_2_r/keyblack_66",
+        "dist_mm": -1.013560739697441,
+        "normal_N": 0
+      }
+    ],
+    "edc_claw": {
+      "current_hold_settings": {
+        "dMCP_deg": -27.17633405774091,
+        "dPIP_deg": -2.983342212398543,
+        "dDIP_deg": -8.020579818676833
+      },
+      "preStageC_hold_settings": {
+        "dMCP_deg": -26.643863425294622,
+        "dPIP_deg": -3.41151687052003,
+        "dDIP_deg": -8.23371047265927
+      }
+    }
+  }
 }

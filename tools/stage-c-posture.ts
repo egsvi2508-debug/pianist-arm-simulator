@@ -16,7 +16,8 @@ import { loadArm } from '../tests/phase2-skeleton.test';
 import { MuscleSystem } from '../src/physics/muscles';
 import { HoldPosture } from '../src/physics/posture';
 import { SupportLedger } from '../src/physics/support';
-import { stageCPosture } from '../src/physics/postures';
+import { stageCPosture, fiveFingerPosture } from '../src/physics/postures';
+import { SIM } from '../config/sim.config';
 import { RestForceRegulator } from '../src/physics/rest-force';
 
 export const TIPS = ['THtip_r', 'IFtip_r', 'MFtip_r', 'RFtip_r', 'LFtip_r'];
@@ -130,6 +131,49 @@ export function judge(r: HoldResult) {
   };
 }
 
+/**
+ * Reproducible records behind two Stage C statements (docs/STAGE_C.md):
+ *  - the pre-Stage C task posture (fiveFingerPosture tips 60–70 mm in) penetrates the black keys
+ *    at a 10 mm hover (contacts at t = 0 with zero velocity);
+ *  - the Phase 3 "EDC claw" outcome (EDC3 40 %, finger 3 released) is the same with the pre-Stage C
+ *    hold-tool settings (integral 2/s, damping 0.7, no activation-lag compensation), so its change
+ *    is not a controller effect.
+ */
+export async function ablations() {
+  const contacts = await (async () => {
+    const { core, arm } = await loadArm();
+    try {
+      const { model: m, data: d, mj } = core;
+      const q = fiveFingerPosture(arm, undefined, 0.010).q;
+      arm.teleport(q); for (let i = 0; i < m.nv; i++) d.qvel[i] = 0; mj.mj_forward(m, d);
+      const f6 = new mj.DoubleBuffer(6), g = (x: number) => mj.mj_id2name(m, mj.mjtObj.mjOBJ_GEOM.value, x) ?? `#${x}`;
+      const out: { pair: string; dist_mm: number; normal_N: number }[] = [];
+      for (let i = 0; i < d.ncon; i++) { const c = d.contact.get(i)!; mj.mj_contactForce(m, d, i, f6); out.push({ pair: `${g(c.geom1)}/${g(c.geom2)}`, dist_mm: 1000 * c.dist, normal_N: f6.GetView()[0] }); c.delete?.(); }
+      f6.delete();
+      return out;
+    } finally { core.dispose(); }
+  })();
+  const claw = async (preStageC: boolean) => {
+    const M = SIM.muscles, saved = [M.holdIntegralRate.v, M.holdDampingRatio.v, M.holdActivationLag.v];
+    if (preStageC) { M.holdIntegralRate.v = 2; M.holdDampingRatio.v = 0.7; M.holdActivationLag.v = 0; }
+    const { core, arm } = await loadArm();
+    try {
+      const ms = new MuscleSystem(core, JSON.parse(fs.readFileSync('public/model/hill_muscles.json', 'utf8')));
+      const hp = new HoldPosture(core, arm, ms);
+      const q = fiveFingerPosture(arm, undefined, 0.03).q; // the Phase 3 scenario
+      arm.teleport(q); arm.setTargets(q); arm.setServos(false); hp.setTarget(q); hp.prime();
+      core.step(300);
+      const a0 = arm.angles(); ms.setManual('EDC3', 0.4); hp.setReleased(['mcp3_flexion_r', 'mcp3_abduction_r', 'pm3_flexion_r', 'md3_flexion']); core.step(600);
+      const a1 = arm.angles(), deg = (j: string) => (a1[j] - a0[j]) * 180 / Math.PI;
+      return { dMCP_deg: deg('mcp3_flexion_r'), dPIP_deg: deg('pm3_flexion_r'), dDIP_deg: deg('md3_flexion') };
+    } finally { core.dispose(); [M.holdIntegralRate.v, M.holdDampingRatio.v, M.holdActivationLag.v] = saved; }
+  };
+  return {
+    preStageC_posture_T1_contacts_at_t0: contacts,
+    edc_claw: { current_hold_settings: await claw(false), preStageC_hold_settings: await claw(true) },
+  };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const runs: HoldResult[] = [];
   for (const task of ['T1', 'T2'] as const) {
@@ -141,6 +185,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     protocol: { settle_ms: SETTLE, window_ms: WINDOW, push: { force_N: 5, duration_ms: PUSH, body: 'thirdmc_r', recover_ms: RECOVER }, posture: 'stageCPosture (src/physics/postures.ts)', T2_prescribed_tip_force_N: REST_FORCE_N, E4: 'max |error| over the window; proximal = shoulder, elbow/forearm, wrist; fingers = finger + thumb joints', T2_force: 'time-averaged pad force per digit in [0.3, 1.0] N' },
     sha256: Object.fromEntries(['public/model/arm_scene.xml', 'public/model/hill_muscles.json', 'config/sim.config.ts', 'src/physics/posture.ts', 'src/physics/muscles.ts', 'src/physics/postures.ts', 'tools/stage-c-posture.ts'].map((p) => [p, createHash('sha256').update(fs.readFileSync(p)).digest('hex')])),
     runs: runs.map((r) => ({ ...r, pass: judge(r) })),
+    ablations: await ablations(),
   };
   fs.writeFileSync('docs/stageC-posture.json', JSON.stringify(report, null, 2) + '\n');
   for (const r of report.runs) console.log(`${r.task}${r.push ? ' push ' + r.push : ''}: ${Object.entries(r.pass).map(([k, v]) => `${k} ${v ? 'ok' : 'FAIL'}`).join(' ')} | E2 ${Math.max(...r.E2_tip_rms_mm).toFixed(2)} mm, E3 ${Math.max(...r.E3_tip_drift_mm_s).toFixed(2)} mm/s, E4 ${r.E4_proximal_max_deg[1].toFixed(2)}°/${r.E4_finger_max_deg[1].toFixed(2)}°${r.T2_force_N ? `, F ${r.T2_force_N.mean.map((f) => f.toFixed(2)).join('/')} N, dip ${r.T2_max_dip_mm!.toFixed(2)} mm` : ''}${r.initialContacts.length && r.task === 'T1' ? ' | T1 initial contacts: ' + r.initialContacts.join(', ') : ''}`);

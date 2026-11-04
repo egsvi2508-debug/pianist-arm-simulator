@@ -22,7 +22,8 @@ expected failures in `tests/known-failures.ts`. Evidence: `docs/stageC-posture.j
 and ring fingertips 65–70 mm in from the white-key front. Black keys start 55 mm in and stand
 12.5 mm higher, so at a 10 mm hover those fingertips sat inside D#4 and F#4 (1.9 and 3.2 mm
 penetration, ≈ 37 N contact forces at t = 0). The "errors" of the first baseline were the contact
-pushing the fingers out, not muscle failure. The Stage C posture (`stageCPosture`,
+pushing the fingers out, not muscle failure (reproduced in `docs/stageC-posture.json`,
+`ablations.preStageC_posture_T1_contacts_at_t0`). The Stage C posture (`stageCPosture`,
 src/physics/postures.ts) keeps every pad in front of the black keys (25–40 mm in) and defines the
 height by the measured distance between each fingertip pad and its own white key (T1 10 mm,
 T2 0.2 mm), found by iterating the IK on that distance. T1 starts collision-free; in T2 only the
@@ -75,7 +76,8 @@ to 20°); integral rate ≥ 5/s; finger feedback stiffness ×3 (breaks the unper
 **4. Side effects, recorded.** The FDP3 fix removed a bowstring whose extra passive PIP flexion had
 masked how strongly the simplified extensor-hood transmission extends the PIP when EDC alone extends
 the MCP: the Phase 3 "EDC claw" check now shows 3.0° PIP extension (allowance 2°; the pre-Stage C
-hold settings give 3.4°, so this is not a controller effect). It is an expected failure owned by the
+hold settings give 3.4°, so this is not a controller effect; both in `docs/stageC-posture.json`,
+`ablations.edc_claw`). It is an expected failure owned by the
 hood-transmission estimates; the hood coefficients were not re-tuned to it. `docs/moment-arms.*` were
 regenerated (last generated in Phase 4): FDP3 PIP is now inside An's band, EDM's MCP extension now
 just outside it (−4.3 vs −4.7 mm, from the Stage B hood transmission); 55/70 within, as before.
